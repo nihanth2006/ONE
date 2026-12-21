@@ -1,0 +1,562 @@
+[
+  {
+    "product_id": "prod-amla",
+    "product_name": "Amla Heritage Pickle",
+    "steps": [
+      "Wash fresh amla thoroughly and dry completely.",
+      "Steam until slightly tender and separate into segments.",
+      "Mix with mustard powder, chilli powder, turmeric, fenugreek and salt. Add sesame oil tempering.",
+      "Mix well, cool and transfer into clean jars."
+    ]
+  },
+  {
+    "product_id": "prod-avakaya",
+    "product_name": "Andhra Avakaya",
+    "steps": [
+      "Wash raw mangoes and dry completely.",
+      "Cut mangoes into medium-sized pieces.",
+      "Mix Guntur chilli powder, mustard powder, fenugreek, turmeric, salt and sesame oil.",
+      "Coat mango pieces thoroughly with the spice mixture and transfer into clean jars."
+    ]
+  },
+  {
+    "product_id": "prod-tomato",
+    "product_name": "Andhra Tomato Pickle",
+    "steps": [
+      "Wash ripe tomatoes and chop into small pieces.",
+      "Cook tomatoes until excess moisture evaporates.",
+      "Add tamarind, garlic, chilli powder, mustard and sesame oil tempering.",
+      "Cook until thick, cool and pack into clean jars."
+    ]
+  },
+  {
+    "product_id": "prod-beetroot",
+    "product_name": "Beetroot Pickle",
+    "steps": [
+      "Wash, peel and cut beetroot into small cubes.",
+      "Cook beetroot until slightly tender.",
+      "Add black pepper, chilli powder, mustard, turmeric and salt.",
+      "Mix with sesame oil seasoning, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-boneless-chicken",
+    "product_name": "Boneless Chicken Pickle",
+    "steps": [
+      "Clean boneless chicken and cut into bite-sized pieces.",
+      "Cook chicken thoroughly with turmeric, salt and ginger-garlic paste.",
+      "Add chilli powder, spices, tamarind and heated oil.",
+      "Mix thoroughly, cool rapidly and pack hygienically. Refrigerate."
+    ]
+  },
+  {
+    "product_id": "prod-carrot",
+    "product_name": "Carrot Pickle",
+    "steps": [
+      "Wash, peel and cut carrots into small pieces.",
+      "Drain and dry the carrot pieces thoroughly.",
+      "Prepare mustard, chilli powder, turmeric and salt seasoning.",
+      "Mix carrots with sesame oil tempering, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-cauliflower",
+    "product_name": "Cauliflower Pickle",
+    "steps": [
+      "Wash cauliflower and separate into small florets.",
+      "Blanch florets briefly and drain completely.",
+      "Add mustard powder, chilli powder, turmeric, fenugreek and salt.",
+      "Mix with sesame oil seasoning, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-chicken",
+    "product_name": "Chicken Pickle",
+    "steps": [
+      "Clean country chicken and cut into small pieces.",
+      "Cook chicken thoroughly with turmeric, salt and ginger-garlic paste.",
+      "Prepare spicy masala using chilli, garlic, tamarind and sesame oil.",
+      "Combine chicken with masala, cool rapidly and refrigerate after hygienic packing."
+    ]
+  },
+  {
+    "product_id": "prod-citron",
+    "product_name": "Citron Pickle",
+    "steps": [
+      "Wash citron thoroughly and dry completely.",
+      "Cut citron into small pieces and remove unwanted seeds.",
+      "Add salt, turmeric, mustard powder and chilli powder.",
+      "Mix with sesame oil tempering and transfer into clean jars."
+    ]
+  },
+  {
+    "product_id": "prod-lemon",
+    "product_name": "Classic Lemon Pickle",
+    "steps": [
+      "Wash fresh lemons and dry completely.",
+      "Cut lemons into small wedges.",
+      "Mix with salt, turmeric, chilli powder and fenugreek powder.",
+      "Add mustard tempering, mix well and transfer into clean jars."
+    ]
+  },
+  {
+    "product_id": "prod-coriander",
+    "product_name": "Coriander Pickle",
+    "steps": [
+      "Wash fresh coriander leaves and drain excess water.",
+      "Grind coriander with green chillies, garlic and tamarind.",
+      "Add salt and prepare mustard tempering in sesame oil.",
+      "Mix everything thoroughly, cool and pack in clean containers."
+    ]
+  },
+  {
+    "product_id": "prod-cucumber",
+    "product_name": "Cucumber Pickle",
+    "steps": [
+      "Wash fresh cucumbers and cut into uniform pieces.",
+      "Drain excess moisture from the cucumber pieces.",
+      "Prepare seasoning using dill, mustard, salt and vinegar.",
+      "Mix thoroughly and pack in clean jars. Refrigerate."
+    ]
+  },
+  {
+    "product_id": "prod-curd-chilli",
+    "product_name": "Curd Chilli Pickle",
+    "steps": [
+      "Wash fresh green chillies and dry completely.",
+      "Slit the chillies lengthwise.",
+      "Coat with sour curd, turmeric and salt mixture.",
+      "Dry under controlled hygienic conditions, prepare the seasoning and pack."
+    ]
+  },
+  {
+    "product_id": "prod-curry-leaves",
+    "product_name": "Curry Leaves Pickle",
+    "steps": [
+      "Wash fresh curry leaves and dry thoroughly.",
+      "Lightly roast curry leaves with dried chillies.",
+      "Grind with tamarind, garlic and salt.",
+      "Add sesame oil tempering, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-cut-mango",
+    "product_name": "Cut Mango Pickle",
+    "steps": [
+      "Wash raw mangoes and dry completely.",
+      "Cut mangoes into medium-sized pieces.",
+      "Mix chilli powder, mustard powder, fenugreek, turmeric and salt.",
+      "Add sesame oil, coat mango pieces thoroughly and transfer into clean jars."
+    ]
+  },
+  {
+    "product_id": "prod-dosakaya",
+    "product_name": "Dosakaya Pickle",
+    "steps": [
+      "Wash yellow cucumber and remove seeds if necessary.",
+      "Cut cucumber into small cubes.",
+      "Mix mustard powder, chilli powder, turmeric and salt.",
+      "Add sesame oil tempering, mix well and pack hygienically."
+    ]
+  },
+  {
+    "product_id": "prod-drumstick",
+    "product_name": "Drumstick Pickle",
+    "steps": [
+      "Wash tender drumstick pods and cut into small sections.",
+      "Steam or blanch until slightly tender.",
+      "Prepare masala using chilli, mustard, fenugreek, tamarind and salt.",
+      "Combine with sesame oil seasoning, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-fish",
+    "product_name": "Fish Pickle",
+    "steps": [
+      "Clean fresh boneless fish and cut into small pieces.",
+      "Cook fish thoroughly with turmeric and salt.",
+      "Prepare spicy masala using chilli powder, garlic, tamarind and sesame oil.",
+      "Combine fish with masala, cool rapidly and refrigerate after hygienic packing."
+    ]
+  },
+  {
+    "product_id": "prod-garlic-mango",
+    "product_name": "Garlic Mango Pickle",
+    "steps": [
+      "Wash raw mangoes and dry completely.",
+      "Cut mangoes into pieces and peel fresh garlic cloves.",
+      "Mix mustard powder, chilli powder, fenugreek, turmeric and salt.",
+      "Combine mango and garlic with sesame oil seasoning and pack."
+    ]
+  },
+  {
+    "product_id": "prod-garlic",
+    "product_name": "Garlic Pickle",
+    "steps": [
+      "Peel fresh garlic cloves and clean thoroughly.",
+      "Prepare chilli powder, mustard powder, tamarind and salt mixture.",
+      "Heat sesame oil and add mustard seeds and garlic.",
+      "Add prepared spices, cook until the desired texture is reached, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-ginger",
+    "product_name": "Ginger Pickle",
+    "steps": [
+      "Wash and peel fresh ginger roots.",
+      "Chop or grate ginger into small pieces.",
+      "Prepare tamarind pulp with chilli powder, turmeric and salt.",
+      "Cook ginger with the mixture and sesame oil seasoning, then cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-gongura-chicken",
+    "product_name": "Gongura Chicken Pickle",
+    "steps": [
+      "Wash gongura leaves and clean chicken pieces.",
+      "Cook gongura leaves into a paste and cook chicken thoroughly.",
+      "Prepare spicy masala with garlic, chilli powder and sesame oil.",
+      "Combine chicken and gongura masala, cool rapidly and refrigerate after packing."
+    ]
+  },
+  {
+    "product_id": "prod-gongura-garlic",
+    "product_name": "Gongura Garlic Pickle",
+    "steps": [
+      "Wash gongura leaves and peel fresh garlic.",
+      "Cook gongura leaves until soft and grind into a paste.",
+      "Heat sesame oil and sauté garlic with chilli powder and spices.",
+      "Add gongura paste, cook until thick, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-gongura-mango",
+    "product_name": "Gongura Mango Pickle",
+    "steps": [
+      "Wash gongura leaves and raw mangoes thoroughly.",
+      "Cook gongura leaves and cut mangoes into small pieces.",
+      "Prepare masala using chilli, mustard, fenugreek and salt.",
+      "Combine mango and gongura with sesame oil seasoning, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-gongura",
+    "product_name": "Gongura Pickle",
+    "steps": [
+      "Wash fresh gongura leaves and remove tough stems.",
+      "Cook leaves until soft and grind into a coarse paste.",
+      "Prepare tempering with sesame oil, mustard, garlic and dried chillies.",
+      "Mix tempering with gongura paste, cook until thick, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-gongura-prawn",
+    "product_name": "Gongura Prawn Pickle",
+    "steps": [
+      "Clean and devein fresh prawns thoroughly.",
+      "Cook prawns completely with turmeric and salt.",
+      "Prepare gongura paste with chilli, garlic, tamarind and sesame oil.",
+      "Combine prawns with gongura masala, cool rapidly and refrigerate after packing."
+    ]
+  },
+  {
+    "product_id": "prod-gooseberry",
+    "product_name": "Gooseberry Pickle",
+    "steps": [
+      "Wash fresh gooseberries thoroughly.",
+      "Steam or blanch until slightly tender.",
+      "Prepare seasoning using salt, turmeric, chilli powder and mustard.",
+      "Add sesame oil tempering, mix well, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-chilli",
+    "product_name": "Green Chilli Pickle",
+    "steps": [
+      "Wash fresh Guntur green chillies and dry completely.",
+      "Slit the chillies lengthwise.",
+      "Prepare lemon juice, mustard powder, chilli seasoning and salt mixture.",
+      "Combine with sesame oil tempering, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-green-mango-thokku",
+    "product_name": "Green Mango Thokku",
+    "steps": [
+      "Wash raw mangoes and peel if required.",
+      "Grate mangoes into fine shreds.",
+      "Add jaggery, chilli powder, turmeric, mustard and salt.",
+      "Cook with sesame oil until thick, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-indian-olive",
+    "product_name": "Indian Olive Pickle",
+    "steps": [
+      "Wash fresh Indian olives and dry thoroughly.",
+      "Cut or score the olives to help seasoning penetrate.",
+      "Prepare mustard powder, chilli powder, turmeric and salt.",
+      "Mix with sesame oil seasoning, transfer into clean jars and cure under controlled conditions."
+    ]
+  },
+  {
+    "product_id": "prod-jackfruit",
+    "product_name": "Jackfruit Pickle",
+    "steps": [
+      "Select tender raw jackfruit and remove the outer skin.",
+      "Cut jackfruit into small cubes and blanch briefly.",
+      "Prepare masala using mustard, chilli powder, turmeric and tamarind.",
+      "Combine jackfruit with sesame oil seasoning, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-kakarakaya",
+    "product_name": "Kakarakaya Pickle",
+    "steps": [
+      "Wash bitter gourds and cut into thin slices.",
+      "Salt the slices briefly and drain excess moisture.",
+      "Prepare tamarind pulp with chilli powder, mustard and turmeric.",
+      "Cook bitter gourd with the masala and sesame oil, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-lime",
+    "product_name": "Lime Pickle",
+    "steps": [
+      "Wash fresh limes and dry completely.",
+      "Cut limes into small wedges.",
+      "Mix with salt, turmeric, chilli powder and fenugreek.",
+      "Add sesame oil tempering, mix well and transfer into clean jars."
+    ]
+  },
+  {
+    "product_id": "prod-magaya",
+    "product_name": "Magaya Pickle",
+    "steps": [
+      "Wash raw mangoes and peel if required.",
+      "Cut mangoes into thin strips or shavings.",
+      "Salt and dry the mango pieces under controlled hygienic conditions.",
+      "Mix with chilli, mustard, fenugreek and sesame oil seasoning, then pack."
+    ]
+  },
+  {
+    "product_id": "prod-mango-ginger",
+    "product_name": "Mango Ginger Pickle",
+    "steps": [
+      "Wash raw mangoes and fresh mango ginger thoroughly.",
+      "Cut mangoes into small pieces and slice mango ginger.",
+      "Prepare mustard, chilli, turmeric, fenugreek and salt seasoning.",
+      "Combine both ingredients with sesame oil tempering, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-mango-thokku",
+    "product_name": "Mango Thokku",
+    "steps": [
+      "Wash fresh raw mangoes and peel if desired.",
+      "Grate mangoes into fine shreds.",
+      "Prepare chilli powder, mustard, fenugreek, turmeric and salt.",
+      "Cook grated mango with cold-pressed oil and spices until thick, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-mint",
+    "product_name": "Mint Pickle",
+    "steps": [
+      "Wash fresh mint leaves and coriander thoroughly.",
+      "Grind mint with green chillies, tamarind and garlic.",
+      "Add salt and prepare mustard tempering in sesame oil.",
+      "Combine everything, cool and pack in refrigerated containers."
+    ]
+  },
+  {
+    "product_id": "prod-mixed-fruit",
+    "product_name": "Mixed Fruit Pickle",
+    "steps": [
+      "Select fresh fruits, wash thoroughly and cut into uniform pieces.",
+      "Prepare jaggery syrup with selected spices and salt.",
+      "Cook fruit pieces gently in the syrup until they absorb the flavours.",
+      "Cool and transfer into clean food-grade containers."
+    ]
+  },
+  {
+    "product_id": "prod-mixed-veg",
+    "product_name": "Mixed Vegetable Pickle",
+    "steps": [
+      "Wash carrots, cauliflower, peas and turnips thoroughly.",
+      "Cut vegetables into uniform pieces and blanch where appropriate.",
+      "Prepare mustard, chilli powder, turmeric, fenugreek and salt seasoning.",
+      "Combine vegetables with sesame oil tempering, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-mutton",
+    "product_name": "Mutton Pickle",
+    "steps": [
+      "Clean fresh mutton and cut into small pieces.",
+      "Cook mutton thoroughly with turmeric, salt and ginger-garlic paste.",
+      "Prepare spicy masala using chilli powder, garlic, tamarind and sesame oil.",
+      "Combine mutton with masala, cool rapidly and refrigerate after hygienic packing."
+    ]
+  },
+  {
+    "product_id": "prod-nalla-karam",
+    "product_name": "Nalla Karam Pickle",
+    "steps": [
+      "Clean black gram, dried red chillies and selected spices.",
+      "Dry-roast lentils and chillies separately until aromatic.",
+      "Grind with salt, garlic and selected spices.",
+      "Add suitable oil seasoning, cool and pack in airtight containers."
+    ]
+  },
+  {
+    "product_id": "prod-onion",
+    "product_name": "Onion Pickle",
+    "steps": [
+      "Peel small shallots and clean thoroughly.",
+      "Dry the shallots completely.",
+      "Prepare vinegar dressing with chilli, mustard, turmeric and salt.",
+      "Combine shallots with dressing and seasoning, then pack in clean jars."
+    ]
+  },
+  {
+    "product_id": "prod-orange-peel",
+    "product_name": "Orange Peel Pickle",
+    "steps": [
+      "Wash fresh oranges and remove the peel.",
+      "Cut orange peel into thin strips and blanch until tender.",
+      "Cook with tamarind, jaggery, chilli powder and selected spices.",
+      "Cool and pack in clean food-grade containers."
+    ]
+  },
+  {
+    "product_id": "prod-pandu-mirchi",
+    "product_name": "Pandu Mirchi Pickle",
+    "steps": [
+      "Wash ripe red chillies and remove stems.",
+      "Dry chillies completely and grind with tamarind and garlic.",
+      "Prepare mustard and fenugreek tempering in sesame oil.",
+      "Combine with chilli paste, cook until thick, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-prawn",
+    "product_name": "Prawn Pickle",
+    "steps": [
+      "Clean and devein fresh prawns thoroughly.",
+      "Cook prawns completely with turmeric and salt.",
+      "Prepare spicy masala using pepper, garlic, chilli and tamarind.",
+      "Combine prawns with sesame oil masala, cool rapidly and refrigerate after packing."
+    ]
+  },
+  {
+    "product_id": "prod-pulihora-gongura",
+    "product_name": "Pulihora Gongura Pickle",
+    "steps": [
+      "Wash fresh gongura leaves and remove tough stems.",
+      "Cook gongura leaves until soft.",
+      "Prepare tamarind pulp with chilli powder, turmeric and traditional spices.",
+      "Combine gongura with tamarind and sesame oil tempering, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-radish",
+    "product_name": "Radish Pickle",
+    "steps": [
+      "Wash fresh white radishes and peel if necessary.",
+      "Cut radishes into thin slices.",
+      "Prepare mustard, chilli powder, turmeric and salt seasoning.",
+      "Combine radish with sesame oil tempering, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-red-chilli",
+    "product_name": "Red Chilli Pickle",
+    "steps": [
+      "Wash fresh ripe red chillies and remove damaged portions.",
+      "Dry chillies thoroughly and prepare them for seasoning.",
+      "Mix with mustard powder, fenugreek, turmeric and salt.",
+      "Add sesame oil tempering, mix well, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-ripe-mango",
+    "product_name": "Ripe Mango Pickle",
+    "steps": [
+      "Select firm semi-ripe mangoes and wash thoroughly.",
+      "Cut mangoes into uniform pieces.",
+      "Prepare chilli powder, mustard, fenugreek, turmeric and sweet-spicy seasoning.",
+      "Combine mango pieces with sesame oil and spices, then pack into clean jars."
+    ]
+  },
+  {
+    "product_id": "prod-spicy-lemon",
+    "product_name": "Spicy Lemon Pickle",
+    "steps": [
+      "Wash fresh lemons and dry completely.",
+      "Cut lemons into small wedges.",
+      "Mix with salt, turmeric, extra Guntur chilli powder and fenugreek.",
+      "Add mustard and garlic tempering, mix well and transfer into clean jars."
+    ]
+  },
+  {
+    "product_id": "prod-stuffed-chilli",
+    "product_name": "Stuffed Chilli Pickle",
+    "steps": [
+      "Wash long green chillies and dry completely.",
+      "Make a lengthwise slit in each chilli.",
+      "Prepare stuffing using roasted mustard, fenugreek, fennel, turmeric and salt.",
+      "Fill chillies with the spice mixture and arrange in clean containers with the prepared oil seasoning."
+    ]
+  },
+  {
+    "product_id": "prod-sweet-lemon",
+    "product_name": "Sweet Lemon Pickle",
+    "steps": [
+      "Wash fresh lemons and dry thoroughly.",
+      "Cut lemons into small wedges and remove unwanted seeds.",
+      "Prepare jaggery syrup with chilli powder, turmeric and selected spices.",
+      "Combine lemon pieces with syrup, cook until the desired consistency is reached, cool and pack."
+    ]
+  },
+  {
+    "product_id": "prod-sweet-mango",
+    "product_name": "Sweet Mango Pickle",
+    "steps": [
+      "Wash raw mangoes and cut into uniform chunks.",
+      "Prepare jaggery, cardamom, chilli powder and salt mixture.",
+      "Cook mango chunks gently with the jaggery mixture.",
+      "Cool completely and transfer into clean food-grade jars."
+    ]
+  },
+  {
+    "product_id": "prod-tamarind",
+    "product_name": "Tamarind Pickle",
+    "steps": [
+      "Remove tamarind shells, fibres and seeds.",
+      "Prepare tamarind pulp and combine with jaggery.",
+      "Add chilli powder, turmeric, salt and sesame oil tempering.",
+      "Cook until thick, cool and transfer into clean containers."
+    ]
+  },
+  {
+    "product_id": "prod-usirikaya-niluva",
+    "product_name": "Usirikaya Niluva Pickle",
+    "steps": [
+      "Wash fresh amla thoroughly and dry completely.",
+      "Steam or blanch amla until slightly tender.",
+      "Prepare mustard powder, chilli powder, fenugreek, turmeric and salt seasoning.",
+      "Combine amla with sesame oil tempering, cool and transfer into clean jars."
+    ]
+  },
+  {
+    "product_id": "prod-wood-apple",
+    "product_name": "Wood Apple Pickle",
+    "steps": [
+      "Break open ripe wood apples and collect the edible pulp.",
+      "Remove seeds and unwanted fibres.",
+      "Combine pulp with tamarind, jaggery, chilli powder and regional spices.",
+      "Add sesame oil tempering, cook until thick, cool and pack."
+    ]
+  }
+]
