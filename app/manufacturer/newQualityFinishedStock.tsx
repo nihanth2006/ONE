@@ -43,6 +43,7 @@ export default function NewQualityFinishedStockScreen() {
   const [sizesByProduct, setSizesByProduct] = useState<Record<string, { label: string; grams: number }[]>>({});
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmApproveId, setConfirmApproveId] = useState<string | null>(null);
   const [forms, setForms] = useState<Record<string, QcForm>>({});
   const [workflowTick, setWorkflowTick] = useState(0);
   const showToast = useAppStore((s) => s.showToast);
@@ -111,6 +112,8 @@ export default function NewQualityFinishedStockScreen() {
     const f = formOf(b.id);
     const kg = Number(f.producedKg);
     if (!kg || kg <= 0) return showToast('Enter the actual produced quantity (kg).', 'error');
+    if (Number(f.wastageKg || 0) < 0) return showToast('Wastage cannot be negative.', 'error');
+    if (Number(f.wastageKg || 0) > kg) return showToast('Wasted quantity cannot be more than the total produced quantity.', 'error');
     return run(b.id, async () => {
       await newMfgBackend.completeProduction(b.id, kg, Number(f.wastageKg || 0));
       return `Production recorded. Maturation runs until ${b.eligible_date}.`;
@@ -218,6 +221,11 @@ export default function NewQualityFinishedStockScreen() {
                           <TextInput style={styles.input} keyboardType="numeric" value={f.wastageKg} onChangeText={(v) => patchForm(b.id, { wastageKg: v })} />
                         </View>
                       </View>
+                      {Number(f.producedKg) > 0 ? (
+                        <Text style={styles.meta} testID={`finished-qty-${b.id}`}>
+                          Finished quantity = produced − wasted = {Math.max(Number(f.producedKg) - Number(f.wastageKg || 0), 0)} kg
+                        </Text>
+                      ) : null}
                       <Button title={busy ? 'Saving…' : 'Record production output'} compact disabled={busy} onPress={() => handleComplete(b)} />
                     </View>
                   )}
@@ -286,8 +294,41 @@ export default function NewQualityFinishedStockScreen() {
                         <Text style={styles.inputLabel}>Notes (required unless approving)</Text>
                         <TextInput style={styles.input} value={f.notes} onChangeText={(v) => patchForm(b.id, { notes: v })} />
                       </View>
+                      {(() => {
+                        const produced = Number(b.produced_kg ?? 0);
+                        const wasted = Number(b.wastage_kg ?? 0);
+                        const finished = Math.max(produced - wasted, 0);
+                        const jarKg = sizes.reduce((acc, sz) => acc + (Number(f.jars[sz.label] || 0) * Number((sz as any).grams || 0)) / 1000, 0);
+                        const over = jarKg > finished;
+                        return (
+                          <View style={{ gap: 2 }} testID={`qc-qty-summary-${b.id}`}>
+                            <Text style={styles.meta}>
+                              Produced {produced} kg − wasted {wasted} kg = finished {finished} kg
+                            </Text>
+                            <Text style={[styles.meta, over && { color: '#B91C1C' }]}>
+                              Jars filled: {Math.round(jarKg * 1000) / 1000} kg of {finished} kg{over ? ' — more than the finished quantity' : ''}
+                            </Text>
+                          </View>
+                        );
+                      })()}
+                      {confirmApproveId === b.id ? (
+                        <View style={{ gap: 8 }} testID={`approve-confirm-${b.id}`}>
+                          <Text style={styles.meta}>
+                            This releases the jars as QC-approved finished stock and makes them visible to customers. It cannot be repeated for this batch.
+                          </Text>
+                          <View style={styles.qcButtonsRow}>
+                            <Button
+                              title={busy ? 'Releasing…' : 'Confirm release'}
+                              compact
+                              disabled={busy}
+                              onPress={async () => { await handleInspect(b, 'APPROVED'); setConfirmApproveId(null); }}
+                            />
+                            <Button title="Cancel" compact variant="secondary" disabled={busy} onPress={() => setConfirmApproveId(null)} />
+                          </View>
+                        </View>
+                      ) : null}
                       <View style={styles.qcButtonsRow}>
-                        <Button title="Approve" compact disabled={busy} onPress={() => handleInspect(b, 'APPROVED')} />
+                        <Button title="Approve & Release Finished Stock" compact disabled={busy || confirmApproveId === b.id} onPress={() => setConfirmApproveId(b.id)} />
                         <Button title="Needs review" compact variant="secondary" disabled={busy} onPress={() => handleInspect(b, 'NEEDS_REVIEW')} />
                         <Button title="Reject" compact variant="secondary" disabled={busy} onPress={() => handleInspect(b, 'REJECTED')} />
                       </View>
