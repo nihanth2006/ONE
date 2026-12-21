@@ -1,6 +1,17 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Fonts, Radii, StatusColors, StatusTone, UltraGlass } from '@/constants/theme';
+
+/** Status is never conveyed by colour alone: every tone carries its own icon. */
+const TONE_ICON: Record<StatusTone, React.ComponentProps<typeof Ionicons>['name'] | null> = {
+  green: 'checkmark-circle',
+  amber: 'time-outline',
+  red: 'alert-circle',
+  blue: 'information-circle-outline',
+  purple: 'ellipse-outline',
+  grey: null,
+};
 
 interface StatusBadgeProps {
   label: string;
@@ -17,6 +28,7 @@ export function StatusBadge({ label, tone = 'green' }: StatusBadgeProps) {
         { backgroundColor: palette.bg, borderColor: palette.border },
       ]}
     >
+      {TONE_ICON[tone] ? <Ionicons name={TONE_ICON[tone]!} size={11} color={palette.text} style={styles.icon} /> : null}
       <Text style={[styles.text, { color: palette.text }]} numberOfLines={1}>
         {label}
       </Text>
@@ -31,13 +43,15 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: Radii.pill,
     borderWidth: 1.2,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'flex-start',
   },
+  icon: { marginRight: 4 },
   text: {
     fontFamily: Fonts.sansBold,
-    fontSize: 9,
+    fontSize: 10,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
   },

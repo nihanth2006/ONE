@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
+import { NewGlossyBackground } from '@/components/common/newGlossyBackground';
 import { Ionicons } from '@expo/vector-icons';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -497,12 +498,7 @@ export default function LoginScreen() {
   if (availableWorkspaces && availableWorkspaces.length > 1) {
     return (
       <View style={styles.royalFrameRoot}>
-        <Image
-          source={{ uri: '/assets/aistudio/Ornate_Gold_and_Green_Shield_Frame_1__1300bce9.png' }}
-          style={StyleSheet.absoluteFill}
-          contentFit="fill"
-          pointerEvents="none"
-        />
+        <NewGlossyBackground />
         <View
           style={[
             styles.greenInnerSafeFrame,
@@ -521,11 +517,11 @@ export default function LoginScreen() {
             <View style={styles.brandCenterWrap}>{brandBlock}</View>
 
             <View style={styles.kickerRow}>
-              <Ionicons name="leaf" size={14} color="#FFF4EA" style={styles.kickerLeafLeft} />
+              <Ionicons name="leaf" size={14} color="#FF7900" style={styles.kickerLeafLeft} />
               <View style={styles.kickerPill}>
                 <Text style={styles.kickerPillText}>AUTHORIZED WORKSPACES</Text>
               </View>
-              <Ionicons name="leaf" size={14} color="#FFF4EA" />
+              <Ionicons name="leaf" size={14} color="#FF7900" />
             </View>
 
             <Text style={styles.title}>Select where to continue</Text>
@@ -604,12 +600,7 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.royalFrameRoot}>
-      <Image
-        source={{ uri: '/assets/aistudio/Ornate_Gold_and_Green_Shield_Frame_1__1300bce9.png' }}
-        style={StyleSheet.absoluteFill}
-        contentFit="fill"
-        pointerEvents="none"
-      />
+        <NewGlossyBackground />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -643,7 +634,7 @@ export default function LoginScreen() {
                   accessibilityLabel="Change app language"
                   testID="login-language-btn"
                 >
-                  <Ionicons name="language-outline" size={13} color="#FFF4EA" />
+                  <Ionicons name="language-outline" size={13} color="#B84F00" />
                   <Text style={styles.langPillText}>Language</Text>
                 </Pressable>
               </View>
@@ -653,7 +644,7 @@ export default function LoginScreen() {
               </View>
 
               <View style={styles.kickerRow}>
-                <Ionicons name="leaf" size={14} color="#FFF4EA" style={styles.kickerLeafLeft} />
+                <Ionicons name="leaf" size={14} color="#FF7900" style={styles.kickerLeafLeft} />
                 <View style={styles.kickerPill}>
                   <Text style={styles.kickerPillText}>
                     {selectedPortal === 'auto'
@@ -661,7 +652,7 @@ export default function LoginScreen() {
                       : `${getRolePortalMeta(selectedPortal).shortLabel.toUpperCase()} PORTAL`}
                   </Text>
                 </View>
-                <Ionicons name="leaf" size={14} color="#FFF4EA" />
+                <Ionicons name="leaf" size={14} color="#FF7900" />
               </View>
 
               <Text
@@ -1037,7 +1028,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   royalFrameRoot: {
     flex: 1,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
   greenInnerSafeFrame: {
@@ -1076,14 +1067,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 5,
     borderRadius: Radii.pill,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1.3,
     borderColor: '#FF7900',
   },
   langPillText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#FFF4EA',
+    color: '#B84F00',
   },
   brandCenterWrap: {
     alignItems: 'center',
@@ -1125,14 +1116,14 @@ const styles = StyleSheet.create({
   brandTelugu: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#FFF4EA',
+    color: '#64748B',
     lineHeight: 12.5,
     textAlign: 'center',
   },
   brandEnglish: {
     fontFamily: Fonts.serif,
     fontSize: 14.5,
-    color: BrandPalette.white,
+    color: '#17232D',
     letterSpacing: 0.7,
     lineHeight: 17,
     textAlign: 'center',
@@ -1156,7 +1147,7 @@ const styles = StyleSheet.create({
   brandPicklePro: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#FFF4EA',
+    color: '#B84F00',
     letterSpacing: 0.4,
   },
   kickerRow: {
@@ -1187,7 +1178,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.serif,
     fontSize: 27,
     lineHeight: 31,
-    color: '#FFFFFF',
+    color: '#17232D',
     textAlign: 'center',
     marginBottom: 4,
   },
@@ -1200,7 +1191,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 12,
     lineHeight: 16.5,
-    color: '#FFFFFF',
+    color: '#64748B',
     textAlign: 'center',
     paddingHorizontal: 10,
     maxWidth: 315,

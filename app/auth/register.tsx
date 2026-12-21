@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
+import { NewGlossyBackground } from '@/components/common/newGlossyBackground';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Controller, useForm } from 'react-hook-form';
@@ -360,12 +361,7 @@ export default function RegisterScreen() {
 
     return (
       <View style={styles.carouselScreenRoot}>
-        <Image
-          source={{ uri: '/assets/aistudio/Ornate_Gold_and_Green_Shield_Frame_1__1300bce9.png' }}
-          style={StyleSheet.absoluteFill}
-          contentFit="fill"
-          pointerEvents="none"
-        />
+        <NewGlossyBackground />
 
         {/* Complete content container strictly inset inside the deep-green inner shield area */}
         <View
@@ -421,17 +417,17 @@ export default function RegisterScreen() {
                   pressed && styles.pressed,
                 ]}
               >
-                <Ionicons name="arrow-back" size={16} color="#FFF4EA" />
+                <Ionicons name="arrow-back" size={16} color="#FFFFFF" />
               </Pressable>
             </View>
 
             {/* 3. Small Cream Pill with Leaf Accents: ROLE-BASED REGISTRATION */}
             <View style={styles.kickerRow}>
-              <Ionicons name="leaf" size={14} color="#FFF4EA" style={styles.kickerLeafLeft} />
+              <Ionicons name="leaf" size={14} color="#FF7900" style={styles.kickerLeafLeft} />
               <View style={styles.kickerPill}>
                 <Text style={styles.kickerPillText}>ROLE-BASED REGISTRATION</Text>
               </View>
-              <Ionicons name="leaf" size={14} color="#FFF4EA" />
+              <Ionicons name="leaf" size={14} color="#FF7900" />
             </View>
 
             {/* 4. Main Heading */}
@@ -1274,7 +1270,7 @@ const styles = StyleSheet.create({
   },
   carouselScreenRoot: {
     flex: 1,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
   greenInnerSafeFrame: {
@@ -1328,14 +1324,14 @@ const styles = StyleSheet.create({
   brandTelugu: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#FFF4EA',
+    color: '#64748B',
     lineHeight: 12.5,
     textAlign: 'center',
   },
   brandEnglish: {
     fontFamily: Fonts.serif,
     fontSize: 14,
-    color: BrandPalette.white,
+    color: '#17232D',
     letterSpacing: 0.6,
     lineHeight: 16,
     textAlign: 'center',
@@ -1355,7 +1351,7 @@ const styles = StyleSheet.create({
   brandPicklePro: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#FFF4EA',
+    color: '#B84F00',
     letterSpacing: 0.4,
   },
   headerBackBtn: {
@@ -1399,7 +1395,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.serif,
     fontSize: 23,
     lineHeight: 28,
-    color: '#FFFFFF',
+    color: '#17232D',
     textAlign: 'center',
     paddingHorizontal: 6,
     marginBottom: 3,
@@ -1411,7 +1407,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 11.5,
     lineHeight: 15.5,
-    color: 'rgba(255, 255, 255, 0.92)',
+    color: '#64748B',
     textAlign: 'center',
     paddingHorizontal: 12,
     maxWidth: 300,
@@ -1448,9 +1444,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 8,
     borderRadius: 14,
-    backgroundColor: 'rgba(255, 121, 0, 0.78)',
+    backgroundColor: '#FFF4EA',
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 208, 166, 0.78)',
+    borderColor: '#FFD0A6',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -1469,12 +1465,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 10.8,
     lineHeight: 14.5,
-    color: '#FFFFFF',
+    color: '#17232D',
   },
   adminPortalLink: {
     fontFamily: Fonts.sansBold,
     fontSize: 11.2,
-    color: '#FFF4EA',
+    color: '#B84F00',
   },
   bottomSignInRow: {
     flexDirection: 'row',
@@ -1486,7 +1482,7 @@ const styles = StyleSheet.create({
   bottomSignInPrompt: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.94)',
+    color: '#64748B',
   },
   bottomSignInPromptCompact: {
     fontSize: 11.2,

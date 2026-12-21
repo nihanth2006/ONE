@@ -39,7 +39,11 @@ export function Card({
     return (
       <Pressable
         onPress={onPress}
-        style={({ pressed }) => [cardStyles, pressed && styles.pressed]}
+        style={(state) => [
+          cardStyles,
+          Boolean((state as any).hovered) && styles.hovered,
+          state.pressed && styles.pressed,
+        ]}
       >
         {children}
       </Pressable>
@@ -69,6 +73,14 @@ const styles = StyleSheet.create({
     borderColor: BrandPalette.emeraldDark,
     borderRadius: Radii.xl,
     padding: 18,
+  },
+  // Hover elevation (web): a 2px lift with a warmer, deeper shadow.
+  hovered: {
+    transform: [{ translateY: -2 }],
+    borderColor: '#FFD0A6',
+    ...(typeof document !== 'undefined'
+      ? ({ boxShadow: '0 12px 30px rgba(23, 35, 45, 0.10), 0 0 0 1px rgba(255, 121, 0, 0.12)' } as any)
+      : null),
   },
   pressed: {
     opacity: 0.94,

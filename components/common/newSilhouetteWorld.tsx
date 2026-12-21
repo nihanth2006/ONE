@@ -25,13 +25,13 @@ interface NewSilhouetteWorldProps {
   height: number;
 }
 
-const CREAM_BG = '#FFF3DF';
-const INK = '#120C0A';
-const MID_INK = '#241813';
-const CHILLI_RED = '#A8161A';
-const CHILLI_DARK = '#7F0E12';
-const GOLD_ACCENT = '#F2B53A';
-const LEAF_GREEN = '#5C8D3E';
+const CREAM_BG = '#FFE4CC';
+const INK = '#17232D';
+const MID_INK = '#17232D';
+const CHILLI_RED = '#FF7900';
+const CHILLI_DARK = '#FF7900';
+const GOLD_ACCENT = '#FF7900';
+const LEAF_GREEN = '#FF7900';
 
 const VIEW_W = SPLASH_VIEW_WIDTH; // 360
 
@@ -194,24 +194,24 @@ export function NewSilhouetteWorld({ frame, width, height }: NewSilhouetteWorldP
       <Defs>
         {/* Warm sunlit shadow-puppet parchment backdrop */}
         <RadialGradient id="shadowBackdrop" cx="50%" cy="42%" r="72%">
-          <Stop offset="0%" stopColor="#FFFBF0" stopOpacity="1" />
+          <Stop offset="0%" stopColor="#F8F9FA" stopOpacity="1" />
           <Stop offset="58%" stopColor={CREAM_BG} stopOpacity="1" />
-          <Stop offset="100%" stopColor="#F0D7B0" stopOpacity="1" />
+          <Stop offset="100%" stopColor="#FFD0A6" stopOpacity="1" />
         </RadialGradient>
 
         {/* Soft sunlit orb in the village sky */}
         <RadialGradient id="villageSun" cx="50%" cy="50%" r="50%">
-          <Stop offset="0%" stopColor="#FFE1A8" stopOpacity="0.65" />
-          <Stop offset="55%" stopColor="#FAD59A" stopOpacity="0.22" />
+          <Stop offset="0%" stopColor="#FFD0A6" stopOpacity="0.65" />
+          <Stop offset="55%" stopColor="#FFD0A6" stopOpacity="0.22" />
           <Stop offset="100%" stopColor={CREAM_BG} stopOpacity="0" />
         </RadialGradient>
 
         {/* Warm brush stroke wash behind chapter headers */}
         <LinearGradient id="brushWash" x1="0%" y1="0%" x2="100%" y2="0%">
-          <Stop offset="0%" stopColor="#F5B942" stopOpacity="0.06" />
-          <Stop offset="25%" stopColor="#F5B942" stopOpacity="0.34" />
-          <Stop offset="75%" stopColor="#F29F3D" stopOpacity="0.28" />
-          <Stop offset="100%" stopColor="#F5B942" stopOpacity="0.04" />
+          <Stop offset="0%" stopColor="#FF7900" stopOpacity="0.06" />
+          <Stop offset="25%" stopColor="#FF7900" stopOpacity="0.34" />
+          <Stop offset="75%" stopColor="#FF7900" stopOpacity="0.28" />
+          <Stop offset="100%" stopColor="#FF7900" stopOpacity="0.04" />
         </LinearGradient>
       </Defs>
 
@@ -264,11 +264,11 @@ export function NewSilhouetteWorld({ frame, width, height }: NewSilhouetteWorldP
       >
         <Path
           d={`M-40,${groundY} Q60,${groundY - 50} 165,${groundY - 26} T380,${groundY - 34} T610,${groundY - 28} T840,${groundY - 44} T1080,${groundY - 26} L1080,${groundY} Z`}
-          fill="#E9D3B1"
+          fill="#FFD0A6"
         />
         <Path
           d={`M-20,${groundY} Q110,${groundY - 32} 230,${groundY - 16} T470,${groundY - 22} T710,${groundY - 14} T1040,${groundY - 28} L1040,${groundY} Z`}
-          fill="#DFC49B"
+          fill="#FFD0A6"
         />
       </G>
 
@@ -739,7 +739,7 @@ export function NewSilhouetteWorld({ frame, width, height }: NewSilhouetteWorldP
               <Circle cx={0} cy={0} r={22} fill={INK} />
               <Polygon points="-12,17 -22,27 -3,20" fill={INK} />
               <Circle cx={0} cy={0} r={18.5} fill={CREAM_BG} />
-              <Circle cx={0} cy={0} r={14.5} fill="#F9C94E" stroke={INK} strokeWidth={1.5} />
+              <Circle cx={0} cy={0} r={14.5} fill="#FFD0A6" stroke={INK} strokeWidth={1.5} />
               <Path
                 d="M-6,-1 C-9,-4 -9,-8 -6,-8 C-4.5,-8 -4,-6.5 -4,-6.5 C-4,-6.5 -3.5,-8 -2,-8 C1,-8 1,-4 -2,-1 L-4,1.5 Z"
                 fill={CHILLI_RED}
@@ -767,7 +767,7 @@ export function NewSilhouetteWorld({ frame, width, height }: NewSilhouetteWorldP
               transform={`translate(-44, ${-98 + frame.heartFloatY * 0.7}) scale(${Math.max(0.01, frame.emojiReveal * 0.9)})`}
               opacity={Math.min(1, frame.emojiReveal)}
             >
-              <Circle cx={0} cy={0} r={13} fill="#F9C94E" stroke={INK} strokeWidth={1.6} />
+              <Circle cx={0} cy={0} r={13} fill="#FFD0A6" stroke={INK} strokeWidth={1.6} />
               <Path d="M-6,-2 Q-4,-5 -2,-2 M2,-2 Q4,-5 6,-2" fill="none" stroke={INK} strokeWidth={1.6} strokeLinecap="round" />
               <Path d="M-5,3 Q0,8 5,3" fill="none" stroke={INK} strokeWidth={1.7} strokeLinecap="round" />
               <Circle cx={-7.5} cy={2} r={2} fill={CHILLI_RED} opacity={0.45} />

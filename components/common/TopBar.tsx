@@ -224,7 +224,7 @@ export function TopBar({
                 style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
                 accessibilityLabel="Go back"
               >
-                <Ionicons name="chevron-back" size={23} color="#FFFFFF" />
+                <Ionicons name="chevron-back" size={23} color="#17232D" />
               </Pressable>
             )}
           </View>
@@ -248,7 +248,7 @@ export function TopBar({
                 unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'
               }
             >
-              <Ionicons name="notifications-outline" size={21} color="#FFFFFF" />
+              <Ionicons name="notifications-outline" size={21} color="#17232D" />
               {unreadCount > 0 && (
                 <View style={styles.bellBadge}>
                   <Text style={styles.bellBadgeText}>
@@ -264,7 +264,7 @@ export function TopBar({
                 style={({ pressed }) => [styles.signOutBtn, pressed && styles.pressed]}
                 accessibilityLabel="Sign out"
               >
-                <Ionicons name="log-out-outline" size={17} color="#FFFFFF" />
+                <Ionicons name="log-out-outline" size={17} color="#B84F00" />
                 <Text style={styles.signOutText}>Exit</Text>
               </Pressable>
             ) : showCart || role === 'customer' ? (
@@ -274,7 +274,7 @@ export function TopBar({
                   style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
                   accessibilityLabel="Cart"
                 >
-                  <Ionicons name="cart-outline" size={22} color="#FFFFFF" />
+                  <Ionicons name="cart-outline" size={22} color="#17232D" />
                   {cartCount > 0 && (
                     <View style={styles.cartBadge}>
                       <Text style={styles.cartBadgeText}>{cartCount}</Text>
@@ -340,7 +340,7 @@ export function TopBar({
                     style={styles.closeBtn}
                     accessibilityLabel="Close menu"
                   >
-                    <Ionicons name="close" size={20} color="#FFFFFF" />
+                    <Ionicons name="close" size={20} color="#17232D" />
                   </Pressable>
                 </View>
 
@@ -480,15 +480,16 @@ export function TopBar({
 
 const styles = StyleSheet.create({
   outerWrap: {
-    backgroundColor: '#FF7900',
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
     borderBottomWidth: 1,
-    borderBottomColor: '#FF7900',
+    ...(typeof document !== 'undefined' ? ({ backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', boxShadow: '0 1px 0 #EAEAEA, 0 8px 24px rgba(23, 35, 45, 0.05)' } as any) : null),
+    borderBottomColor: '#EAEAEA',
     paddingHorizontal: 0,
     paddingBottom: 0,
     zIndex: 40,
   },
   container: {
-    backgroundColor: '#FF7900',
+    backgroundColor: 'transparent',
     paddingHorizontal: 14,
     paddingVertical: 8,
     minHeight: 52,
@@ -515,7 +516,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: Fonts.serif,
     fontSize: 17,
-    color: '#FFFFFF',
+    color: '#17232D',
   },
   right: {
     minWidth: 68,
@@ -545,13 +546,13 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     backgroundColor: '#FF7900',
     borderWidth: 1.5,
-    borderColor: '#FF7900',
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,
   },
   bellBadgeText: {
-    color: '#B84F00',
+    color: '#17232D',
     fontFamily: Fonts.sansBold,
     fontSize: 9,
   },
@@ -564,13 +565,13 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     backgroundColor: '#FF7900',
     borderWidth: 1.5,
-    borderColor: '#FF7900',
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,
   },
   cartBadgeText: {
-    color: '#B84F00',
+    color: '#17232D',
     fontFamily: Fonts.sansBold,
     fontSize: 9,
   },
@@ -586,12 +587,12 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     borderRadius: Radii.pill,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#FF7900',
   },
   signOutText: {
-    color: '#FFFFFF',
+    color: '#B84F00',
     fontSize: 11,
     fontFamily: Fonts.sansBold,
   },
@@ -617,9 +618,9 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   drawerTopZone: {
-    backgroundColor: '#FF7900',
+    backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#FF7900',
+    borderBottomColor: '#EAEAEA',
     paddingHorizontal: 18,
     paddingBottom: 16,
   },
@@ -633,9 +634,9 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: 'rgba(255, 121, 0, 0.16)',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#FF7900',
+    borderColor: '#EAEAEA',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -643,9 +644,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#FFF4EA',
     borderWidth: 1,
-    borderColor: '#FF7900',
+    borderColor: '#FFD0A6',
     borderRadius: 14,
     padding: 12,
   },
@@ -655,12 +656,12 @@ const styles = StyleSheet.create({
   drawerUserName: {
     fontFamily: Fonts.serif,
     fontSize: 17,
-    color: '#FFFFFF',
+    color: '#17232D',
   },
   drawerUserSub: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.85)',
+    color: '#64748B',
     marginTop: 2,
   },
   drawerList: {

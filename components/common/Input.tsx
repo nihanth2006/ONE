@@ -99,17 +99,22 @@ const styles = StyleSheet.create({
     gap: 8,
     overflow: 'hidden',
     position: 'relative',
+    ...(typeof document !== 'undefined'
+      ? ({ transition: 'border-color 160ms ease, box-shadow 180ms ease' } as any)
+      : null),
   },
   multilineBox: {
     alignItems: 'flex-start',
     paddingVertical: 10,
   },
   fieldFocused: {
-    borderColor: BrandPalette.emerald,
+    borderColor: '#FF7900',
     backgroundColor: '#FFFFFF',
+    ...(typeof document !== 'undefined' ? ({ boxShadow: '0 0 0 3px rgba(255, 121, 0, 0.20)' } as any) : null),
   },
   fieldError: {
-    borderColor: BrandPalette.danger,
+    borderColor: '#17232D',
+    borderWidth: 1.5,
   },
   input: {
     flex: 1,

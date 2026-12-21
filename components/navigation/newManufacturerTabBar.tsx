@@ -52,7 +52,7 @@ const TAB_CONFIG: Record<string, ManufacturerTabConfig> = {
 /**
  * Exclusive 5-section bottom navigation bar for the Manufacturer role:
  * Home · Workflow · Inventory · Chat · More.
- * Styled in Forest Green (#FF7900 / #FF7900) with Antique Gold (#FF7900) accents.
+ * White glass bar with an orange active indicator.
  */
 export function NewManufacturerTabBar({
   state,
@@ -138,9 +138,7 @@ export function NewManufacturerTabBar({
                     }
                     size={19}
                     color={
-                      isFocused
-                        ? ManufacturerDesignTokens.deepGreen
-                        : ManufacturerDesignTokens.ivoryBg
+                      isFocused ? '#B84F00' : '#64748B'
                     }
                   />
                   {route.name === 'newBusinessChat' && unreadChats > 0 && (
@@ -195,9 +193,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     borderRadius: 30,
-    borderWidth: 2,
-    borderColor: ManufacturerDesignTokens.gold,
-    backgroundColor: ManufacturerDesignTokens.forestGreen,
+    borderWidth: 1,
+    borderColor: '#EAEAEA',
+    backgroundColor: 'rgba(255, 255, 255, 0.90)',
     paddingVertical: 6,
     paddingHorizontal: 6,
     justifyContent: 'space-between',
@@ -207,13 +205,14 @@ const styles = StyleSheet.create({
     position: 'relative',
     ...Platform.select({
       web: {
-        boxShadow:
-          '0 10px 28px rgba(255, 121, 0, 0.36), 0 0 12px rgba(255, 121, 0, 0.28), inset 0 1px 1px rgba(255, 208, 166, 0.38)',
+        backdropFilter: 'blur(18px)',
+        WebkitBackdropFilter: 'blur(18px)',
+        boxShadow: '0 10px 30px rgba(23, 35, 45, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
       } as any,
       default: {
-        shadowColor: '#FF7900',
+        shadowColor: '#17232D',
         shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.36,
+        shadowOpacity: 0.12,
         shadowRadius: 16,
         elevation: 10,
       },
@@ -231,20 +230,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tabBtnActive: {
-    backgroundColor: ManufacturerDesignTokens.warmCreamBg,
-    borderWidth: 1.2,
-    borderColor: ManufacturerDesignTokens.gold,
+    backgroundColor: '#FFF4EA',
+    borderWidth: 1,
+    borderColor: '#FFD0A6',
     ...Platform.select({
-      web: {
-        boxShadow: '0 2px 8px rgba(255, 121, 0, 0.20)',
-      } as any,
-      default: {
-        shadowColor: '#FF7900',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 6,
-        elevation: 4,
-      },
+      web: { boxShadow: '0 4px 12px rgba(255, 121, 0, 0.18)' } as any,
+      default: { shadowColor: '#FF7900', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 3 },
     }),
   },
   tabPressed: {
@@ -257,11 +248,11 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: Fonts.sansMedium,
     fontSize: 10,
-    color: ManufacturerDesignTokens.ivoryBg,
+    color: '#64748B',
     marginTop: 2,
   },
   labelActive: {
-    color: ManufacturerDesignTokens.deepGreen,
+    color: '#B84F00',
     fontFamily: Fonts.sansBold,
   },
   activeGoldBar: {
@@ -269,6 +260,6 @@ const styles = StyleSheet.create({
     width: 18,
     height: 2.5,
     borderRadius: 2,
-    backgroundColor: ManufacturerDesignTokens.gold,
+    backgroundColor: '#FF7900',
   },
 });

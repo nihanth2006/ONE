@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { Image } from 'expo-image';
+import { NewGlossyBackground } from './newGlossyBackground';
 import { BrandPalette } from '@/constants/newTheme';
 import { MANUFACTURER_THEME_BACKGROUND_URI } from '@/services/newManufacturerThemeRules';
 
@@ -28,14 +28,7 @@ export function NewManufacturerThemeCanvas({
 }: NewManufacturerThemeCanvasProps) {
   return (
     <View style={[styles.root, style]} testID="manufacturer-theme-canvas">
-      <Image
-        source={{ uri: MANUFACTURER_THEME_BACKGROUND_URI }}
-        style={styles.bgImage}
-        contentFit="cover"
-        pointerEvents="none"
-        accessibilityIgnoresInvertColors
-      />
-      <View pointerEvents="none" style={styles.creamVeil} />
+      <NewGlossyBackground />
       {children}
     </View>
   );

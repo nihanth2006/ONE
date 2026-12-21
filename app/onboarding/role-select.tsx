@@ -88,7 +88,7 @@ export default function RoleSelectScreen() {
               accessibilityLabel="Back to Sign In"
               style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
             >
-              <Ionicons name="arrow-back" size={18} color={BrandPalette.white} />
+              <Ionicons name="arrow-back" size={18} color="#17232D" />
             </Pressable>
             <BrandMark light />
             <View style={styles.topSpacer} />
@@ -215,9 +215,9 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   emeraldTopZone: {
-    backgroundColor: '#FF7900',
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
     borderBottomWidth: 1.5,
-    borderBottomColor: '#FF7900',
+    borderBottomColor: '#EAEAEA',
     paddingHorizontal: 20,
     paddingBottom: 20,
     borderBottomLeftRadius: 28,
@@ -236,8 +236,8 @@ const styles = StyleSheet.create({
     height: 38,
     borderRadius: 19,
     borderWidth: 1,
-    borderColor: '#FF7900',
-    backgroundColor: '#FF7900',
+    borderColor: '#FFD0A6',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -255,19 +255,19 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.serif,
     fontSize: 27,
     lineHeight: 32,
-    color: BrandPalette.white,
+    color: '#17232D',
   },
   subtitle: {
     fontFamily: Fonts.sans,
     fontSize: 12.5,
     lineHeight: 18,
-    color: 'rgba(255, 255, 255, 0.92)',
+    color: '#64748B',
   },
   blueMiddleZone: {
     marginHorizontal: 14,
     padding: 12,
     borderRadius: 24,
-    backgroundColor: BrandPalette.blue,
+    backgroundColor: 'rgba(255, 244, 234, 0.85)',
   },
   list: {
     gap: 12,

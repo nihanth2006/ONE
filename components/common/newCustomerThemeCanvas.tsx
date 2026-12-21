@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { Image } from 'expo-image';
+import { NewGlossyBackground } from './newGlossyBackground';
 import { BrandPalette } from '@/constants/newTheme';
 
 export const CUSTOMER_THEME_BACKGROUND_URI = '/assets/aistudio/image_da3d4327.png';
@@ -48,14 +48,7 @@ export function NewCustomerThemeCanvas({
       style={[styles.root, style]}
       testID={`customer-theme-canvas-${variant}`}
     >
-      <Image
-        source={{ uri: CUSTOMER_THEME_BACKGROUND_URI }}
-        style={styles.bgImage}
-        contentFit="cover"
-        pointerEvents="none"
-        accessibilityIgnoresInvertColors
-      />
-      <View pointerEvents="none" style={styles.creamVeil} />
+      <NewGlossyBackground />
       {children}
     </View>
   );
