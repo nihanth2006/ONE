@@ -104,6 +104,13 @@ export default function NewBatchRecipeVerificationScreen() {
   const [lotsLoading, setLotsLoading] = useState(true);
   const [lotsError, setLotsError] = useState<string | null>(null);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
+  // Server-side gate (assignment + verified recipe + preservation period + ingredient stock).
+  const [serverCheck, setServerCheck] = useState<{
+    checked: boolean;
+    ok: boolean;
+    errors: string[];
+    requirements: { materialKey: string; materialName: string; unit: string; required: number; available: number; shortfall: number; status: 'AVAILABLE' | 'INSUFFICIENT' }[];
+  }>({ checked: false, ok: false, errors: [], requirements: [] });
   const [createdBatchSnapshot, setCreatedBatchSnapshot] = useState<{
     batchId: string;
     pickleName: string;
@@ -241,6 +248,42 @@ export default function NewBatchRecipeVerificationScreen() {
   const quantityCheck = useMemo(() => validateProductionQuantity(plannedKg), [plannedKg]);
   const parsedKg = quantityCheck.valid ? quantityCheck.value : 0;
 
+  // Ask the server whether this batch may start. Debounced; re-runs when stock reloads.
+  useEffect(() => {
+    if (!activeProductId || !quantityCheck.valid) {
+      setServerCheck({ checked: false, ok: false, errors: [], requirements: [] });
+      return;
+    }
+    let cancelled = false;
+    setServerCheck((prev) => ({ ...prev, checked: false }));
+    const timer = setTimeout(() => {
+      newMfgBackend
+        .productionCheck(activeProductId, quantityCheck.value)
+        .then((res: any) => {
+          if (cancelled) return;
+          setServerCheck({
+            checked: true,
+            ok: Boolean(res?.ok),
+            errors: Array.isArray(res?.errors) ? res.errors.map(String) : [],
+            requirements: Array.isArray(res?.requirements) ? res.requirements : [],
+          });
+        })
+        .catch((e: any) => {
+          if (cancelled) return;
+          setServerCheck({
+            checked: true,
+            ok: false,
+            errors: [translateProductionStartError(e).userMessage],
+            requirements: [],
+          });
+        });
+    }, 350);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [activeProductId, quantityCheck.valid, quantityCheck.value, lots]);
+
   const ingredientLines = useMemo(() => {
     if (!currentVer) return [];
     return evaluateStage5Ingredients(
@@ -270,8 +313,9 @@ export default function NewBatchRecipeVerificationScreen() {
         ingredientCount: ingredientLines.length,
         readyIngredientCount: ingredientLines.filter((l) => l.eligibility === 'READY').length,
         shortageIngredientCount: ingredientLines.filter((l) => l.eligibility !== 'READY').length,
+        serverCheck: { checked: serverCheck.checked, ok: serverCheck.ok, errors: serverCheck.errors },
       }),
-    [recipeRecord, activePickleName, plannedKg, visiblePrepSteps.length, ingredientLines]
+    [recipeRecord, activePickleName, plannedKg, visiblePrepSteps.length, ingredientLines, serverCheck]
   );
 
   const toggleCheck = (ingId: string) => {
@@ -638,6 +682,39 @@ export default function NewBatchRecipeVerificationScreen() {
               ) : lotsError ? (
                 <Text style={styles.errorText}>{lotsError}</Text>
               ) : null}
+
+              {serverCheck.checked && serverCheck.requirements.length > 0 && (
+                <View style={{ gap: 6, marginTop: 4 }} testID="server-ingredient-validation">
+                  <Text style={styles.subHeading}>Ingredient Validation (verified recipe)</Text>
+                  {serverCheck.requirements.map((r) => (
+                    <View key={r.materialKey} style={[styles.checkRow, r.status === 'INSUFFICIENT' && styles.checkRowWarn]}>
+                      <View style={{ flex: 1, gap: 3 }}>
+                        <View style={styles.rowBetween}>
+                          <Text style={styles.checkName}>{r.materialName}</Text>
+                          <StatusBadge
+                            label={r.status === 'AVAILABLE' ? 'Available' : 'Insufficient'}
+                            tone={r.status === 'AVAILABLE' ? 'green' : 'red'}
+                          />
+                        </View>
+                        <Text style={styles.checkMeta}>
+                          Required: {r.required} {r.unit} · Available: {r.available} {r.unit}
+                          {r.shortfall > 0 ? ` · Short: ${r.shortfall} ${r.unit}` : ''}
+                        </Text>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              )}
+              {serverCheck.checked && !serverCheck.ok && serverCheck.errors.length > 0 && (
+                <View style={styles.errorBanner} testID="server-check-errors">
+                  <Ionicons name="alert-circle" size={19} color="#B91C1C" />
+                  <View style={{ flex: 1, gap: 3 }}>
+                    {serverCheck.errors.map((e) => (
+                      <Text key={e} style={styles.errorText}>{e}</Text>
+                    ))}
+                  </View>
+                </View>
+              )}
 
               {ingredientLines.length > 0 && (
                 <View style={{ gap: 6, marginTop: 4 }}>

@@ -83,7 +83,7 @@ describe('New Batch Production Start Rules (Authorization, Validation, Errors)',
       message: 'This product is not assigned to your manufacturing unit.',
     });
     assert.equal(assignmentErr.category, 'assignment');
-    assert.match(assignmentErr.userMessage, /new_start_production_direct_verify\.sql/i);
+    assert.match(assignmentErr.userMessage, /not assigned to your manufacturing unit/i);
     assert.match(assignmentErr.technicalDetail, /42501/);
 
     const authErr = translateProductionStartError({
@@ -112,8 +112,27 @@ describe('New Batch Production Start Rules (Authorization, Validation, Errors)',
       message: 'null value in column "recipe_id" of relation "new_batch_preservation" violates not-null constraint',
     });
     assert.equal(presNullErr.category, 'validation');
-    assert.match(presNullErr.userMessage, /new_start_production_direct_verify\.sql/i);
+    assert.match(presNullErr.userMessage, /re-approve the recipe/i);
     assert.match(presNullErr.technicalDetail, /23502/);
+  });
+
+  it('blocks start until the server check passes and surfaces its errors', () => {
+    const base = {
+      hasProduct: true, productName: 'Avakaya', quantityInput: '100', hasPrepSteps: true,
+      ingredientCount: 2, readyIngredientCount: 2, shortageIngredientCount: 0,
+    };
+    const pending = evaluateBatchReadiness({ ...base, serverCheck: { checked: false, ok: false, errors: [] } });
+    assert.equal(pending.canStart, false);
+    const noRecipe = evaluateBatchReadiness({
+      ...base,
+      serverCheck: { checked: true, ok: false, errors: ['There is no verified recipe for this pickle. Submit the recipe for approval first.'] },
+    });
+    assert.equal(noRecipe.canStart, false);
+    assert.match(noRecipe.blockingReasons[0], /no verified recipe/i);
+    const ok = evaluateBatchReadiness({ ...base, serverCheck: { checked: true, ok: true, errors: [] } });
+    assert.equal(ok.canStart, true);
+    assert.equal(translateProductionStartError({ code: 'P0001', message: 'There is no verified recipe for this pickle.' }).category, 'recipe');
+    assert.equal(translateProductionStartError({ code: 'P0001', message: 'An identical batch was just started.' }).category, 'duplicate');
   });
 
   it('computes exact 7-step completion percentages for all 8 states (0..7)', () => {
