@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 10,
     letterSpacing: 1,
-    color: BrandPalette.emeraldDark,
+    color: BrandPalette.emeraldDeep,
     textAlign: 'center',
   },
   title: {

@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 8,
   },
-  progressKicker: { fontFamily: Fonts.sansBold, fontSize: 10, color: CustomerThemePalette.leafGreen, letterSpacing: 0.8 },
+  progressKicker: { fontFamily: Fonts.sansBold, fontSize: 10, color: Burgundy.mintText, letterSpacing: 0.8 },
   progressCount: { fontFamily: Fonts.sansBold, fontSize: 11, color: CustomerThemePalette.ink },
   track: {
     height: 6,

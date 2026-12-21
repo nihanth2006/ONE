@@ -63,7 +63,7 @@ export const Burgundy = {
 
   // Accent highlights
   gold: BrandPalette.emerald,
-  goldLight: BrandPalette.blue,
+  goldLight: BrandPalette.emeraldDeep,
   goldSoft: BrandPalette.emeraldSoft,
 
   // Frosted white / warm cream surfaces
@@ -133,7 +133,7 @@ export const Colors = {
   purpleSoft: BrandPalette.purpleSoft,
   grey: BrandPalette.textMuted,
   greySoft: '#F8F9FA',
-  goldLight: BrandPalette.blue,
+  goldLight: BrandPalette.emeraldDeep,
   mintText: BrandPalette.emeraldDeep,
 
   // Role Accents

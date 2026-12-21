@@ -623,7 +623,7 @@ const styles = StyleSheet.create({
   lotLoc: {
     fontFamily: Fonts.sansMedium,
     fontSize: 11.5,
-    color: ManufacturerDesignTokens.forestGreen,
+    color: '#B84F00',
   },
   lotFooter: {
     flexDirection: 'row',
@@ -641,7 +641,7 @@ const styles = StyleSheet.create({
   footValGreen: {
     fontFamily: Fonts.sansBold,
     fontSize: 13.5,
-    color: ManufacturerDesignTokens.forestGreen,
+    color: '#B84F00',
   },
   footValGold: {
     fontFamily: Fonts.sansBold,

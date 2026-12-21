@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: CustomerThemePalette.warmBorder,
   },
-  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: CustomerThemePalette.leafGreen },
+  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: BrandPalette.emeraldDeep },
   title: { fontFamily: Fonts.serif, fontSize: 25, color: BrandPalette.textDark, marginTop: 4 },
   sub: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary, marginTop: 4 },
   card: {
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   line1: { fontFamily: Fonts.sansBold, fontSize: 14, color: BrandPalette.textDark },
   line2: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary },
   defaultLink: { marginTop: 6 },
-  defaultLinkText: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.blue },
+  defaultLinkText: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.emeraldDeep },
   btnWrap: { marginTop: 8 },
   modalFlex: {
     flex: 1,

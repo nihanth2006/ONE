@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   itemRow: { gap: 2 },
   itemName: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: BrandPalette.textDark },
   itemId: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textMuted },
-  sectionLabel: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.blueDark },
+  sectionLabel: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.emeraldDeep },
   emptyHint: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textMuted },
   mfgGrid: { gap: 6 },
   mfgChip: {

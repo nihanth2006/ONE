@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
   secondaryModalBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12.5,
-    color: BrandPalette.emeraldDark,
+    color: BrandPalette.emeraldDeep,
   },
   cancelModalBtn: {
     paddingVertical: 8,

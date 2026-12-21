@@ -32,8 +32,8 @@ export const CustomerRoyalPalette = {
   successGreenBg: '#F8F9FA',
   amberWarning: '#FF7900',
   amberBg: '#F8F9FA',
-  textMuted: '#FF7900',
-  textSecondary: '#FF7900',
+  textMuted: '#64748B',
+  textSecondary: '#64748B',
 } as const;
 
 export const CustomerRoyalStyles = StyleSheet.create({

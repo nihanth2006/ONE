@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
   notifyPillText: {
     fontFamily: Fonts.sansBold,
     fontSize: 8.5,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   notifyPillTextSubscribed: {
     color: BrandPalette.emeraldDeep,

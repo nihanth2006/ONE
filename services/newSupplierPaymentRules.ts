@@ -378,42 +378,42 @@ export function getPaymentStatusDisplay(status: SupplierPaymentStatus): {
         label: 'PAID',
         bg: '#FFE4CC',
         border: '#FF7900',
-        text: '#FF7900',
+        text: '#9A4100',
       };
     case 'AUTHORIZED':
       return {
         label: 'Authorized',
         bg: '#FFE4CC',
         border: '#FF7900',
-        text: '#FF7900',
+        text: '#9A4100',
       };
     case 'FAILED':
       return {
         label: 'Failed',
         bg: '#FFF4EA',
         border: '#FF7900',
-        text: '#FF7900',
+        text: '#9A4100',
       };
     case 'CANCELLED':
       return {
         label: 'Cancelled',
         bg: '#F8F9FA',
         border: '#EAEAEA',
-        text: '#FF7900',
+        text: '#9A4100',
       };
     case 'EXPIRED':
       return {
         label: 'Expired',
         bg: '#FFE4CC',
         border: '#FF7900',
-        text: '#FF7900',
+        text: '#9A4100',
       };
     case 'REFUNDED':
       return {
         label: 'Refunded',
         bg: '#F8F9FA',
         border: '#64748B',
-        text: '#FF7900',
+        text: '#9A4100',
       };
     case 'CREATED':
     case 'PENDING':
@@ -422,7 +422,7 @@ export function getPaymentStatusDisplay(status: SupplierPaymentStatus): {
         label: 'Awaiting Payment',
         bg: '#FFE4CC',
         border: '#FF7900',
-        text: '#FF7900',
+        text: '#9A4100',
       };
   }
 }

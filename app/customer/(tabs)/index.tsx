@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.serif,
     fontSize: 18,
     lineHeight: 22,
-    color: '#FFFFFF',
+    color: '#17232D',
   },
   locPill: {
     flexDirection: 'row',
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9.5,
     letterSpacing: 0.9,
-    color: CustomerThemePalette.leafGreen,
+    color: BrandPalette.emeraldDeep,
   },
   zoneTitleLight: {
     fontFamily: Fonts.serif,
@@ -591,7 +591,7 @@ const styles = StyleSheet.create({
   zoneLinkText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: BrandPalette.emeraldDark,
+    color: BrandPalette.emeraldDeep,
   },
   catRow: {
     gap: 9,
@@ -658,7 +658,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9,
     letterSpacing: 0.6,
-    color: BrandPalette.emeraldDark,
+    color: BrandPalette.emeraldDeep,
   },
   promoTitle: {
     fontFamily: Fonts.serif,
@@ -670,7 +670,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 11.5,
     lineHeight: 16,
-    color: 'rgba(255, 255, 255, 0.90)',
+    color: '#FFFFFF',
   },
   promoCtaRow: {
     flexDirection: 'row',

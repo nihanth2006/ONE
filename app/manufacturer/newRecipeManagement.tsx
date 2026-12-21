@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   stepNum: {
     fontFamily: Fonts.sansBold,
     fontSize: 13,
-    color: BrandPalette.emeraldDark,
+    color: BrandPalette.emeraldDeep,
     lineHeight: 20,
     minWidth: 18,
   },

@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
   overallTrack: { height: 7, borderRadius: 4, backgroundColor: '#EAEAEA', overflow: 'hidden' },
   overallFill: { height: '100%', borderRadius: 4, backgroundColor: ManufacturerDesignTokens.forestGreen },
   nextCard: {
-    backgroundColor: ManufacturerDesignTokens.deepGreen,
+    backgroundColor: ManufacturerDesignTokens.forestGreen,
     borderRadius: 16,
     padding: 14,
     gap: 4,
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  stepCircleCompleted: { backgroundColor: ManufacturerDesignTokens.deepGreen },
+  stepCircleCompleted: { backgroundColor: ManufacturerDesignTokens.forestGreen },
   stepCircleBlocked: { backgroundColor: '#FF7900' },
   stepNumText: { fontFamily: Fonts.sansBold, fontSize: 14, color: '#FFFFFF' },
   cardBody: { flex: 1, gap: 5 },

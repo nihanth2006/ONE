@@ -2,7 +2,7 @@ import type { WorkflowStepStatus } from '@/services/newManufacturerWorkflowServi
 
 export const ManufacturerDesignTokens = {
   forestGreen: '#FF7900',
-  deepGreen: '#FF7900',
+  deepGreen: '#17232D',
   forestDarkAccent: '#FF7900',
   ivoryBg: '#F8F9FA',
   warmCreamBg: '#F8F9FA',
@@ -12,9 +12,9 @@ export const ManufacturerDesignTokens = {
   goldBright: '#FFD0A6',
   goldSoftBg: 'rgba(255, 121, 0, 0.14)',
   goldBorderSubtle: 'rgba(255, 121, 0, 0.55)',
-  darkGreenText: '#FF7900',
-  bodyText: '#FF7900',
-  mutedText: '#FF7900',
+  darkGreenText: '#17232D',
+  bodyText: '#17232D',
+  mutedText: '#64748B',
 } as const;
 
 export function getWorkflowStatusStyle(status: WorkflowStepStatus): {
@@ -36,7 +36,7 @@ export function getWorkflowStatusStyle(status: WorkflowStepStatus): {
       return {
         bg: '#FFE4CC',
         border: '#FF7900',
-        text: '#FF7900',
+        text: '#9A4100',
         barColor: '#FF7900',
         icon: 'checkmark-circle',
       };
@@ -44,7 +44,7 @@ export function getWorkflowStatusStyle(status: WorkflowStepStatus): {
       return {
         bg: '#FFE4CC',
         border: '#FF7900',
-        text: '#FF7900',
+        text: '#9A4100',
         barColor: '#FF7900',
         icon: 'hourglass',
       };
@@ -52,7 +52,7 @@ export function getWorkflowStatusStyle(status: WorkflowStepStatus): {
       return {
         bg: '#FFE4CC',
         border: '#FF7900',
-        text: '#FF7900',
+        text: '#9A4100',
         barColor: '#FF7900',
         icon: 'time',
       };
@@ -60,7 +60,7 @@ export function getWorkflowStatusStyle(status: WorkflowStepStatus): {
       return {
         bg: '#FFE4CC',
         border: '#FF7900',
-        text: '#FF7900',
+        text: '#9A4100',
         barColor: '#FF7900',
         icon: 'alert-circle',
       };
@@ -68,7 +68,7 @@ export function getWorkflowStatusStyle(status: WorkflowStepStatus): {
       return {
         bg: '#FFF4EA',
         border: '#FF7900',
-        text: '#FF7900',
+        text: '#9A4100',
         barColor: '#FF7900',
         icon: 'lock-closed',
       };
@@ -77,7 +77,7 @@ export function getWorkflowStatusStyle(status: WorkflowStepStatus): {
       return {
         bg: '#F8F9FA',
         border: '#EAEAEA',
-        text: '#FF7900',
+        text: '#9A4100',
         barColor: '#EAEAEA',
         icon: 'ellipse-outline',
       };

@@ -714,7 +714,7 @@ export default function ManufacturerCustomerOrderDetailsScreen() {
             {order.discount > 0 && (
               <View style={styles.kvRow}>
                 <Text style={styles.kvLabel}>Discount</Text>
-                <Text style={[styles.kvVal, { color: BrandPalette.emeraldDark }]}>
+                <Text style={[styles.kvVal, { color: BrandPalette.emeraldDeep }]}>
                   - ₹{order.discount.toLocaleString('en-IN')}
                 </Text>
               </View>
@@ -850,7 +850,7 @@ const styles = StyleSheet.create({
     ...Shadows.card,
   },
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 },
-  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: BrandPalette.blue },
+  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: BrandPalette.emeraldDeep },
   title: { fontFamily: Fonts.serif, fontSize: 21, color: BrandPalette.textDark, marginTop: 2 },
   sub: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textMuted, marginTop: 2 },
   invoiceBtn: {
@@ -880,7 +880,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontFamily: Fonts.serif, fontSize: 17, color: BrandPalette.textDark },
   btnStack: { gap: 10 },
   formStack: { gap: 8 },
-  formLabel: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: BrandPalette.blueDark, marginTop: 2 },
+  formLabel: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: BrandPalette.emeraldDeep, marginTop: 2 },
   input: {
     height: 42,
     borderRadius: 12,
@@ -901,7 +901,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   batchAssignHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  batchAssignTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.blueDark },
+  batchAssignTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.emeraldDeep },
   batchEmptyHint: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textMuted, lineHeight: 17 },
   batchItemPickerBox: {
     backgroundColor: BrandPalette.white,
@@ -912,7 +912,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   batchItemPickerTitle: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: BrandPalette.textDark },
-  batchItemCurrent: { fontFamily: Fonts.sansMedium, fontSize: 11.5, color: BrandPalette.blue },
+  batchItemCurrent: { fontFamily: Fonts.sansMedium, fontSize: 11.5, color: BrandPalette.emeraldDeep },
   batchChipScroll: { gap: 6 },
   batchSelectChip: {
     paddingHorizontal: 10,
@@ -1006,11 +1006,11 @@ const styles = StyleSheet.create({
     borderColor: BrandPalette.borderBlue,
     gap: 3,
   },
-  dispatchText: { fontFamily: Fonts.sansMedium, fontSize: 12, color: BrandPalette.blueDark },
+  dispatchText: { fontFamily: Fonts.sansMedium, fontSize: 12, color: BrandPalette.emeraldDeep },
   weightBadge: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
     backgroundColor: BrandPalette.blueSoft,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -1030,10 +1030,10 @@ const styles = StyleSheet.create({
   itemBatchText: { fontFamily: Fonts.sansBold, fontSize: 11, marginTop: 3 },
   itemBatchAssigned: { color: '#17232D' },
   itemBatchPending: { color: '#B84F00' },
-  itemTotal: { fontFamily: Fonts.sansBold, fontSize: 14, color: BrandPalette.blue },
+  itemTotal: { fontFamily: Fonts.sansBold, fontSize: 14, color: BrandPalette.emeraldDeep },
   divider: { height: 1, backgroundColor: BrandPalette.borderLight, marginVertical: 4 },
   grandLabel: { fontFamily: Fonts.serif, fontSize: 17, color: BrandPalette.textDark },
-  grandVal: { fontFamily: Fonts.serif, fontSize: 19, color: BrandPalette.purple },
+  grandVal: { fontFamily: Fonts.serif, fontSize: 19, color: BrandPalette.emeraldDeep },
   tlRow: { flexDirection: 'row', gap: 12 },
   tlLeft: { alignItems: 'center', width: 18 },
   tlDot: {
@@ -1052,7 +1052,7 @@ const styles = StyleSheet.create({
   tlBody: { flex: 1, paddingBottom: 14 },
   tlLabel: { fontFamily: Fonts.sansBold, fontSize: 13.5, color: BrandPalette.textMuted },
   tlTs: { fontFamily: Fonts.sans, fontSize: 11.5, color: BrandPalette.textMuted, marginTop: 1 },
-  tlNote: { fontFamily: Fonts.sansMedium, fontSize: 11.5, color: BrandPalette.blue, marginTop: 3 },
+  tlNote: { fontFamily: Fonts.sansMedium, fontSize: 11.5, color: BrandPalette.emeraldDeep, marginTop: 3 },
   histRow: {
     paddingVertical: 8,
     borderBottomWidth: 1,

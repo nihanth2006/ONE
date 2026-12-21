@@ -650,7 +650,7 @@ const styles = StyleSheet.create({
   spicePillText: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   maker: {
     fontFamily: Fonts.sansMedium,
@@ -848,7 +848,7 @@ const styles = StyleSheet.create({
   signInLinkText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
     textDecorationLine: 'underline',
   },
   buyNowBtn: {
@@ -891,7 +891,7 @@ const styles = StyleSheet.create({
   deliveryTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   deliverySub: {
     fontFamily: Fonts.sans,

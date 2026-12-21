@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     color: '#64748B',
   },
   fileNameSmallMe: {
-    color: 'rgba(255, 255, 255, 0.8)',
+    color: '#FFFFFF',
   },
   miniActionBtn: {
     width: 26,
@@ -685,7 +685,7 @@ const styles = StyleSheet.create({
   pdfModalSub: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: 'rgba(255,255,255,0.82)',
+    color: '#FFFFFF',
   },
   pdfModalDownloadBtn: {
     flexDirection: 'row',

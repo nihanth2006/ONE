@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   heroSub: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: 'rgba(255,255,255,0.88)',
+    color: '#FFFFFF',
     lineHeight: 17,
   },
   newDirectBtn: {
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
   newChatLinkText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: ManufacturerDesignTokens.forestGreen,
+    color: '#B84F00',
   },
   centerBox: { padding: 32, alignItems: 'center', gap: 8 },
   loadingText: {

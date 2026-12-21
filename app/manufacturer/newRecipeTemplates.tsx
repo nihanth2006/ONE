@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     ...Shadows.card,
   },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  code: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.blue },
+  code: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.emeraldDeep },
   name: { fontFamily: Fonts.serif, fontSize: 18, color: BrandPalette.textDark },
   meta: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textSecondary },
   pending: { fontFamily: Fonts.sansBold, fontSize: 11, color: '#B84F00', marginTop: 2 },

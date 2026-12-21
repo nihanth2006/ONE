@@ -469,7 +469,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 121, 0, 0.35)',
   },
   batchPillText: { fontFamily: Fonts.sansBold, fontSize: 10 },
-  batchPillTextAssigned: { color: BrandPalette.emeraldDark },
+  batchPillTextAssigned: { color: BrandPalette.emeraldDeep },
   batchPillTextPending: { color: '#B84F00' },
   btnRow: { flexDirection: 'row', gap: 8 },
   halfBtn: { flex: 1 },

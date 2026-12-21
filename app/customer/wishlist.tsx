@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: CustomerThemePalette.warmBorder,
   },
-  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: CustomerThemePalette.leafGreen },
+  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: Burgundy.mintText },
   title: { fontFamily: Fonts.serif, fontSize: 25, color: Burgundy.cream, marginTop: 4 },
   emptyWrap: {
     borderRadius: Radii.xl,

@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { BrandPalette, Fonts } from '@/constants/theme';
+import { Glossy } from '@/constants/newGlossyTheme';
 import { IMAGES } from '@/data/mock/images';
 
 interface BrandMarkProps {
@@ -95,11 +96,12 @@ const styles = StyleSheet.create({
   teluguTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: BrandPalette.forest,
+    color: Glossy.orangeText,
     letterSpacing: 0.2,
   },
+  // Every surface the mark sits on is now white/glass, so the "light" variant keeps dark, readable text.
   teluguTitleLight: {
-    color: BrandPalette.mint,
+    color: Glossy.orangeText,
   },
   teluguTitleSm: {
     fontSize: 9,
@@ -108,11 +110,11 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.serif,
     fontSize: 14,
     letterSpacing: 0.9,
-    color: BrandPalette.forest,
+    color: Glossy.text,
     lineHeight: 16,
   },
   englishTitleLight: {
-    color: BrandPalette.cream,
+    color: Glossy.text,
   },
   englishTitleSm: {
     fontSize: 12,
@@ -131,7 +133,7 @@ const styles = StyleSheet.create({
     backgroundColor: BrandPalette.mint,
   },
   flourishLineLight: {
-    backgroundColor: 'rgba(255, 208, 166, 0.60)',
+    backgroundColor: Glossy.orangeBorder,
   },
   flourishDiamond: {
     width: 4,

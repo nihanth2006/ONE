@@ -292,10 +292,10 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
             >
               <View style={styles.kpiTopRow}>
                 <Ionicons name="car-outline" size={18} color={BrandPalette.blue} />
-                <Text style={[styles.stageTag, { color: BrandPalette.blueDark, borderColor: BrandPalette.borderBlue, backgroundColor: BrandPalette.white }]}>RAW</Text>
+                <Text style={[styles.stageTag, { color: BrandPalette.emeraldDeep, borderColor: BrandPalette.borderBlue, backgroundColor: BrandPalette.white }]}>RAW</Text>
               </View>
               <Text style={styles.kpiLabel}>Raw Material Procurement</Text>
-              <Text style={[styles.kpiHero, { color: BrandPalette.blue }]}>{formatKg(kpis.procurement.totalOrderedKg)}</Text>
+              <Text style={[styles.kpiHero, { color: BrandPalette.emeraldDeep }]}>{formatKg(kpis.procurement.totalOrderedKg)}</Text>
               <Text style={styles.kpiCaption}>
                 Accepted {formatKg(kpis.procurement.supplierAcceptedKg)} · In transit {formatKg(kpis.procurement.inTransitKg)}
               </Text>
@@ -322,7 +322,7 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
                 <Text style={[styles.stageTag, { color: BrandPalette.emeraldDeep, borderColor: BrandPalette.borderEmerald, backgroundColor: BrandPalette.white }]}>RAW</Text>
               </View>
               <Text style={styles.kpiLabel}>Raw Material Inventory</Text>
-              <Text style={[styles.kpiHero, { color: BrandPalette.emeraldDark }]}>{formatKg(kpis.rawInventory.availableKg)}</Text>
+              <Text style={[styles.kpiHero, { color: BrandPalette.emeraldDeep }]}>{formatKg(kpis.rawInventory.availableKg)}</Text>
               <Text style={styles.kpiCaption}>
                 Accepted available · Reserved {formatKg(kpis.rawInventory.reservedKg)}
               </Text>
@@ -401,10 +401,10 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
             >
               <View style={styles.kpiTopRow}>
                 <Ionicons name="shield-checkmark-outline" size={18} color={BrandPalette.purple} />
-                <Text style={[styles.stageTag, { color: BrandPalette.purpleDark, borderColor: BrandPalette.borderPurple, backgroundColor: BrandPalette.white }]}>QA</Text>
+                <Text style={[styles.stageTag, { color: BrandPalette.emeraldDeep, borderColor: BrandPalette.borderPurple, backgroundColor: BrandPalette.white }]}>QA</Text>
               </View>
               <Text style={styles.kpiLabel}>Quality Check</Text>
-              <Text style={[styles.kpiHero, { color: BrandPalette.purple }]}>{formatKg(kpis.qualityCheck.qaApprovedKg)}</Text>
+              <Text style={[styles.kpiHero, { color: BrandPalette.emeraldDeep }]}>{formatKg(kpis.qualityCheck.qaApprovedKg)}</Text>
               <Text style={styles.kpiCaption}>
                 QA approved · Awaiting {formatKg(kpis.qualityCheck.awaitingInspectionKg)}
               </Text>
@@ -431,7 +431,7 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
                 </Text>
               </View>
               <Text style={styles.kpiLabel}>Finished Goods</Text>
-              <Text style={[styles.kpiHero, { color: BrandPalette.purpleDark }]}>{formatKg(kpis.finishedGoods.saleableStockKg)}</Text>
+              <Text style={[styles.kpiHero, { color: BrandPalette.emeraldDeep }]}>{formatKg(kpis.finishedGoods.saleableStockKg)}</Text>
               <Text style={styles.kpiCaption}>
                 QA-approved saleable · OOS {kpis.finishedGoods.outOfStockProductCount}/{kpis.finishedGoods.totalCatalogProducts}
               </Text>
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
   unitBadgeText: {
     fontFamily: Fonts.sansBold,
     fontSize: 10.5,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
     letterSpacing: 0.6,
   },
   presetRow: {
@@ -771,7 +771,7 @@ const styles = StyleSheet.create({
   stageStep: {
     fontFamily: Fonts.sansBold,
     fontSize: 9.5,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
     letterSpacing: 0.5,
   },
   weightBadge: {
@@ -800,7 +800,7 @@ const styles = StyleSheet.create({
   stageQty: {
     fontFamily: Fonts.sansBold,
     fontSize: 16,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
   stageMeta: {
     fontFamily: Fonts.sans,
@@ -948,7 +948,7 @@ const styles = StyleSheet.create({
   th: {
     fontFamily: Fonts.sansBold,
     fontSize: 10.5,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   tableDataRow: {
     flexDirection: 'row',
@@ -971,7 +971,7 @@ const styles = StyleSheet.create({
   tdStatus: {
     fontFamily: Fonts.sansBold,
     fontSize: 10.5,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
   emptyTableText: {
     fontFamily: Fonts.sans,
@@ -1005,7 +1005,7 @@ const styles = StyleSheet.create({
   smallLinkText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   searchBox: {
     flexDirection: 'row',

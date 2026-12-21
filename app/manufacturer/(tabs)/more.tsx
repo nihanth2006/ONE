@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
   },
   orgCopy: { flex: 1, gap: 2 },
   orgName: { fontFamily: Fonts.serif, fontSize: 18.5, color: '#FFFFFF' },
-  orgMeta: { fontFamily: Fonts.sans, fontSize: 11.5, color: 'rgba(255,255,255,0.88)' },
+  orgMeta: { fontFamily: Fonts.sans, fontSize: 11.5, color: '#FFFFFF' },
   sectionTitle: {
     fontFamily: Fonts.serif,
     fontSize: 17,

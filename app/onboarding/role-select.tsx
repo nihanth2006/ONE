@@ -28,11 +28,11 @@ function roleIconAccent(roleId: RolePortalMeta['id']) {
     case 'customer':
       return { bg: BrandPalette.emeraldSoft, color: BrandPalette.emeraldDeep };
     case 'supplier':
-      return { bg: BrandPalette.blueSoft, color: BrandPalette.blueDark };
+      return { bg: BrandPalette.blueSoft, color: BrandPalette.emeraldDeep };
     case 'manufacturer':
       return { bg: BrandPalette.warmCream, color: BrandPalette.amberText };
     case 'verification_admin':
-      return { bg: BrandPalette.purpleSoft, color: BrandPalette.purpleDark };
+      return { bg: BrandPalette.purpleSoft, color: BrandPalette.emeraldDeep };
     default:
       return { bg: BrandPalette.emeraldSoft, color: BrandPalette.emeraldDeep };
   }
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.sansMedium,
     fontSize: 11,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   secondaryActionText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12.5,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   purpleBottomZone: {
     marginHorizontal: 14,

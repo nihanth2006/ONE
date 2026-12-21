@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   heroSub: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: 'rgba(255,255,255,0.88)',
+    color: '#FFFFFF',
     lineHeight: 17,
   },
   searchBar: {

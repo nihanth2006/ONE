@@ -688,7 +688,7 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 16, paddingBottom: 34, paddingTop: 14 },
   innerColumn: { width: '100%', maxWidth: 960, alignSelf: 'center', gap: 12 },
   listStack: { gap: 12 },
-  inspectLink: { fontFamily: Fonts.sansBold, fontSize: 12, color: ADMIN_APPROVAL_COLORS.primaryGreen },
+  inspectLink: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#B84F00' },
   loadingBox: { paddingVertical: 36, alignItems: 'center', gap: 10 },
   loadingLabel: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: ADMIN_APPROVAL_COLORS.muted },
   emptyCard: {

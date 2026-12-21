@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     borderColor: CustomerThemePalette.warmBorder,
     paddingHorizontal: 8,
   },
-  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: CustomerThemePalette.leafGreen },
+  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: Burgundy.mintText },
   title: { fontFamily: Fonts.serif, fontSize: 21, color: Burgundy.cream },
   sub: { fontFamily: Fonts.sans, fontSize: 12, lineHeight: 18, color: Burgundy.creamSoft },
   list: { gap: 10 },

@@ -433,5 +433,5 @@ const styles = StyleSheet.create({
   error: { fontFamily: Fonts.sansMedium, fontSize: 12, color: '#B84F00' },
   auditRow: { paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(234, 234, 234, 0.92)', gap: 2 },
   auditHead: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  auditMeta: { fontFamily: Fonts.sansMedium, fontSize: 11, color: BrandPalette.emerald },
+  auditMeta: { fontFamily: Fonts.sansMedium, fontSize: 11, color: BrandPalette.emeraldDeep },
 });

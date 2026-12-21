@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   actionText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12.5,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
   actionTextOnColor: {
     color: '#FFFFFF',

@@ -35,7 +35,7 @@ const EXPLORE_PALETTE = {
   mintBorder: '#FF7900',
   cream: '#FFFFFF',
   white: '#FFFFFF',
-  headerGradient: ['#FF7900', '#FF7900'] as const,
+  headerGradient: ['#FFFFFF', '#FFF4EA'] as const,
   goldBorder: '#FF7900',
 } as const;
 import { HangingRopeCarousel } from '@/components/explore/HangingRopeCarousel';
@@ -55,7 +55,6 @@ import { newOutOfStockService } from '@/services/newOutOfStockService';
 import { CustomerProduct } from '@/types';
 
 const PROGRESS_DOT_COUNT = 7;
-const EXPLORE_CAROUSEL_BG_URI = '/assets/aistudio/RED_IMAGE_a67616ac.jpg';
 
 export default function CustomerExploreScreen() {
   const params = useLocalSearchParams<{ category?: string; query?: string }>();
@@ -394,12 +393,13 @@ export default function CustomerExploreScreen() {
         ) : (
           <>
             <View style={styles.carouselStageZone} testID="explore-carousel-stage">
-              <Image
-                source={{ uri: EXPLORE_CAROUSEL_BG_URI }}
+              {/* Stage backdrop: white-to-soft-orange glass (the legacy red curtain image is no longer used). */}
+              <LinearGradient
+                colors={['#FFF4EA', '#FFFFFF']}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
                 style={styles.carouselStageBgImage}
-                contentFit="cover"
                 pointerEvents="none"
-                accessibilityIgnoresInvertColors
               />
               <HangingRopeCarousel
                 products={orderedProducts}
@@ -576,16 +576,12 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   emeraldTopZone: {
-    backgroundColor: '#FF7900',
+    backgroundColor: '#FFFFFF',
     paddingBottom: 18,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
-    borderBottomWidth: 1.5,
-    borderBottomColor: '#FF7900',
-    borderLeftWidth: 1,
-    borderLeftColor: '#FF7900',
-    borderRightWidth: 1,
-    borderRightColor: '#FF7900',
+    borderBottomWidth: 1,
+    borderBottomColor: '#FFD0A6',
   },
   headerBlock: {
     paddingHorizontal: 22,
@@ -597,7 +593,7 @@ const styles = StyleSheet.create({
     fontSize: 25,
     lineHeight: 30,
     textAlign: 'center',
-    color: '#FFFFFF',
+    color: '#17232D',
     letterSpacing: 0.2,
   },
   searchWrap: {
@@ -613,29 +609,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.35)',
+    borderColor: '#EAEAEA',
   },
   matchChipActive: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#FFFFFF',
+    backgroundColor: '#FFF4EA',
+    borderColor: '#FF7900',
   },
   matchChipText: {
     fontFamily: Fonts.sansMedium,
     fontSize: 11,
-    color: '#FFFFFF',
+    color: '#17232D',
     maxWidth: 140,
   },
   matchChipTextActive: {
     fontFamily: Fonts.sansBold,
-    color: EXPLORE_PALETTE.emeraldDark,
+    color: '#B84F00',
   },
   swipeSubtitle: {
     fontFamily: Fonts.sans,
     fontSize: 12,
     lineHeight: 17,
-    color: 'rgba(255, 255, 255, 0.88)',
+    color: '#64748B',
     textAlign: 'center',
     paddingHorizontal: 28,
     marginTop: 2,
@@ -644,9 +640,9 @@ const styles = StyleSheet.create({
     marginHorizontal: 14,
     marginTop: 12,
     borderRadius: 24,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255, 121, 0, 0.55)',
+    borderColor: '#FFD0A6',
     paddingVertical: 8,
     overflow: 'hidden',
     position: 'relative',
@@ -692,7 +688,7 @@ const styles = StyleSheet.create({
   positionText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: EXPLORE_PALETTE.emeraldDark,
+    color: '#B84F00',
     letterSpacing: 0.3,
   },
   ratingRow: {
@@ -724,7 +720,7 @@ const styles = StyleSheet.create({
   metaText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: EXPLORE_PALETTE.emerald,
+    color: '#B84F00',
   },
   metaDot: {
     width: 4,
@@ -786,7 +782,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   notifyMeTextSubscribed: {
-    color: EXPLORE_PALETTE.emeraldDark,
+    color: '#B84F00',
   },
   viewDetailsBtn: {
     minWidth: 196,

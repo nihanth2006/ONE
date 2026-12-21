@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 10,
     letterSpacing: 0.7,
-    color: ManufacturerDesignTokens.forestGreen,
+    color: '#B84F00',
   },
   mapChip: {
     flexDirection: 'row',
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
   mapLinkText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: ManufacturerDesignTokens.forestGreen,
+    color: '#B84F00',
   },
   footerBtnRow: {
     flexDirection: 'row',

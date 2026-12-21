@@ -427,7 +427,7 @@ export default function ManufacturerCustomerOrdersScreen() {
                   numberOfLines={1}
                   style={[
                     styles.sortControlKicker,
-                    Boolean(selectedPickle) && { color: 'rgba(255,255,255,0.85)' },
+                    Boolean(selectedPickle) && { color: '#FFFFFF' },
                   ]}
                 >
                   SORT BY PICKLE
@@ -469,7 +469,7 @@ export default function ManufacturerCustomerOrdersScreen() {
                   numberOfLines={1}
                   style={[
                     styles.sortControlKicker,
-                    Boolean(customerFilter.trim()) && { color: 'rgba(255,255,255,0.85)' },
+                    Boolean(customerFilter.trim()) && { color: '#FFFFFF' },
                   ]}
                 >
                   SORT BY CUSTOMER
@@ -892,7 +892,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     backgroundColor: BrandPalette.blueSoft,
   },
-  kpiVal: { fontFamily: Fonts.serif, fontSize: 19, color: BrandPalette.blue },
+  kpiVal: { fontFamily: Fonts.serif, fontSize: 19, color: BrandPalette.emeraldDeep },
   kpiLabel: { fontFamily: Fonts.sans, fontSize: 10, color: BrandPalette.textSecondary, marginTop: 2, textAlign: 'center' },
   filterPanel: {
     backgroundColor: BrandPalette.white,
@@ -919,7 +919,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: BrandPalette.borderBlue,
   },
-  clearAllText: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.blueDark },
+  clearAllText: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.emeraldDeep },
   twoSortRow: { flexDirection: 'row', gap: 8 },
   sortControlBtn: {
     flex: 1,
@@ -942,7 +942,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 8.5,
     letterSpacing: 0.4,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
   sortControlVal: {
     fontFamily: Fonts.sansBold,
@@ -1106,7 +1106,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: 'rgba(229, 106, 0, 0.08)',
   },
-  trackingMiniText: { fontFamily: Fonts.sansMedium, fontSize: 11, color: BrandPalette.blueDark, flex: 1 },
+  trackingMiniText: { fontFamily: Fonts.sansMedium, fontSize: 11, color: BrandPalette.emeraldDeep, flex: 1 },
   orderFootRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1115,10 +1115,10 @@ const styles = StyleSheet.create({
     borderTopColor: BrandPalette.borderLight,
     paddingTop: 10,
   },
-  totalVal: { fontFamily: Fonts.serif, fontSize: 18, color: BrandPalette.blue },
+  totalVal: { fontFamily: Fonts.serif, fontSize: 18, color: BrandPalette.emeraldDeep },
   payMeta: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textMuted },
   openCta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  openCtaText: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: BrandPalette.purple },
+  openCtaText: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: BrandPalette.emeraldDeep },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(255, 121, 0, 0.56)',
@@ -1190,5 +1190,5 @@ const styles = StyleSheet.create({
   },
   optionName: { fontFamily: Fonts.sansBold, fontSize: 13.5, color: BrandPalette.textDark },
   optionSub: { fontFamily: Fonts.sans, fontSize: 11.5, color: BrandPalette.textMuted },
-  optionCount: { fontFamily: Fonts.sansMedium, fontSize: 12, color: BrandPalette.blue },
+  optionCount: { fontFamily: Fonts.sansMedium, fontSize: 12, color: BrandPalette.emeraldDeep },
 });

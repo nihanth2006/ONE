@@ -135,8 +135,8 @@ const styles = StyleSheet.create({
   },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   heroKicker: { fontFamily: Fonts.sansBold, fontSize: 9.5, letterSpacing: 1, color: '#B84F00' },
-  heroTitle: { fontFamily: Fonts.serif, fontSize: 22, color: '#FFFFFF' },
-  heroSub: { fontFamily: Fonts.sans, fontSize: 12, color: 'rgba(255,255,255,0.9)' },
+  heroTitle: { fontFamily: Fonts.serif, fontSize: 22, color: '#17232D' },
+  heroSub: { fontFamily: Fonts.sans, fontSize: 12, color: '#64748B' },
   metricsRow: { flexDirection: 'row', gap: 10 },
   metricCard: {
     flex: 1,
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     borderColor: '#FF7900',
   },
   metricVal: { fontFamily: Fonts.serif, fontSize: 20, color: '#FFFFFF' },
-  metricLbl: { fontFamily: Fonts.sans, fontSize: 11, color: 'rgba(255,255,255,0.9)' },
+  metricLbl: { fontFamily: Fonts.sans, fontSize: 11, color: '#FFFFFF' },
   grid: { gap: 10 },
   card: {
     backgroundColor: Burgundy.glass,

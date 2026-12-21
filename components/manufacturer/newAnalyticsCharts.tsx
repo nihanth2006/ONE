@@ -194,11 +194,11 @@ interface StockMovementChartProps {
 export function NewStockMovementChart({ movement }: StockMovementChartProps) {
   const items = [
     { label: 'Opening', value: movement.openingStockKg, color: '#B84F00' },
-    { label: 'Received', value: movement.receivedKg, color: BrandPalette.emerald },
+    { label: 'Received', value: movement.receivedKg, color: BrandPalette.emeraldDeep },
     { label: 'Reserved', value: movement.reservedKg, color: '#B84F00' },
     { label: 'Consumed', value: movement.consumedKg, color: '#B84F00' },
-    { label: 'Returns', value: movement.returnsKg, color: BrandPalette.blue },
-    { label: 'Adjustments', value: movement.adjustmentsKg, color: BrandPalette.purple },
+    { label: 'Returns', value: movement.returnsKg, color: BrandPalette.emeraldDeep },
+    { label: 'Adjustments', value: movement.adjustmentsKg, color: BrandPalette.emeraldDeep },
     { label: 'Closing', value: movement.closingStockKg, color: BrandPalette.darkText },
   ];
   const maxAbs = Math.max(1, ...items.map((i) => Math.abs(i.value)));

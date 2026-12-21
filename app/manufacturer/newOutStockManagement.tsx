@@ -642,7 +642,7 @@ const styles = StyleSheet.create({
   statNumber: {
     fontFamily: Fonts.serif,
     fontSize: 20,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
   statRed: {
     color: '#B84F00',
@@ -808,7 +808,7 @@ const styles = StyleSheet.create({
   confirmTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 13.5,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
   confirmBody: {
     fontFamily: Fonts.sans,
@@ -877,7 +877,7 @@ const styles = StyleSheet.create({
   subtitle: { fontFamily: Fonts.sans, fontSize: 11.5, color: Burgundy.creamSoft },
   priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 },
   notifyCountText: { fontFamily: Fonts.sansMedium, fontSize: 11, color: '#B84F00', flex: 1 },
-  actionHint: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: BrandPalette.blue },
+  actionHint: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: BrandPalette.emeraldDeep },
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(255, 121, 0, 0.56)',
@@ -909,7 +909,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 10,
     letterSpacing: 1,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
   modalTitle: {
     fontFamily: Fonts.serif,

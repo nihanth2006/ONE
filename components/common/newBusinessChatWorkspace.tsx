@@ -1389,7 +1389,7 @@ const styles = StyleSheet.create({
   partySub: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.85)',
+    color: '#FFFFFF',
     marginTop: 1,
   },
   contextStripWrap: {

@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   cardSub: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary, lineHeight: 17 },
   field: { gap: 4, marginTop: 4 },
   row: { flexDirection: 'row', gap: 10 },
-  label: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.blue, letterSpacing: 0.6 },
+  label: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.emeraldDeep, letterSpacing: 0.6 },
   input: {
     backgroundColor: '#F8F9FA',
     borderWidth: 1,

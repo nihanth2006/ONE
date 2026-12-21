@@ -1708,7 +1708,7 @@ const styles = StyleSheet.create({
   },
   genderOptionTextSelected: {
     fontFamily: Fonts.sansBold,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   pillRow: {
     flexDirection: 'row',

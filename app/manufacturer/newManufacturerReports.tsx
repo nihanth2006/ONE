@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     color: Burgundy.creamMuted,
   },
   tabTextActive: {
-    color: Burgundy.deepGreen || '#FF7900',
+    color: "#FFFFFF",
   },
   metricsGrid: {
     flexDirection: 'row',
@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
     color: Burgundy.creamMuted,
   },
   filterChipTextActive: {
-    color: Burgundy.deepGreen || '#FF7900',
+    color: Burgundy.wineDeep,
   },
   sectionHeader: {
     fontFamily: Fonts.sansBold,

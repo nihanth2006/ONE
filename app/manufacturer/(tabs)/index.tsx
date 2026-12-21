@@ -551,7 +551,7 @@ const styles = StyleSheet.create({
   orgSub: {
     fontFamily: Fonts.sansMedium,
     fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.9)',
+    color: '#FFFFFF',
   },
   adminBanner: {
     flexDirection: 'row',
@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
   adminBannerSub: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.85)',
+    color: '#FFFFFF',
   },
   continueCard: {
     backgroundColor: ManufacturerDesignTokens.cardWhiteSurface,
@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9.5,
     letterSpacing: 0.9,
-    color: ManufacturerDesignTokens.forestGreen,
+    color: '#B84F00',
   },
   continueTitle: {
     fontFamily: Fonts.serif,
@@ -757,7 +757,7 @@ const styles = StyleSheet.create({
   sectionLinkText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: ManufacturerDesignTokens.forestGreen,
+    color: '#B84F00',
   },
   overviewGrid: {
     flexDirection: 'row',
@@ -787,7 +787,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9.5,
     letterSpacing: 0.5,
-    color: ManufacturerDesignTokens.forestGreen,
+    color: '#B84F00',
   },
   ovValue: {
     fontFamily: Fonts.serif,
@@ -822,7 +822,7 @@ const styles = StyleSheet.create({
   progressBigPct: {
     fontFamily: Fonts.serif,
     fontSize: 22,
-    color: ManufacturerDesignTokens.forestGreen,
+    color: '#B84F00',
   },
   quickStepsCard: {
     backgroundColor: ManufacturerDesignTokens.cardWhiteSurface,

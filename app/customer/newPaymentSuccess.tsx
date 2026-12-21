@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   brandName: {
     fontFamily: Fonts.serif,
     fontSize: 20,
-    color: BrandPalette.emeraldDark,
+    color: BrandPalette.emeraldDeep,
     letterSpacing: 0.8,
   },
   brandSub: {
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 10,
     letterSpacing: 1,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
   amountValue: {
     fontFamily: Fonts.serif,
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 11,
     letterSpacing: 0.8,
-    color: BrandPalette.emeraldDark,
+    color: BrandPalette.emeraldDeep,
   },
   divider: {
     height: 1,
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 14,
-    color: BrandPalette.purple,
+    color: BrandPalette.emeraldDeep,
   },
   btnPressed: {
     opacity: 0.86,

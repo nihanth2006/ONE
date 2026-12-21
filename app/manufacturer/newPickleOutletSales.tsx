@@ -131,9 +131,9 @@ const styles = StyleSheet.create({
     gap: 6,
     ...Shadows.card,
   },
-  heroKicker: { fontFamily: Fonts.sansBold, fontSize: 9.5, letterSpacing: 1, color: Burgundy.creamSoft },
+  heroKicker: { fontFamily: Fonts.sansBold, fontSize: 9.5, letterSpacing: 1, color: '#FFFFFF' },
   heroTitle: { fontFamily: Fonts.serif, fontSize: 22, color: Burgundy.cream },
-  heroSub: { fontFamily: Fonts.sans, fontSize: 12, color: 'rgba(255,255,255,0.9)', lineHeight: 17 },
+  heroSub: { fontFamily: Fonts.sans, fontSize: 12, color: '#FFFFFF', lineHeight: 17 },
   grid: { gap: 10 },
   card: {
     backgroundColor: Burgundy.glass,

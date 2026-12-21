@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9.5,
     letterSpacing: 0.8,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
     marginBottom: 2,
   },
   partyName: {
@@ -558,12 +558,12 @@ const styles = StyleSheet.create({
   grandLabel: {
     fontFamily: Fonts.serif,
     fontSize: 16,
-    color: BrandPalette.purple,
+    color: BrandPalette.emeraldDeep,
   },
   grandVal: {
     fontFamily: Fonts.sansBold,
     fontSize: 17,
-    color: BrandPalette.purple,
+    color: BrandPalette.emeraldDeep,
   },
   feedbackBox: {
     flexDirection: 'row',
@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 13,
-    color: BrandPalette.purpleDark,
+    color: BrandPalette.emeraldDeep,
   },
   primaryBtn: {
     flex: 1,

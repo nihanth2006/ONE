@@ -16,7 +16,7 @@ import { NewUserProfileAvatar } from '@/components/common/newUserProfileAvatar';
 
 export const ADMIN_APPROVAL_COLORS = {
   primaryGreen: '#FF7900',
-  darkGreen: '#FF7900',
+  darkGreen: '#17232D',
   warmCream: '#FFE4CC',
   white: '#FFFFFF',
   cardBorder: '#EAEAEA',
@@ -27,7 +27,7 @@ export const ADMIN_APPROVAL_COLORS = {
   softMuted: '#64748B',
   dangerBg: '#F8F9FA',
   dangerBorder: '#FFD0A6',
-  dangerText: '#FF7900',
+  dangerText: '#9A4100',
 } as const;
 
 export type AdminApprovalSection = 'manufacturers' | 'suppliers';
@@ -100,7 +100,7 @@ export function NewAdminApprovalsHeaderCard({
 
   return (
     <LinearGradient
-      colors={[ADMIN_APPROVAL_COLORS.primaryGreen, ADMIN_APPROVAL_COLORS.darkGreen]}
+      colors={[ADMIN_APPROVAL_COLORS.primaryGreen, '#E56A00']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.headerCard}
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 12.5,
     lineHeight: 17,
-    color: 'rgba(255, 255, 255, 0.90)',
+    color: '#FFFFFF',
   },
   segmentTrack: {
     flexDirection: 'row',
@@ -540,11 +540,11 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 11.5,
     letterSpacing: 0.5,
-    color: 'rgba(255, 255, 255, 0.92)',
+    color: '#FFFFFF',
     flexShrink: 1,
   },
   segmentLabelActive: {
-    color: ADMIN_APPROVAL_COLORS.primaryGreen,
+    color: '#B84F00',
   },
   controlsRow: {
     flexDirection: 'row',
@@ -774,7 +774,7 @@ const styles = StyleSheet.create({
   viewDetailsText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12.5,
-    color: ADMIN_APPROVAL_COLORS.primaryGreen,
+    color: '#B84F00',
   },
   pressed: {
     opacity: 0.78,

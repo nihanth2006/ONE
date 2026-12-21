@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   batchCode: {
     fontFamily: Fonts.sansBold,
     fontSize: 13,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
     letterSpacing: 0.3,
   },
   productName: {
@@ -212,6 +212,6 @@ const styles = StyleSheet.create({
   dispatchRef: {
     fontFamily: Fonts.sansMedium,
     fontSize: 11,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
 });
