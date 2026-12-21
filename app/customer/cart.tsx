@@ -631,7 +631,7 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: BrandPalette.dangerSoft,
     borderWidth: 1.5,
-    borderColor: '#FCA5A5',
+    borderColor: '#FFD0A6',
     borderRadius: Radii.lg,
     padding: 13,
     marginBottom: 12,
@@ -648,7 +648,7 @@ const styles = StyleSheet.create({
     color: BrandPalette.darkText,
   },
   cartRowUnavailable: {
-    borderColor: '#FCA5A5',
+    borderColor: '#FFD0A6',
     borderWidth: 1.5,
   },
   itemOutOfStockBadge: {

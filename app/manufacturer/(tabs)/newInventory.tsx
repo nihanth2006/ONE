@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
     padding: 11,
     gap: 2,
     ...Platform.select({
-      web: { boxShadow: '0 3px 10px rgba(6, 77, 32, 0.06)' } as any,
+      web: { boxShadow: '0 3px 10px rgba(255, 121, 0, 0.06)' } as any,
       default: { elevation: 2 },
     }),
   },
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
   },
   segmentWrap: {
     flexDirection: 'row',
-    backgroundColor: '#EFE8D5',
+    backgroundColor: '#FFE4CC',
     borderRadius: 14,
     borderWidth: 1,
     borderColor: ManufacturerDesignTokens.goldBorderSubtle,
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 6,
     ...Platform.select({
-      web: { boxShadow: '0 3px 10px rgba(6, 77, 32, 0.06)' } as any,
+      web: { boxShadow: '0 3px 10px rgba(255, 121, 0, 0.06)' } as any,
       default: { elevation: 2 },
     }),
   },
@@ -629,7 +629,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopWidth: 1,
-    borderTopColor: '#EFE6CF',
+    borderTopColor: '#FFD0A6',
     paddingTop: 8,
     marginTop: 4,
   },
@@ -646,7 +646,7 @@ const styles = StyleSheet.create({
   footValGold: {
     fontFamily: Fonts.sansBold,
     fontSize: 13.5,
-    color: '#92400E',
+    color: '#B84F00',
   },
   footValMuted: {
     fontFamily: Fonts.sansBold,

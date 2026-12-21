@@ -11,14 +11,14 @@ export const CUSTOMER_THEME_BACKGROUND_URI = '/assets/aistudio/image_da3d4327.pn
 export const CustomerThemePalette = {
   creamBase: BrandPalette.warmCream,
   creamTint: BrandPalette.emeraldSoft,
-  cardSurface: 'rgba(255, 253, 247, 0.88)',
+  cardSurface: 'rgba(248, 249, 250, 0.88)',
   elevatedSurface: 'rgba(255, 255, 255, 0.90)',
-  sectionSurface: 'rgba(255, 253, 247, 0.86)',
-  warmBorder: 'rgba(229, 231, 235, 0.90)',
-  warmBorderStrong: '#D1D5DB',
+  sectionSurface: 'rgba(248, 249, 250, 0.86)',
+  warmBorder: 'rgba(234, 234, 234, 0.90)',
+  warmBorderStrong: '#EAEAEA',
   leafGreen: BrandPalette.emerald,
   tomatoRed: BrandPalette.danger,
-  carrotOrange: '#EA580C',
+  carrotOrange: '#FF7900',
   ink: BrandPalette.darkText,
   inkMuted: BrandPalette.textMuted,
 } as const;
@@ -83,6 +83,6 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(255, 253, 247, 0.14)',
+    backgroundColor: 'rgba(248, 249, 250, 0.14)',
   },
 });

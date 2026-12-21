@@ -57,7 +57,7 @@ export function NewSignOutConfirmation({
 
         <View style={styles.card} testID="sign-out-confirmation-dialog">
           <View style={styles.iconCircle}>
-            <Ionicons name="log-out-outline" size={24} color="#DC2626" />
+            <Ionicons name="log-out-outline" size={24} color="#B84F00" />
           </View>
 
           <Text style={styles.title} testID="sign-out-confirmation-title">
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(17, 24, 39, 0.56)',
+    backgroundColor: 'rgba(23, 35, 45, 0.56)',
     ...(Platform.OS === 'web'
       ? ({
           backdropFilter: 'blur(4px)',
@@ -133,18 +133,18 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 348,
     zIndex: 1,
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F8F9FA',
     borderRadius: Radii.xxl,
     paddingHorizontal: 22,
     paddingTop: 22,
     paddingBottom: 20,
     borderWidth: 1.5,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
     alignItems: 'center',
     ...Shadows.elevated,
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 22px 48px rgba(17, 24, 39, 0.28)',
+          boxShadow: '0 22px 48px rgba(23, 35, 45, 0.28)',
         } as any)
       : {}),
   },
@@ -152,9 +152,9 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1.5,
-    borderColor: '#FECACA',
+    borderColor: '#FFD0A6',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.2,
-    borderColor: '#D1D5DB',
+    borderColor: '#EAEAEA',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,
@@ -199,9 +199,9 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 44,
     borderRadius: Radii.pill,
-    backgroundColor: '#DC2626',
+    backgroundColor: '#FF7900',
     borderWidth: 1,
-    borderColor: '#B91C1C',
+    borderColor: '#FF7900',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,

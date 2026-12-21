@@ -13,24 +13,24 @@ import {
   PRIMARY_MINT,
 } from '../constants/newTheme';
 
-test('GLASS_PALETTE anchors to the restored Warm Cream, Crisp White, Emerald, and Purple tokens', () => {
+test('GLASS_PALETTE anchors to the white & orange tokens', () => {
   assert.equal(GLASS_PALETTE.mint, PRIMARY_MINT);
   assert.equal(GLASS_PALETTE.forest, PRIMARY_FOREST);
   assert.equal(GLASS_PALETTE.cream, PRIMARY_CREAM);
   assert.equal(GLASS_PALETTE.lightMint, PRIMARY_LIGHT_MINT);
   assert.equal(GLASS_PALETTE.darkForestGlassBg, BrandPalette.emerald);
-  assert.equal(GLASS_PALETTE.navCapsuleGlassBg, BrandPalette.purpleDark);
+  assert.equal(PRIMARY_CREAM, '#FFFFFF');
 });
 
-test('GLASS_GRADIENTS restore Emerald headers, White active pills, Purple capsules, and Warm Cream ambient canvas', () => {
-  assert.equal(GLASS_GRADIENTS.darkForestHeader[0], BrandPalette.emerald);
-  assert.equal(GLASS_GRADIENTS.primaryButton[0], BrandPalette.emerald);
-  assert.equal(GLASS_GRADIENTS.activeNavPill[0], '#FFFFFF');
-  assert.equal(GLASS_GRADIENTS.purpleCapsule[0], BrandPalette.purple);
-  assert.equal(GLASS_GRADIENTS.purpleCapsule[1], BrandPalette.purpleDark);
-  assert.equal(GLASS_GRADIENTS.ambientCanvas[0], BrandPalette.warmCream);
-  assert.ok(GLASS_GRADIENTS.ambientCanvas.includes(BrandPalette.blueSoft));
-  assert.ok(GLASS_GRADIENTS.ambientCanvas.includes(BrandPalette.purpleSoft));
+test('GLASS_GRADIENTS use only white and orange', () => {
+  assert.equal(GLASS_GRADIENTS.primaryButton[0], '#FF7900');
+  assert.equal(GLASS_GRADIENTS.darkForestHeader[0], '#FFFFFF');
+  assert.equal(GLASS_GRADIENTS.ambientCanvas[0], '#FFFFFF');
+  const all = [
+    ...GLASS_GRADIENTS.primaryButton, ...GLASS_GRADIENTS.activeNavPill, ...GLASS_GRADIENTS.ambientCanvas,
+    ...GLASS_GRADIENTS.darkForestHeader, ...GLASS_GRADIENTS.purpleCapsule,
+  ];
+  for (const c of all) assert.match(c, /^#(FFFFFF|FFFBF7|FFF4EA|FFE4CC|FF7900|E56A00)$/i, `unexpected gradient colour ${c}`);
 });
 
 test('UltraGlass factory helpers are callable for every frosted surface tier', () => {

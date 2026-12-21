@@ -778,7 +778,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                   {counterpartyName}
                 </Text>
                 {counterpartyVerified && (
-                  <Ionicons name="checkmark-circle" size={15} color="#F5D56E" />
+                  <Ionicons name="checkmark-circle" size={15} color="#FFF4EA" />
                 )}
               </View>
               <Text style={styles.partySub} numberOfLines={1}>
@@ -807,7 +807,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                       : 'archive-outline'
                   }
                   size={20}
-                  color="#F5D56E"
+                  color="#FFF4EA"
                 />
               </Pressable>
             )}
@@ -822,7 +822,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                 <Ionicons
                   name={isDirectThread ? 'chatbubble-ellipses-outline' : 'cube-outline'}
                   size={17}
-                  color="#0E6626"
+                  color="#17232D"
                 />
               </View>
               <View style={{ flex: 1 }}>
@@ -871,7 +871,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                     accessibilityRole="button"
                     accessibilityLabel="Request Payment"
                   >
-                    <Ionicons name="card-outline" size={13} color="#083A15" />
+                    <Ionicons name="card-outline" size={13} color="#17232D" />
                     <Text style={styles.requestPaymentBtnText}>Request Payment</Text>
                   </Pressable>
                 </View>
@@ -896,9 +896,9 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
               style={styles.loadEarlierBtn}
             >
               {loadingOlder ? (
-                <ActivityIndicator size="small" color="#0E6626" />
+                <ActivityIndicator size="small" color="#17232D" />
               ) : (
-                <Ionicons name="time-outline" size={15} color="#0E6626" />
+                <Ionicons name="time-outline" size={15} color="#17232D" />
               )}
               <Text style={styles.loadEarlierText}>
                 {loadingOlder ? 'Loading earlier messages...' : 'Load Earlier Messages'}
@@ -907,7 +907,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
           )}
 
           <View style={styles.securityNote}>
-            <Ionicons name="shield-checkmark-outline" size={14} color="#0E6626" />
+            <Ionicons name="shield-checkmark-outline" size={14} color="#17232D" />
             <Text style={styles.securityNoteText}>
               End-to-end participant-locked business thread. Images (≤10 MB), PDFs (≤25 MB), and quotations are stored privately.
             </Text>
@@ -915,17 +915,17 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
 
           {accessError ? (
             <View style={styles.accessDeniedBox}>
-              <Ionicons name="lock-closed-outline" size={20} color="#991B1B" />
+              <Ionicons name="lock-closed-outline" size={20} color="#B84F00" />
               <Text style={styles.accessDeniedText}>{accessError}</Text>
             </View>
           ) : loading ? (
             <View style={styles.loadingBox}>
-              <ActivityIndicator size="small" color="#0E6626" />
+              <ActivityIndicator size="small" color="#17232D" />
               <Text style={styles.loadingText}>Loading private conversation...</Text>
             </View>
           ) : messages.length === 0 ? (
             <View style={styles.emptyThreadCard}>
-              <Ionicons name="chatbubbles-outline" size={32} color="#0E6626" />
+              <Ionicons name="chatbubbles-outline" size={32} color="#17232D" />
               <Text style={styles.emptyThreadTitle}>Start Your Business Conversation</Text>
               <Text style={styles.emptyThreadSub}>
                 Send a message, share raw material photos or PDF specs, or{' '}
@@ -1021,7 +1021,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
               if (msg.messageType === 'system') {
                 return (
                   <View key={msg.id} style={styles.systemPill}>
-                    <Ionicons name="information-circle-outline" size={14} color="#0E6626" />
+                    <Ionicons name="information-circle-outline" size={14} color="#17232D" />
                     <Text style={styles.systemPillText}>{msg.content || msg.text}</Text>
                   </View>
                 );
@@ -1142,7 +1142,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
               accessibilityRole="button"
               accessibilityLabel="Attach image"
             >
-              <Ionicons name="image-outline" size={21} color="#0E6626" />
+              <Ionicons name="image-outline" size={21} color="#17232D" />
             </Pressable>
 
             <Pressable
@@ -1152,7 +1152,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
               accessibilityRole="button"
               accessibilityLabel="Attach PDF document"
             >
-              <Ionicons name="document-text-outline" size={21} color="#0E6626" />
+              <Ionicons name="document-text-outline" size={21} color="#17232D" />
             </Pressable>
 
             <Pressable
@@ -1164,7 +1164,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                 role === 'manufacturer' ? 'Request quotation' : 'Respond to quotation'
               }
             >
-              <Ionicons name="pricetag-outline" size={20} color="#B45309" />
+              <Ionicons name="pricetag-outline" size={20} color="#B84F00" />
             </Pressable>
 
             {role === 'supplier' && (
@@ -1175,7 +1175,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                 accessibilityRole="button"
                 accessibilityLabel="Request Payment"
               >
-                <Ionicons name="card-outline" size={20} color="#0E6626" />
+                <Ionicons name="card-outline" size={20} color="#17232D" />
               </Pressable>
             )}
 
@@ -1189,7 +1189,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                   ? 'Add optional caption...'
                   : `Message ${counterpartyName}...`
               }
-              placeholderTextColor="#6B7280"
+              placeholderTextColor="#64748B"
               style={styles.input}
             />
 
@@ -1333,12 +1333,12 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   root: {
     flex: 1,
-    backgroundColor: '#FAF8F2',
+    backgroundColor: '#F8F9FA',
   },
   headerWrap: {
-    backgroundColor: '#0E6626',
+    backgroundColor: '#FF7900',
     borderBottomWidth: 1.5,
-    borderBottomColor: '#D4AF37',
+    borderBottomColor: '#FF7900',
     paddingHorizontal: 10,
     paddingBottom: 10,
     alignItems: 'center',
@@ -1361,16 +1361,16 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: '#0A4B1C',
+    backgroundColor: '#FF7900',
     borderWidth: 1.5,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontFamily: Fonts.serif,
     fontSize: 15,
-    color: '#FFFDF7',
+    color: '#FFFFFF',
   },
   headerCopy: {
     flex: 1,
@@ -1393,9 +1393,9 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   contextStripWrap: {
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F8F9FA',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(212, 175, 55, 0.45)',
+    borderBottomColor: 'rgba(255, 121, 0, 0.45)',
     paddingHorizontal: 12,
     paddingVertical: 8,
     alignItems: 'center',
@@ -1411,30 +1411,30 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: 'rgba(14, 102, 38, 0.25)',
+    borderColor: 'rgba(229, 106, 0, 0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   contextTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#083A15',
+    color: '#17232D',
   },
   contextSub: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#4B5563',
+    color: '#64748B',
     marginTop: 1,
   },
   quickQuoteBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#0E6626',
+    backgroundColor: '#FF7900',
     borderWidth: 1,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     borderRadius: Radii.pill,
     paddingHorizontal: 11,
     paddingVertical: 7,
@@ -1454,9 +1454,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#F5D56E',
+    backgroundColor: '#FFD0A6',
     borderWidth: 1,
-    borderColor: '#0E6626',
+    borderColor: '#E56A00',
     borderRadius: Radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 7,
@@ -1465,7 +1465,7 @@ const styles = StyleSheet.create({
   requestPaymentBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#083A15',
+    color: '#17232D',
   },
   thread: {
     width: '100%',
@@ -1483,7 +1483,7 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     borderRadius: Radii.pill,
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -1492,15 +1492,15 @@ const styles = StyleSheet.create({
   loadEarlierText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#0E6626',
+    color: '#17232D',
   },
   securityNote: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: 'rgba(14, 102, 38, 0.2)',
+    borderColor: 'rgba(229, 106, 0, 0.2)',
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 7,
@@ -1511,7 +1511,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 11,
     lineHeight: 15,
-    color: '#065F46',
+    color: '#17232D',
   },
   accessDeniedBox: {
     flexDirection: 'row',
@@ -1520,14 +1520,14 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
-    backgroundColor: '#FEF2F2',
+    borderColor: '#FFD0A6',
+    backgroundColor: '#F8F9FA',
   },
   accessDeniedText: {
     flex: 1,
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#991B1B',
+    color: '#B84F00',
   },
   loadingBox: {
     paddingVertical: 32,
@@ -1537,12 +1537,12 @@ const styles = StyleSheet.create({
   loadingText: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#4B5563',
+    color: '#64748B',
   },
   emptyThreadCard: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1.2,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     borderRadius: 18,
     padding: 22,
     alignItems: 'center',
@@ -1552,12 +1552,12 @@ const styles = StyleSheet.create({
   emptyThreadTitle: {
     fontFamily: Fonts.serif,
     fontSize: 17,
-    color: '#083A15',
+    color: '#17232D',
   },
   emptyThreadSub: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#4B5563',
+    color: '#64748B',
     textAlign: 'center',
     lineHeight: 18,
   },
@@ -1566,9 +1566,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FEF9E7',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -1578,7 +1578,7 @@ const styles = StyleSheet.create({
   systemPillText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#083A15',
+    color: '#17232D',
     flexShrink: 1,
   },
   quoteBubbleWrap: {
@@ -1589,7 +1589,7 @@ const styles = StyleSheet.create({
   quoteTimestamp: {
     fontFamily: Fonts.sans,
     fontSize: 10,
-    color: '#6B7280',
+    color: '#64748B',
     alignSelf: 'flex-end',
     paddingRight: 4,
   },
@@ -1603,20 +1603,20 @@ const styles = StyleSheet.create({
   bubbleThem: {
     alignSelf: 'flex-start',
     backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(212, 175, 55, 0.55)',
+    borderColor: 'rgba(255, 121, 0, 0.55)',
     borderTopLeftRadius: 4,
   },
   bubbleMe: {
     alignSelf: 'flex-end',
-    backgroundColor: '#0E6626',
-    borderColor: '#D4AF37',
+    backgroundColor: '#FF7900',
+    borderColor: '#FF7900',
     borderTopRightRadius: 4,
   },
   bubbleText: {
     fontFamily: Fonts.sans,
     fontSize: 13.5,
     lineHeight: 19,
-    color: '#111827',
+    color: '#17232D',
   },
   bubbleTextMe: {
     color: '#FFFFFF',
@@ -1631,13 +1631,13 @@ const styles = StyleSheet.create({
   bubbleMeta: {
     fontFamily: Fonts.sans,
     fontSize: 10,
-    color: '#6B7280',
+    color: '#64748B',
   },
   bubbleMetaMe: {
     color: 'rgba(255, 255, 255, 0.78)',
   },
   retryChip: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#FFF4EA',
     borderRadius: 8,
     paddingHorizontal: 7,
     paddingVertical: 2,
@@ -1645,12 +1645,12 @@ const styles = StyleSheet.create({
   retryChipText: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#991B1B',
+    color: '#B84F00',
   },
   composerWrap: {
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1.2,
-    borderTopColor: '#D4AF37',
+    borderTopColor: '#FF7900',
     paddingHorizontal: 10,
     paddingTop: 8,
     alignItems: 'center',
@@ -1666,9 +1666,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#FAF8F2',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: 'rgba(212, 175, 55, 0.45)',
+    borderColor: 'rgba(255, 121, 0, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1676,23 +1676,23 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 44,
     maxHeight: 96,
-    backgroundColor: '#FAF8F2',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: '#EAEAEA',
     borderRadius: 22,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontFamily: Fonts.sans,
     fontSize: 13.5,
-    color: '#111827',
+    color: '#17232D',
   },
   sendBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#0E6626',
+    backgroundColor: '#FF7900',
     borderWidth: 1.5,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     alignItems: 'center',
     justifyContent: 'center',
   },

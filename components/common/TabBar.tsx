@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   wrapper: {
     borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
     backgroundColor: 'rgba(255, 255, 255, 0.90)',
     padding: 5,
     marginBottom: 14,

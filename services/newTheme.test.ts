@@ -9,13 +9,12 @@ import {
   PRIMARY_MINT,
   ZoneGradients,
 } from '../constants/newTheme';
+import { Glossy } from '../constants/newGlossyTheme';
 
 function hexToRgb(hex: string): [number, number, number] {
-  const clean = hex.replace('#', '');
-  const num = parseInt(clean, 16);
+  const num = parseInt(hex.replace('#', ''), 16);
   return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
 }
-
 function relativeLuminance(hex: string): number {
   const [r, g, b] = hexToRgb(hex).map((v) => {
     const c = v / 255;
@@ -23,60 +22,71 @@ function relativeLuminance(hex: string): number {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
-
-function contrastRatio(fgHex: string, bgHex: string): number {
-  const l1 = relativeLuminance(fgHex);
-  const l2 = relativeLuminance(bgHex);
-  const bright = Math.max(l1, l2);
-  const dark = Math.min(l1, l2);
-  return (bright + 0.05) / (dark + 0.05);
+function contrastRatio(fg: string, bg: string): number {
+  const [a, b] = [relativeLuminance(fg), relativeLuminance(bg)].sort((x, y) => y - x);
+  return (a + 0.05) / (b + 0.05);
+}
+function hue(hex: string): { h: number; s: number } {
+  const [r, g, b] = hexToRgb(hex).map((v) => v / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  if (d === 0) return { h: 0, s: 0 };
+  const l = (max + min) / 2;
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: ((h * 60) + 360) % 360, s };
 }
 
-test('Restored MA INTI PACHALLU 3-Zone Emerald, Blue, Purple, and Warm Cream tokens match specification', () => {
-  assert.equal(BrandPalette.emerald, '#059669');
-  assert.equal(BrandPalette.emeraldDark, '#047857');
-  assert.equal(BrandPalette.blue, '#2563EB');
-  assert.equal(BrandPalette.purple, '#7C3AED');
-  assert.equal(BrandPalette.purpleDark, '#6D28D9');
-  assert.equal(BrandPalette.warmCream, '#FFFDF7');
-  assert.equal(BrandPalette.canvasBg, '#FFFDF7');
-  assert.equal(BrandPalette.darkText, '#111827');
-
-  assert.equal(PRIMARY_FOREST, '#0E6626');
-  assert.equal(PRIMARY_CREAM, '#FFFDF7');
-  assert.equal(PRIMARY_MINT, '#D1FAE5');
-  assert.equal(PRIMARY_LIGHT_MINT, '#ECFDF5');
+test('Glossy White & Orange brand tokens match the specification', () => {
+  assert.equal(Glossy.white, '#FFFFFF');
+  assert.equal(Glossy.orange, '#FF7900');
+  assert.equal(Glossy.text, '#17232D');
+  assert.equal(Glossy.textSecondary, '#64748B');
+  assert.equal(Glossy.border, '#EAEAEA');
+  assert.equal(Glossy.surface, '#F8F9FA');
+  assert.equal(BrandPalette.emerald, '#FF7900');
+  assert.equal(BrandPalette.darkText, '#17232D');
+  assert.equal(BrandPalette.canvasBg, '#FFFFFF');
+  assert.equal(PRIMARY_CREAM, '#FFFFFF');
+  assert.equal(PRIMARY_FOREST, '#FF7900');
+  assert.equal(PRIMARY_MINT, Glossy.orangeTint);
+  assert.equal(PRIMARY_LIGHT_MINT, Glossy.orangeSoft);
 });
 
-test('ZoneGradients use Emerald top, Blue middle, Purple capsule bottom, and Warm Cream vertical backdrop', () => {
-  assert.equal(ZoneGradients.emeraldTop[0], '#0E6626');
-  assert.equal(ZoneGradients.emeraldTop[1], '#0E6626');
-  assert.equal(ZoneGradients.blueMiddle[0], '#2563EB');
-  assert.equal(ZoneGradients.purpleBottom[0], '#7C3AED');
-  assert.equal(ZoneGradients.purpleBottom[1], '#6D28D9');
-  assert.equal(ZoneGradients.purpleBottom[2], '#5B21B6');
-  assert.equal(ZoneGradients.verticalBackdrop[0], '#FFFDF7');
-  assert.equal(ZoneGradients.verticalBackdrop[4], '#F5F3FF');
+test('every hex token in BrandPalette and ZoneGradients is white, a neutral, or orange-family (no blue/purple/green/red/yellow)', () => {
+  const colours = [
+    ...Object.values(BrandPalette), ...Object.values(FreshMintTheme),
+    ...Object.values(ZoneGradients).flat(),
+  ].filter((v): v is string => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v));
+  assert.ok(colours.length > 40);
+  for (const c of colours) {
+    const { h, s } = hue(c);
+    // The four neutrals named by the spec are slate-tinted but are text/border/surface colours, not brand hues.
+    const specNeutral = ['#17232D', '#64748B', '#EAEAEA', '#F8F9FA'].includes(c.toUpperCase());
+    const neutral = s < 0.2 || specNeutral;
+    const orangeFamily = h >= 20 && h <= 35; // #FF7900 is ~28.5°
+    assert.ok(neutral || orangeFamily, `${c} is neither neutral nor orange-family (hue ${h.toFixed(0)}, sat ${s.toFixed(2)})`);
+  }
 });
 
-test('Charcoal dark text meets WCAG AAA contrast on Warm Cream, White, Soft Emerald, and Soft Blue', () => {
-  const darkOnCream = contrastRatio(BrandPalette.darkText, BrandPalette.warmCream);
-  const darkOnWhite = contrastRatio(BrandPalette.darkText, BrandPalette.white);
-  const darkOnSoftEmerald = contrastRatio(BrandPalette.darkText, BrandPalette.emeraldSoft);
-  const darkOnSoftBlue = contrastRatio(BrandPalette.darkText, BrandPalette.blueSoft);
-
-  assert.ok(darkOnCream >= 14, `Expected >= 14:1 on Warm Cream, got ${darkOnCream.toFixed(2)}`);
-  assert.ok(darkOnWhite >= 14, `Expected >= 14:1 on White, got ${darkOnWhite.toFixed(2)}`);
-  assert.ok(darkOnSoftEmerald >= 12, `Expected >= 12:1 on Soft Emerald, got ${darkOnSoftEmerald.toFixed(2)}`);
-  assert.ok(darkOnSoftBlue >= 12, `Expected >= 12:1 on Soft Blue, got ${darkOnSoftBlue.toFixed(2)}`);
+test('ZoneGradients contain only white and orange tones', () => {
+  for (const c of Object.values(ZoneGradients).flat()) {
+    assert.match(c, /^#(FFFFFF|FFFBF7|FFF4EA|FFE4CC|F8F9FA|FF7900|E56A00)$/i, `unexpected ${c}`);
+  }
 });
 
-test('White text on Emerald and Purple zones and muted charcoal text meet accessibility targets', () => {
-  const whiteOnEmeraldDark = contrastRatio('#FFFFFF', BrandPalette.emeraldDark);
-  const whiteOnPurpleDark = contrastRatio('#FFFFFF', BrandPalette.purpleDark);
-  const mutedOnCream = contrastRatio(FreshMintTheme.forestMutedText, BrandPalette.warmCream);
+test('Primary text meets AAA; orange TEXT and secondary text meet AA', () => {
+  assert.ok(contrastRatio(Glossy.text, Glossy.white) >= 7);
+  assert.ok(contrastRatio(Glossy.text, Glossy.orangeSoft) >= 7);
+  assert.ok(contrastRatio(Glossy.textSecondary, Glossy.white) >= 4.5);
+  assert.ok(contrastRatio(Glossy.orangeText, Glossy.white) >= 4.5);
+  assert.ok(contrastRatio(Glossy.orangeText, Glossy.orangeSoft) >= 4.5);
+  assert.ok(contrastRatio(Glossy.text, Glossy.orange) >= 4.5, 'dark label on brand orange');
+  assert.ok(contrastRatio(FreshMintTheme.forestMutedText, Glossy.white) >= 4.5);
+});
 
-  assert.ok(whiteOnEmeraldDark >= 4.5, `Expected >= 4.5:1 White on Emerald Dark, got ${whiteOnEmeraldDark.toFixed(2)}`);
-  assert.ok(whiteOnPurpleDark >= 6.5, `Expected >= 6.5:1 White on Purple Dark, got ${whiteOnPurpleDark.toFixed(2)}`);
-  assert.ok(mutedOnCream >= 4.5, `Expected >= 4.5:1 Muted text on Cream, got ${mutedOnCream.toFixed(2)}`);
+test('Known limit (documented, not hidden): white on brand orange is below WCAG AA for body text', () => {
+  const onBrand = contrastRatio('#FFFFFF', Glossy.orange);
+  const onHover = contrastRatio('#FFFFFF', Glossy.orangeHover);
+  assert.ok(onBrand < 3, `white on #FF7900 measured ${onBrand.toFixed(2)}:1`);
+  assert.ok(onHover >= 3, `white on #E56A00 measured ${onHover.toFixed(2)}:1 (AA for large/bold text)`);
 });

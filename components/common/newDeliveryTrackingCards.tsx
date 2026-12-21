@@ -263,7 +263,7 @@ export function NewDeliveryTimelineCard({
                     )}
                     {(completed || isDeliveredComplete) && (
                       <View style={styles.donePill}>
-                        <Ionicons name="lock-closed" size={9} color="#15803D" />
+                        <Ionicons name="lock-closed" size={9} color="#17232D" />
                         <Text style={styles.donePillText}>DONE</Text>
                       </View>
                     )}
@@ -279,7 +279,7 @@ export function NewDeliveryTimelineCard({
                   (completed || current) &&
                   (shipment.vehicleDetails || shipment.transporterName) && (
                     <View style={styles.vehicleInlineChip}>
-                      <Ionicons name="car-outline" size={13} color="#0E6626" />
+                      <Ionicons name="car-outline" size={13} color="#17232D" />
                       <Text style={styles.vehicleInlineText}>
                         {[shipment.vehicleDetails, shipment.transporterName, shipment.driverContact]
                           .filter(Boolean)
@@ -320,7 +320,7 @@ export function NewDeliveryTimelineCard({
             />
           ) : (
             <View style={styles.completedBanner}>
-              <Ionicons name="checkmark-circle" size={20} color="#15803D" />
+              <Ionicons name="checkmark-circle" size={20} color="#17232D" />
               <Text style={styles.completedBannerText}>
                 Completed — Delivery marked as Delivered on{' '}
                 {formatDeliveryTimestamp(shipment.deliveredAt || shipment.updatedAt)}
@@ -348,7 +348,7 @@ export function NewDeliveryTimelineCard({
             />
           ) : (
             <View style={styles.readOnlyBanner}>
-              <Ionicons name="radio-outline" size={16} color="#0E6626" />
+              <Ionicons name="radio-outline" size={16} color="#17232D" />
               <Text style={styles.readOnlyBannerText}>
                 Live Sync Active — Supplier updates will appear here automatically.
               </Text>
@@ -464,9 +464,9 @@ const styles = StyleSheet.create({
     color: Burgundy.cream,
   },
   qtyChip: {
-    backgroundColor: 'rgba(14, 102, 38, 0.14)',
+    backgroundColor: 'rgba(255, 121, 0, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(14, 102, 38, 0.35)',
+    borderColor: 'rgba(229, 106, 0, 0.35)',
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: Radii.pill,
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
   qtyChipText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#0E6626',
+    color: '#17232D',
   },
   metaGrid: {
     flexDirection: 'row',
@@ -520,13 +520,13 @@ const styles = StyleSheet.create({
   progressPct: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#0E6626',
+    color: '#17232D',
   },
   progressTrack: { flexDirection: 'row', gap: 5 },
   progressSegment: { flex: 1, height: 6, borderRadius: 3 },
-  progressSegmentDone: { backgroundColor: '#15803D' },
-  progressSegmentCurrent: { backgroundColor: '#D4AF37' },
-  progressSegmentPending: { backgroundColor: 'rgba(148, 163, 184, 0.32)' },
+  progressSegmentDone: { backgroundColor: '#FF7900' },
+  progressSegmentCurrent: { backgroundColor: '#FF7900' },
+  progressSegmentPending: { backgroundColor: 'rgba(255, 208, 166, 0.32)' },
   cardFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -577,12 +577,12 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   pctBadge: {
-    backgroundColor: '#0E6626',
+    backgroundColor: '#FF7900',
     borderRadius: Radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderWidth: 1,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
   },
   pctBadgeText: {
     fontFamily: Fonts.sansBold,
@@ -603,18 +603,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stepCircleGreen: {
-    backgroundColor: '#15803D',
-    borderColor: '#15803D',
+    backgroundColor: '#FF7900',
+    borderColor: '#E56A00',
   },
   stepCircleCurrent: {
-    borderColor: '#D4AF37',
-    backgroundColor: '#0E6626',
+    borderColor: '#FF7900',
+    backgroundColor: '#FF7900',
   },
   currentInnerDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#FFF8E7',
+    backgroundColor: '#F8F9FA',
   },
   stepNumPending: {
     fontFamily: Fonts.sansBold,
@@ -628,7 +628,7 @@ const styles = StyleSheet.create({
     backgroundColor: Burgundy.glassBorder,
     marginVertical: 2,
   },
-  stepConnectorGreen: { backgroundColor: '#15803D' },
+  stepConnectorGreen: { backgroundColor: '#FF7900' },
   stepContent: {
     flex: 1,
     paddingBottom: 16,
@@ -638,9 +638,9 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   stepContentHighlighted: {
-    backgroundColor: 'rgba(14, 102, 38, 0.08)',
+    backgroundColor: 'rgba(255, 121, 0, 0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(212, 175, 55, 0.55)',
+    borderColor: 'rgba(255, 121, 0, 0.55)',
     paddingVertical: 8,
     marginBottom: 10,
   },
@@ -662,10 +662,10 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     color: Burgundy.cream,
   },
-  stepLabelCompleted: { color: '#15803D' },
-  stepLabelCurrent: { color: '#0E6626' },
+  stepLabelCompleted: { color: '#17232D' },
+  stepLabelCurrent: { color: '#17232D' },
   currentPill: {
-    backgroundColor: '#D4AF37',
+    backgroundColor: '#FF7900',
     borderRadius: Radii.sm,
     paddingHorizontal: 6,
     paddingVertical: 1,
@@ -673,13 +673,13 @@ const styles = StyleSheet.create({
   currentPillText: {
     fontFamily: Fonts.sansBold,
     fontSize: 9,
-    color: '#1A120B',
+    color: '#17232D',
   },
   donePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: 'rgba(21, 128, 61, 0.12)',
+    backgroundColor: 'rgba(255, 121, 0, 0.12)',
     borderRadius: Radii.sm,
     paddingHorizontal: 6,
     paddingVertical: 1,
@@ -687,7 +687,7 @@ const styles = StyleSheet.create({
   donePillText: {
     fontFamily: Fonts.sansBold,
     fontSize: 9,
-    color: '#15803D',
+    color: '#17232D',
   },
   stepTime: {
     fontFamily: Fonts.sans,
@@ -705,7 +705,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     marginTop: 4,
-    backgroundColor: 'rgba(14, 102, 38, 0.10)',
+    backgroundColor: 'rgba(255, 121, 0, 0.10)',
     borderRadius: Radii.sm,
     paddingHorizontal: 8,
     paddingVertical: 5,
@@ -714,7 +714,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.sansSemiBold,
     fontSize: 11.5,
-    color: '#0E6626',
+    color: '#17232D',
   },
   actionFooter: {
     marginTop: 8,
@@ -726,9 +726,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(21, 128, 61, 0.12)',
+    backgroundColor: 'rgba(255, 121, 0, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(21, 128, 61, 0.35)',
+    borderColor: 'rgba(229, 106, 0, 0.35)',
     borderRadius: Radii.lg,
     padding: 12,
   },
@@ -736,15 +736,15 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.sansBold,
     fontSize: 12.5,
-    color: '#15803D',
+    color: '#17232D',
   },
   readOnlyBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(14, 102, 38, 0.08)',
+    backgroundColor: 'rgba(255, 121, 0, 0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(14, 102, 38, 0.25)',
+    borderColor: 'rgba(229, 106, 0, 0.25)',
     borderRadius: Radii.lg,
     padding: 10,
   },
@@ -752,7 +752,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.sansSemiBold,
     fontSize: 11.5,
-    color: '#0E6626',
+    color: '#17232D',
   },
   // Audit History Card
   historyCard: {
@@ -811,7 +811,7 @@ const styles = StyleSheet.create({
   historyMeta: {
     fontFamily: Fonts.sansSemiBold,
     fontSize: 11.5,
-    color: '#0E6626',
+    color: '#17232D',
   },
   historyNotes: {
     fontFamily: Fonts.sans,

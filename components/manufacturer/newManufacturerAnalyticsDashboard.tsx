@@ -143,9 +143,9 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
               style={[
                 styles.liveDot,
                 errorMsg
-                  ? { backgroundColor: '#DC2626' }
+                  ? { backgroundColor: '#FF7900' }
                   : loading && !dashboard
-                  ? { backgroundColor: '#D97706' }
+                  ? { backgroundColor: '#FF7900' }
                   : null,
               ]}
             />
@@ -153,9 +153,9 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
               style={[
                 styles.liveText,
                 errorMsg
-                  ? { color: '#991B1B' }
+                  ? { color: '#B84F00' }
                   : loading && !dashboard
-                  ? { color: '#92400E' }
+                  ? { color: '#B84F00' }
                   : null,
               ]}
             >
@@ -258,7 +258,7 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
       {/* Error State (Never silently replaced with fake zeros) */}
       {errorMsg ? (
         <View style={styles.errorBox} testID="analytics-error-box">
-          <Ionicons name="warning-outline" size={20} color="#DC2626" />
+          <Ionicons name="warning-outline" size={20} color="#B84F00" />
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.errorTitle}>Could not load live analytics</Text>
             <Text style={styles.errorSub}>{errorMsg}</Text>
@@ -344,13 +344,13 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
               ]}
             >
               <View style={styles.kpiTopRow}>
-                <Ionicons name="flask-outline" size={18} color="#B45309" />
-                <Text style={[styles.stageTag, { color: '#92400E', borderColor: '#FCD34D', backgroundColor: BrandPalette.white }]}>
+                <Ionicons name="flask-outline" size={18} color="#B84F00" />
+                <Text style={[styles.stageTag, { color: '#B84F00', borderColor: '#FFD0A6', backgroundColor: BrandPalette.white }]}>
                   PICKLE
                 </Text>
               </View>
               <Text style={styles.kpiLabel}>Production Overview</Text>
-              <Text style={[styles.kpiHero, { color: '#B45309' }]}>{formatKg(kpis.production.actualProductionOutputKg)}</Text>
+              <Text style={[styles.kpiHero, { color: '#B84F00' }]}>{formatKg(kpis.production.actualProductionOutputKg)}</Text>
               <Text style={styles.kpiCaption}>
                 Actual output · In progress {formatKg(kpis.production.productionInProgressKg)}
               </Text>
@@ -367,18 +367,18 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
               accessibilityLabel="Preservation and Maturation KPI, open Preservation Management"
               style={({ pressed }) => [
                 styles.kpiCard,
-                { borderColor: '#FDE68A', backgroundColor: '#FFFBEB' },
+                { borderColor: '#FFD0A6', backgroundColor: '#F8F9FA' },
                 pressed && styles.pressed,
               ]}
             >
               <View style={styles.kpiTopRow}>
-                <Ionicons name="time-outline" size={18} color="#D97706" />
-                <Text style={[styles.stageTag, { color: '#92400E', borderColor: '#FDE68A', backgroundColor: BrandPalette.white }]}>
+                <Ionicons name="time-outline" size={18} color="#B84F00" />
+                <Text style={[styles.stageTag, { color: '#B84F00', borderColor: '#FFD0A6', backgroundColor: BrandPalette.white }]}>
                   CURING
                 </Text>
               </View>
               <Text style={styles.kpiLabel}>Preservation & Maturation</Text>
-              <Text style={[styles.kpiHero, { color: '#B45309' }]}>{formatKg(kpis.preservation.quantityMaturingKg)}</Text>
+              <Text style={[styles.kpiHero, { color: '#B84F00' }]}>{formatKg(kpis.preservation.quantityMaturingKg)}</Text>
               <Text style={styles.kpiCaption}>
                 {kpis.preservation.totalUnderPreservation} batches curing · Overdue {kpis.preservation.overdueBatchesCount}
               </Text>
@@ -495,12 +495,12 @@ const styles = StyleSheet.create({
     borderColor: BrandPalette.borderEmerald,
   },
   livePillSyncing: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#FCD34D',
+    backgroundColor: '#FFE4CC',
+    borderColor: '#FFD0A6',
   },
   livePillError: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#FCA5A5',
+    backgroundColor: '#FFF4EA',
+    borderColor: '#FFD0A6',
   },
   liveDot: {
     width: 6.5,
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
   },
   presetChipActive: {
     backgroundColor: BrandPalette.blue,
@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
     color: BrandPalette.white,
   },
   customRangeBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
@@ -624,7 +624,7 @@ const styles = StyleSheet.create({
   validationErr: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#DC2626',
+    color: '#B84F00',
   },
   stateBox: {
     alignItems: 'center',
@@ -649,19 +649,19 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: Radii.md,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: '#FFD0A6',
   },
   errorTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 12.5,
-    color: '#991B1B',
+    color: '#B84F00',
   },
   errorSub: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#B91C1C',
+    color: '#B84F00',
   },
   retryBtn: {
     paddingHorizontal: 12,
@@ -757,7 +757,7 @@ const styles = StyleSheet.create({
     width: 158,
     borderRadius: 14,
     padding: 11,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
     gap: 4,
@@ -829,7 +829,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
   },
   tabBtnActive: {
     backgroundColor: BrandPalette.blue,
@@ -847,7 +847,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   panelCard: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
     borderRadius: Radii.lg,
@@ -922,19 +922,19 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: Radii.md,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: '#FFD0A6',
   },
   warningTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#92400E',
+    color: '#B84F00',
   },
   warningSub: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#B45309',
+    color: '#B84F00',
     lineHeight: 15,
   },
   tableHeaderRow: {
@@ -954,7 +954,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#EAEAEA',
     gap: 6,
     alignItems: 'center',
   },
@@ -986,7 +986,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#EAEAEA',
   },
   ledgerSub: {
     fontFamily: Fonts.sans,

@@ -150,7 +150,7 @@ export default function NewQualityFinishedStockScreen() {
       <TextInput
         style={styles.input}
         placeholder={key === 'ph' ? 'e.g. 3.6' : '1-5'}
-        placeholderTextColor="#6B7280"
+        placeholderTextColor="#64748B"
         keyboardType="numeric"
         value={formOf(b.id)[key]}
         onChangeText={(v) => patchForm(b.id, { [key]: v } as Partial<QcForm>)}
@@ -254,8 +254,8 @@ export default function NewQualityFinishedStockScreen() {
                   {(st === 'QC_PENDING' || st === 'NEEDS_REVIEW') && (
                     <View style={styles.formSection}>
                       {preservationByBatch[b.id]?.status !== 'MATURATION_COMPLETE' ? (
-                        <View style={{ backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#F59E0B', borderRadius: Radii.md, padding: 10, gap: 6 }}>
-                          <Text style={{ fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#92400E' }}>
+                        <View style={{ backgroundColor: '#F8F9FA', borderWidth: 1, borderColor: '#FF7900', borderRadius: Radii.md, padding: 10, gap: 6 }}>
+                          <Text style={{ fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#B84F00' }}>
                             Preservation sign-off is required before approving stock release.
                           </Text>
                           <Button
@@ -282,7 +282,7 @@ export default function NewQualityFinishedStockScreen() {
                                 style={styles.input}
                                 keyboardType="numeric"
                                 placeholder="0"
-                                placeholderTextColor="#6B7280"
+                                placeholderTextColor="#64748B"
                                 value={f.jars[sz.label] ?? ''}
                                 onChangeText={(v) => patchForm(b.id, { jars: { ...f.jars, [sz.label]: v } })}
                               />
@@ -305,7 +305,7 @@ export default function NewQualityFinishedStockScreen() {
                             <Text style={styles.meta}>
                               Produced {produced} kg − wasted {wasted} kg = finished {finished} kg
                             </Text>
-                            <Text style={[styles.meta, over && { color: '#B91C1C' }]}>
+                            <Text style={[styles.meta, over && { color: '#B84F00' }]}>
                               Jars filled: {Math.round(jarKg * 1000) / 1000} kg of {finished} kg{over ? ' — more than the finished quantity' : ''}
                             </Text>
                           </View>
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
   row2: { flexDirection: 'row', gap: 10 },
   scoresGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   scoreCell: { width: '48%', gap: 4 },
-  qcButtonsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: 'rgba(17, 24, 39, 0.08)' },
+  qcButtonsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: 'rgba(100, 116, 139, 0.08)' },
   inputGroup: { flex: 1, minWidth: 120, gap: 4 },
   inputLabel: { fontFamily: Fonts.sans, fontSize: 11, color: Burgundy.creamMuted },
   input: {
@@ -407,14 +407,14 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansMedium,
     fontSize: 14,
   },
-  releasedBox: { backgroundColor: 'rgba(34, 168, 96, 0.2)', padding: 10, borderRadius: Radii.md },
+  releasedBox: { backgroundColor: 'rgba(255, 121, 0, 0.2)', padding: 10, borderRadius: Radii.md },
   releasedText: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.mintText },
   footerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 224, 190, 0.15)',
+    borderTopColor: 'rgba(255, 208, 166, 0.15)',
     paddingTop: 10,
     marginTop: 4,
   },

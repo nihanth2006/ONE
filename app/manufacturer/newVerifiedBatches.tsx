@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
   metaText: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary },
   dateText: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textMuted, marginTop: 2 },
   ingBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
     borderRadius: Radii.md,
     padding: 10,
     marginTop: 6,

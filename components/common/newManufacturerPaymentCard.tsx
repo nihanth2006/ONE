@@ -49,7 +49,7 @@ export function NewManufacturerPaymentCard(props: NewManufacturerPaymentCardProp
             <Ionicons
               name={isPaid ? 'checkmark-done' : 'card-outline'}
               size={16}
-              color={isPaid ? '#FFFFFF' : '#0E6626'}
+              color={isPaid ? '#FFFFFF' : '#FF7900'}
             />
           </View>
           <View style={{ flex: 1 }}>
@@ -149,7 +149,7 @@ export function NewManufacturerPaymentCard(props: NewManufacturerPaymentCardProp
         </View>
       ) : isActive && paymentRequest.razorpayMode === 'test' ? (
         <View style={styles.testInfoStrip}>
-          <Ionicons name="information-circle-outline" size={14} color="#1E40AF" />
+          <Ionicons name="information-circle-outline" size={14} color="#B84F00" />
           <Text style={styles.testInfoText}>
             Razorpay Test Mode uses simulated Checkout methods (Test UPI / Card / Netbanking). Real UPI QR scanning activates automatically in Live Mode.
           </Text>
@@ -158,7 +158,7 @@ export function NewManufacturerPaymentCard(props: NewManufacturerPaymentCardProp
 
       {paymentRequest.failureReason && !isPaid && (
         <View style={styles.failureStrip}>
-          <Ionicons name="alert-circle-outline" size={14} color="#991B1B" />
+          <Ionicons name="alert-circle-outline" size={14} color="#B84F00" />
           <Text style={styles.failureText}>{paymentRequest.failureReason}</Text>
         </View>
       )}
@@ -166,7 +166,7 @@ export function NewManufacturerPaymentCard(props: NewManufacturerPaymentCardProp
       {/* Paid Verified Confirmation Strip */}
       {isPaid && (
         <View style={styles.paidReceiptStrip}>
-          <Ionicons name="shield-checkmark" size={16} color="#15803D" />
+          <Ionicons name="shield-checkmark" size={16} color="#17232D" />
           <Text style={styles.paidReceiptText}>
             Verified via Razorpay · Order {paymentRequest.purchaseOrderId} marked PAID.
           </Text>
@@ -202,7 +202,7 @@ export function NewManufacturerPaymentCard(props: NewManufacturerPaymentCardProp
             disabled={busy}
             style={[styles.checkStatusBtn, busy && styles.btnDisabled]}
           >
-            <Ionicons name="sync-outline" size={15} color="#1E40AF" />
+            <Ionicons name="sync-outline" size={15} color="#B84F00" />
             <Text style={styles.checkStatusBtnText}>Check Payment Status</Text>
           </Pressable>
         )}
@@ -213,7 +213,7 @@ export function NewManufacturerPaymentCard(props: NewManufacturerPaymentCardProp
           disabled={busy}
           style={[styles.secondaryActionBtn, busy && styles.btnDisabled]}
         >
-          <Ionicons name="close-circle-outline" size={15} color="#991B1B" />
+          <Ionicons name="close-circle-outline" size={15} color="#B84F00" />
           <Text style={styles.secondaryActionText}>Cancel Unpaid Request</Text>
         </Pressable>
       )}
@@ -224,7 +224,7 @@ export function NewManufacturerPaymentCard(props: NewManufacturerPaymentCardProp
           disabled={busy}
           style={[styles.regenBtn, busy && styles.btnDisabled]}
         >
-          <Ionicons name="refresh-outline" size={15} color="#0E6626" />
+          <Ionicons name="refresh-outline" size={15} color="#17232D" />
           <Text style={styles.regenBtnText}>Generate New Payment Request</Text>
         </Pressable>
       )}
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     padding: 14,
     gap: 10,
     shadowColor: '#000',
@@ -247,8 +247,8 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   cardPaid: {
-    borderColor: '#16A34A',
-    backgroundColor: '#F7FEF9',
+    borderColor: '#FF7900',
+    backgroundColor: '#F8F9FA',
   },
   headerRow: {
     flexDirection: 'row',
@@ -266,25 +266,25 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: 'rgba(14, 102, 38, 0.25)',
+    borderColor: 'rgba(229, 106, 0, 0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconBadgePaid: {
-    backgroundColor: '#16A34A',
-    borderColor: '#15803D',
+    backgroundColor: '#FF7900',
+    borderColor: '#E56A00',
   },
   cardHeading: {
     fontFamily: Fonts.serif,
     fontSize: 16,
-    color: '#083A15',
+    color: '#17232D',
   },
   supplierLabel: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#4B5563',
+    color: '#64748B',
     marginTop: 1,
   },
   statusBadge: {
@@ -301,30 +301,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: 'rgba(212, 175, 55, 0.5)',
+    borderColor: 'rgba(255, 121, 0, 0.5)',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
   amountBannerPaid: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#86EFAC',
+    backgroundColor: '#FFE4CC',
+    borderColor: '#FFD0A6',
   },
   amountCaption: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#4B5563',
+    color: '#64748B',
   },
   amountValue: {
     fontFamily: Fonts.serif,
     fontSize: 24,
-    color: '#083A15',
+    color: '#17232D',
     marginTop: 1,
   },
   modeTag: {
-    backgroundColor: '#083A15',
+    backgroundColor: '#FF7900',
     borderRadius: 6,
     paddingHorizontal: 7,
     paddingVertical: 3,
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
   modeTagText: {
     fontFamily: Fonts.sansBold,
     fontSize: 9.5,
-    color: '#F5D56E',
+    color: '#FFF4EA',
     letterSpacing: 0.4,
   },
   detailsGrid: {
@@ -348,39 +348,39 @@ const styles = StyleSheet.create({
   detailKey: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#6B7280',
+    color: '#64748B',
   },
   detailVal: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#111827',
+    color: '#17232D',
     flexShrink: 1,
     textAlign: 'right',
   },
   detailMono: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#1F2937',
+    color: '#17232D',
     flexShrink: 1,
     textAlign: 'right',
   },
   descriptionText: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#374151',
+    color: '#17232D',
     lineHeight: 17,
   },
   remarksText: {
     fontFamily: Fonts.sans,
     fontSize: 11.5,
-    color: '#6B7280',
+    color: '#64748B',
     fontStyle: 'italic',
   },
   qrPanel: {
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
     borderRadius: 12,
     padding: 12,
     gap: 6,
@@ -392,16 +392,16 @@ const styles = StyleSheet.create({
   qrCaption: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#4B5563',
+    color: '#64748B',
     textAlign: 'center',
   },
   testInfoStrip: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 6,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderColor: '#FFD0A6',
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -411,15 +411,15 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 11,
     lineHeight: 15,
-    color: '#1E40AF',
+    color: '#B84F00',
   },
   failureStrip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: '#FFD0A6',
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -428,15 +428,15 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.sansBold,
     fontSize: 11.5,
-    color: '#991B1B',
+    color: '#B84F00',
   },
   paidReceiptStrip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: '#FFE4CC',
     borderWidth: 1,
-    borderColor: '#86EFAC',
+    borderColor: '#FFD0A6',
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -445,14 +445,14 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.sansBold,
     fontSize: 11.5,
-    color: '#14532D',
+    color: '#17232D',
   },
   payNowBtn: {
     height: 44,
     borderRadius: Radii.md,
-    backgroundColor: '#0E6626',
+    backgroundColor: '#FF7900',
     borderWidth: 1.2,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -466,9 +466,9 @@ const styles = StyleSheet.create({
   secondaryActionBtn: {
     height: 38,
     borderRadius: Radii.md,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: '#FFD0A6',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -477,14 +477,14 @@ const styles = StyleSheet.create({
   secondaryActionText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#991B1B',
+    color: '#B84F00',
   },
   regenBtn: {
     height: 38,
     borderRadius: Radii.md,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#16A34A',
+    borderColor: '#FF7900',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -493,14 +493,14 @@ const styles = StyleSheet.create({
   regenBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#0E6626',
+    color: '#17232D',
   },
   checkStatusBtn: {
     height: 38,
     borderRadius: Radii.md,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#93C5FD',
+    borderColor: '#FFD0A6',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
   checkStatusBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#1E40AF',
+    color: '#B84F00',
   },
   btnDisabled: {
     opacity: 0.5,

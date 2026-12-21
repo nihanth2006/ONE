@@ -35,7 +35,7 @@ export default function NewRecipeTemplatesScreen() {
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={[styles.notice, WebGlassStyle.elevated(24)]}>
           <FrostedBackdrop intensity={26} variant="elevated" highlightOpacity={0.24} />
-          <Ionicons name="flask-outline" size={20} color="#B45309" />
+          <Ionicons name="flask-outline" size={20} color="#B84F00" />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.noticeTitle}>Reference templates, not validated recipes</Text>
             <Text style={styles.noticeSub}>
@@ -81,7 +81,7 @@ export default function NewRecipeTemplatesScreen() {
         {loading ? <Text style={styles.stateText}>Loading templates…</Text> : null}
         {error ? (
           <View style={{ gap: 8 }}>
-            <Text style={[styles.stateText, { color: '#B91C1C' }]}>{error}</Text>
+            <Text style={[styles.stateText, { color: '#B84F00' }]}>{error}</Text>
             <Button title="Retry" compact variant="secondary" onPress={refresh} />
           </View>
         ) : null}
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     gap: 12,
     backgroundColor: BrandPalette.white,
     borderWidth: 1,
-    borderColor: '#D97706',
+    borderColor: '#FF7900',
     borderRadius: Radii.xl,
     padding: 16,
     marginBottom: 16,
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     ...Shadows.card,
   },
-  noticeTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: '#B45309' },
+  noticeTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: '#B84F00' },
   noticeSub: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textSecondary, lineHeight: 16 },
   searchBox: {
     flexDirection: 'row',
@@ -183,5 +183,5 @@ const styles = StyleSheet.create({
   code: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.blue },
   name: { fontFamily: Fonts.serif, fontSize: 18, color: BrandPalette.textDark },
   meta: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textSecondary },
-  pending: { fontFamily: Fonts.sansBold, fontSize: 11, color: '#B45309', marginTop: 2 },
+  pending: { fontFamily: Fonts.sansBold, fontSize: 11, color: '#B84F00', marginTop: 2 },
 });

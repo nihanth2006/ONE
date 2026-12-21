@@ -66,7 +66,7 @@ export default function RoleSelectScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* TOP ZONE — EMERALD GREEN (#10B981) */}
+        {/* TOP ZONE — EMERALD GREEN (#FF7900) */}
         <View
           style={[
             styles.emeraldTopZone,
@@ -103,7 +103,7 @@ export default function RoleSelectScreen() {
           </View>
         </View>
 
-        {/* MIDDLE ZONE — BLUE (#2563EB) ROLE CARDS SECTION */}
+        {/* MIDDLE ZONE — BLUE (#FF7900) ROLE CARDS SECTION */}
         <View style={styles.blueMiddleZone}>
           <View style={styles.list}>
             {ROLE_FLOW_ITEMS.map((item) => {
@@ -186,7 +186,7 @@ export default function RoleSelectScreen() {
           </View>
         </View>
 
-        {/* BOTTOM ZONE — PURPLE (#7C3AED) FOOTER */}
+        {/* BOTTOM ZONE — PURPLE (#FF7900) FOOTER */}
         <View style={styles.purpleBottomZone}>
           <Pressable
             onPress={() => router.replace('/auth/login')}
@@ -215,9 +215,9 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   emeraldTopZone: {
-    backgroundColor: '#0E6626',
+    backgroundColor: '#FF7900',
     borderBottomWidth: 1.5,
-    borderBottomColor: '#D4AF37',
+    borderBottomColor: '#FF7900',
     paddingHorizontal: 20,
     paddingBottom: 20,
     borderBottomLeftRadius: 28,
@@ -236,8 +236,8 @@ const styles = StyleSheet.create({
     height: 38,
     borderRadius: 19,
     borderWidth: 1,
-    borderColor: '#D4AF37',
-    backgroundColor: '#0A4B1C',
+    borderColor: '#FF7900',
+    backgroundColor: '#FF7900',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 10,
     letterSpacing: 1.2,
-    color: '#D4AF37',
+    color: '#B84F00',
   },
   title: {
     fontFamily: Fonts.serif,

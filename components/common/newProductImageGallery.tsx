@@ -304,9 +304,9 @@ export function NewProductImageGallery({
                   <LinearGradient
                     pointerEvents="none"
                     colors={[
-                      'rgba(22, 75, 59, 0.90)',
-                      'rgba(30, 94, 75, 0.84)',
-                      'rgba(16, 57, 45, 0.90)',
+                      'rgba(255, 121, 0, 0.90)',
+                      'rgba(255, 121, 0, 0.84)',
+                      'rgba(255, 121, 0, 0.90)',
                     ]}
                     style={StyleSheet.absoluteFill}
                   />
@@ -341,7 +341,7 @@ export function NewProductImageGallery({
       {/* Subtle Bottom Scrim for Readability */}
       <LinearGradient
         pointerEvents="none"
-        colors={['rgba(15, 23, 42, 0.08)', 'rgba(15, 23, 42, 0)', 'rgba(15, 23, 42, 0.36)']}
+        colors={['rgba(255, 121, 0, 0.08)', 'rgba(15, 23, 42, 0)', 'rgba(255, 121, 0, 0.36)']}
         locations={[0, 0.55, 1]}
         style={StyleSheet.absoluteFill}
       />
@@ -398,7 +398,7 @@ export function NewProductImageGallery({
         <Ionicons
           name={isWishlisted ? 'heart' : 'heart-outline'}
           size={20}
-          color={isWishlisted ? '#EF4444' : BrandPalette.darkText}
+          color={isWishlisted ? '#FF7900' : BrandPalette.darkText}
         />
       </Pressable>
 
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
   galleryBox: {
     height: 294,
     position: 'relative',
-    backgroundColor: 'rgba(255, 252, 246, 0.34)',
+    backgroundColor: 'rgba(248, 249, 250, 0.34)',
     overflow: 'hidden',
   },
   slidesTrack: {
@@ -466,7 +466,7 @@ const styles = StyleSheet.create({
   },
   photoWrap: {
     flex: 1,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#FF7900',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 2px 8px rgba(22, 75, 59, 0.40)',
+          boxShadow: '0 2px 8px rgba(255, 121, 0, 0.40)',
         } as any)
       : {}),
   },

@@ -1,20 +1,20 @@
 import type { WorkflowStepStatus } from '@/services/newManufacturerWorkflowService';
 
 export const ManufacturerDesignTokens = {
-  forestGreen: '#0E6626',
-  deepGreen: '#064D20',
-  forestDarkAccent: '#0A4B1C',
-  ivoryBg: '#FFFDF7',
-  warmCreamBg: '#FFF8EB',
-  cardCreamSurface: '#FFFBF0',
+  forestGreen: '#FF7900',
+  deepGreen: '#FF7900',
+  forestDarkAccent: '#FF7900',
+  ivoryBg: '#F8F9FA',
+  warmCreamBg: '#F8F9FA',
+  cardCreamSurface: '#F8F9FA',
   cardWhiteSurface: '#FFFFFF',
-  gold: '#D4AF37',
-  goldBright: '#F4CE5C',
-  goldSoftBg: 'rgba(212, 175, 55, 0.14)',
-  goldBorderSubtle: 'rgba(212, 175, 55, 0.55)',
-  darkGreenText: '#064D20',
-  bodyText: '#2D4735',
-  mutedText: '#56705D',
+  gold: '#FF7900',
+  goldBright: '#FFD0A6',
+  goldSoftBg: 'rgba(255, 121, 0, 0.14)',
+  goldBorderSubtle: 'rgba(255, 121, 0, 0.55)',
+  darkGreenText: '#FF7900',
+  bodyText: '#FF7900',
+  mutedText: '#FF7900',
 } as const;
 
 export function getWorkflowStatusStyle(status: WorkflowStepStatus): {
@@ -34,51 +34,51 @@ export function getWorkflowStatusStyle(status: WorkflowStepStatus): {
   switch (status) {
     case 'Completed':
       return {
-        bg: '#DCFCE7',
-        border: '#16A34A',
-        text: '#064D20',
-        barColor: '#0E6626',
+        bg: '#FFE4CC',
+        border: '#FF7900',
+        text: '#FF7900',
+        barColor: '#FF7900',
         icon: 'checkmark-circle',
       };
     case 'Pending':
       return {
-        bg: '#E0F2FE',
-        border: '#0284C7',
-        text: '#075985',
-        barColor: '#0284C7',
+        bg: '#FFE4CC',
+        border: '#FF7900',
+        text: '#FF7900',
+        barColor: '#FF7900',
         icon: 'hourglass',
       };
     case 'In Progress':
       return {
-        bg: '#FEF3C7',
-        border: '#D4AF37',
-        text: '#78350F',
-        barColor: '#D97706',
+        bg: '#FFE4CC',
+        border: '#FF7900',
+        text: '#FF7900',
+        barColor: '#FF7900',
         icon: 'time',
       };
     case 'Action Required':
       return {
-        bg: '#FFEDD5',
-        border: '#EA580C',
-        text: '#9A3412',
-        barColor: '#EA580C',
+        bg: '#FFE4CC',
+        border: '#FF7900',
+        text: '#FF7900',
+        barColor: '#FF7900',
         icon: 'alert-circle',
       };
     case 'Blocked':
       return {
-        bg: '#FEE2E2',
-        border: '#DC2626',
-        text: '#991B1B',
-        barColor: '#DC2626',
+        bg: '#FFF4EA',
+        border: '#FF7900',
+        text: '#FF7900',
+        barColor: '#FF7900',
         icon: 'lock-closed',
       };
     case 'Not Started':
     default:
       return {
-        bg: '#F3F4F6',
-        border: '#9CA3AF',
-        text: '#374151',
-        barColor: '#9CA3AF',
+        bg: '#F8F9FA',
+        border: '#EAEAEA',
+        text: '#FF7900',
+        barColor: '#EAEAEA',
         icon: 'ellipse-outline',
       };
   }

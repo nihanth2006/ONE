@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
   base: {
     backgroundColor: GLASS_PALETTE.lightGlassBg,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
     borderRadius: Radii.xl,
     padding: 15,
     overflow: 'hidden',

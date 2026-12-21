@@ -103,7 +103,7 @@ export function Button({
       {isDanger && (
         <LinearGradient
           pointerEvents="none"
-          colors={['#DC2626', '#B91C1C']}
+          colors={['#FF7900', '#FF7900']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     paddingHorizontal: 18,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -166,15 +166,15 @@ const styles = StyleSheet.create({
   },
   secondary: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#D1D5DB',
+    borderColor: '#EAEAEA',
   },
   ghost: {
-    backgroundColor: '#F9FAFB',
-    borderColor: '#E5E7EB',
+    backgroundColor: '#F8F9FA',
+    borderColor: '#EAEAEA',
   },
   danger: {
     backgroundColor: BrandPalette.danger,
-    borderColor: '#B91C1C',
+    borderColor: '#FF7900',
   },
   turmeric: {
     backgroundColor: BrandPalette.amberBg,

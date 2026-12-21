@@ -130,7 +130,7 @@ export default function NewPaymentSuccessScreen() {
 
         <View style={styles.receiptCard}>
           <View style={styles.receiptHeader}>
-            <Ionicons name="shield-checkmark" size={18} color="#15803D" />
+            <Ionicons name="shield-checkmark" size={18} color="#17232D" />
             <Text style={styles.receiptHeaderText}>VERIFIED PAYMENT RECEIPT</Text>
           </View>
 

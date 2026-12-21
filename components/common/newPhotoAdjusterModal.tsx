@@ -118,7 +118,7 @@ export function NewPhotoAdjusterModal({
               ctx.closePath();
               ctx.clip();
 
-              ctx.fillStyle = '#059669';
+              ctx.fillStyle = '#FF7900';
               ctx.fillRect(0, 0, 256, 256);
 
               const imgW = img.naturalWidth || img.width || 300;
@@ -251,7 +251,7 @@ export function NewPhotoAdjusterModal({
               style={styles.controlBtn}
               accessibilityLabel="Zoom out"
             >
-              <Ionicons name="remove" size={18} color="#065F46" />
+              <Ionicons name="remove" size={18} color="#17232D" />
             </Pressable>
 
             <View style={styles.zoomLabelBox}>
@@ -264,7 +264,7 @@ export function NewPhotoAdjusterModal({
               style={styles.controlBtn}
               accessibilityLabel="Zoom in"
             >
-              <Ionicons name="add" size={18} color="#065F46" />
+              <Ionicons name="add" size={18} color="#17232D" />
             </Pressable>
 
             <Pressable
@@ -273,7 +273,7 @@ export function NewPhotoAdjusterModal({
               style={styles.resetBtn}
               accessibilityLabel="Reset position and zoom"
             >
-              <Ionicons name="refresh-outline" size={14} color="#065F46" />
+              <Ionicons name="refresh-outline" size={14} color="#17232D" />
               <Text style={styles.resetBtnText}>Reset</Text>
             </Pressable>
           </View>
@@ -312,7 +312,7 @@ export function NewPhotoAdjusterModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.56)',
+    backgroundColor: 'rgba(255, 121, 0, 0.56)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 16,
@@ -320,13 +320,13 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 380,
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F8F9FA',
     borderRadius: 26,
     padding: 20,
     alignItems: 'center',
     gap: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
   },
   headerRow: {
     width: '100%',
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#F8F9FA',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -359,9 +359,9 @@ const styles = StyleSheet.create({
     position: 'relative',
     borderRadius: 130,
     overflow: 'hidden',
-    backgroundColor: '#065F46',
+    backgroundColor: '#FF7900',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#FFD0A6',
   },
   imageWrapper: {
     width: '100%',
@@ -377,9 +377,9 @@ const styles = StyleSheet.create({
     left: 0,
     borderRadius: 130,
     borderWidth: 4,
-    borderColor: '#059669',
+    borderColor: '#FF7900',
     backgroundColor: 'rgba(0,0,0,0.08)',
-    boxShadow: 'inset 0 0 14px rgba(16, 185, 129, 0.35)',
+    boxShadow: 'inset 0 0 14px rgba(255, 121, 0, 0.35)',
   },
   emeraldBorderRing: {
     position: 'absolute',
@@ -402,9 +402,9 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#FFD0A6',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -414,14 +414,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
     minWidth: 64,
     alignItems: 'center',
   },
   zoomLabelText: {
     fontFamily: Fonts.sansBold,
     fontSize: 13,
-    color: '#111827',
+    color: '#17232D',
   },
   resetBtn: {
     flexDirection: 'row',
@@ -430,14 +430,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 14,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#FFD0A6',
   },
   resetBtnText: {
     fontFamily: Fonts.sansMedium,
     fontSize: 12,
-    color: '#065F46',
+    color: '#17232D',
   },
   actionsRow: {
     flexDirection: 'row',
@@ -449,27 +449,27 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 44,
     borderRadius: Radii.pill,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   cancelBtnText: {
     fontFamily: Fonts.sansMedium,
     fontSize: 13,
-    color: '#111827',
+    color: '#17232D',
   },
   saveBtn: {
     flex: 1.4,
     height: 44,
     borderRadius: Radii.pill,
-    backgroundColor: '#059669',
+    backgroundColor: '#FF7900',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
-    shadowColor: '#059669',
+    shadowColor: '#FF7900',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.24,
     shadowRadius: 6,

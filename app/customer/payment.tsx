@@ -589,7 +589,7 @@ export default function CustomerPaymentScreen() {
           <View style={styles.failureCard} accessibilityRole="alert">
             <View style={styles.failureHeader}>
               <View style={styles.failureIconCircle}>
-                <Ionicons name="close-circle" size={26} color="#DC2626" />
+                <Ionicons name="close-circle" size={26} color="#B84F00" />
               </View>
               <View style={styles.failureCopy}>
                 <Text style={styles.failureBrand}>MA INTI PACHALLU</Text>
@@ -721,9 +721,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   failureCard: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1.5,
-    borderColor: '#FCA5A5',
+    borderColor: '#FFD0A6',
     borderRadius: Radii.xl,
     padding: 16,
     marginBottom: 18,
@@ -738,7 +738,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#FFF4EA',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -750,15 +750,15 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9,
     letterSpacing: 0.9,
-    color: '#B91C1C',
+    color: '#B84F00',
   },
   failureTitle: {
     fontFamily: Fonts.serif,
     fontSize: 20,
-    color: '#7F1D1D',
+    color: '#B84F00',
   },
   failureCodePill: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#FFF4EA',
     borderRadius: Radii.sm,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -766,18 +766,18 @@ const styles = StyleSheet.create({
   failureCodeText: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#991B1B',
+    color: '#B84F00',
   },
   failureMessage: {
     fontFamily: Fonts.sans,
     fontSize: 13,
     lineHeight: 19,
-    color: '#7F1D1D',
+    color: '#B84F00',
   },
   failureOrderRef: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#B91C1C',
+    color: '#B84F00',
   },
   failureActions: {
     gap: 8,

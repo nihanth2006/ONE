@@ -110,7 +110,7 @@ export function ProductTile({ product, width }: ProductTileProps) {
           {translateProductName(product.name, language)}
         </Text>
         <View style={styles.ratingRow}>
-          <Ionicons name="star" size={11} color="#D97706" />
+          <Ionicons name="star" size={11} color="#B84F00" />
           <Text style={styles.ratingText} numberOfLines={1}>
             {product.rating.toFixed(1)} · {translateWeight(product.weightLabel, language)}
           </Text>
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
     borderRadius: 20,
     overflow: 'hidden',
     position: 'relative',
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   imageBox: {
     height: 132,
     position: 'relative',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#F8F9FA',
     overflow: 'hidden',
   },
   image: {
@@ -255,11 +255,11 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     backgroundColor: 'rgba(255, 255, 255, 0.92)',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
   },
   stockTagOut: {
     backgroundColor: BrandPalette.danger,
-    borderColor: '#FCA5A5',
+    borderColor: '#FFD0A6',
   },
   stockTagText: {
     fontFamily: Fonts.sansBold,
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
   },
   body: {
     padding: 11,

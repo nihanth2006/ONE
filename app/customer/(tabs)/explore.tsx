@@ -26,17 +26,17 @@ import { TopBar } from '@/components/common/TopBar';
 import { SearchBar } from '@/components/common/SearchBar';
 
 const EXPLORE_PALETTE = {
-  emerald: '#0E6626',
-  emeraldDark: '#0A4B1C',
+  emerald: '#FF7900',
+  emeraldDark: '#FF7900',
   blue: BrandPalette.blue,
   darkText: BrandPalette.darkText,
   textMuted: BrandPalette.textMuted,
-  lightMint: '#ECFDF5',
-  mintBorder: '#D4AF37',
+  lightMint: '#F8F9FA',
+  mintBorder: '#FF7900',
   cream: '#FFFFFF',
   white: '#FFFFFF',
-  headerGradient: ['#0E6626', '#0E6626'] as const,
-  goldBorder: '#D4AF37',
+  headerGradient: ['#FF7900', '#FF7900'] as const,
+  goldBorder: '#FF7900',
 } as const;
 import { HangingRopeCarousel } from '@/components/explore/HangingRopeCarousel';
 import {
@@ -433,7 +433,7 @@ export default function CustomerExploreScreen() {
                   </View>
 
                   <View style={styles.ratingRow}>
-                    <Ionicons name="star" size={13} color="#D97706" />
+                    <Ionicons name="star" size={13} color="#B84F00" />
                     <Text style={styles.ratingText}>
                       {activeProduct.rating.toFixed(1)} (
                       {t('customer.product.reviewsCount', '{{count}} reviews', {
@@ -576,16 +576,16 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   emeraldTopZone: {
-    backgroundColor: '#0E6626',
+    backgroundColor: '#FF7900',
     paddingBottom: 18,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
     borderBottomWidth: 1.5,
-    borderBottomColor: '#D4AF37',
+    borderBottomColor: '#FF7900',
     borderLeftWidth: 1,
-    borderLeftColor: '#D4AF37',
+    borderLeftColor: '#FF7900',
     borderRightWidth: 1,
-    borderRightColor: '#D4AF37',
+    borderRightColor: '#FF7900',
   },
   headerBlock: {
     paddingHorizontal: 22,
@@ -644,9 +644,9 @@ const styles = StyleSheet.create({
     marginHorizontal: 14,
     marginTop: 12,
     borderRadius: 24,
-    backgroundColor: '#450A0A',
+    backgroundColor: '#FF7900',
     borderWidth: 1,
-    borderColor: 'rgba(185, 28, 28, 0.55)',
+    borderColor: 'rgba(255, 121, 0, 0.55)',
     paddingVertical: 8,
     overflow: 'hidden',
     position: 'relative',
@@ -667,7 +667,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: 'rgba(255, 255, 255, 0.92)',
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.92)',
+    borderColor: 'rgba(234, 234, 234, 0.92)',
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 18,
@@ -685,9 +685,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 4,
     borderRadius: Radii.pill,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#FFD0A6',
   },
   positionText: {
     fontFamily: Fonts.sansBold,
@@ -730,7 +730,7 @@ const styles = StyleSheet.create({
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#EAEAEA',
   },
   metaPrice: {
     fontFamily: Fonts.sansBold,
@@ -745,9 +745,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 4,
     borderRadius: Radii.pill,
-    backgroundColor: '#DC2626',
+    backgroundColor: '#FF7900',
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: '#FFD0A6',
   },
   outOfStockPillText: {
     fontFamily: Fonts.sansBold,
@@ -766,9 +766,9 @@ const styles = StyleSheet.create({
   notifyMeBtn: {
     height: 44,
     borderRadius: Radii.pill,
-    backgroundColor: '#DC2626',
+    backgroundColor: '#FF7900',
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: '#FFD0A6',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -776,8 +776,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
   },
   notifyMeBtnSubscribed: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#A7F3D0',
+    backgroundColor: '#F8F9FA',
+    borderColor: '#FFD0A6',
   },
   notifyMeText: {
     fontFamily: Fonts.sansBold,
@@ -810,9 +810,9 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#FFD0A6',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -844,7 +844,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#EAEAEA',
   },
   progressDotActive: {
     width: 18,
@@ -856,7 +856,7 @@ const styles = StyleSheet.create({
     marginTop: 22,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
     backgroundColor: 'rgba(255, 255, 255, 0.94)',
     paddingVertical: 30,
     paddingHorizontal: 22,
@@ -868,9 +868,9 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#FFD0A6',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,

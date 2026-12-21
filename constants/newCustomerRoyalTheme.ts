@@ -1,40 +1,39 @@
 import { Platform, StyleSheet } from 'react-native';
 
 /**
- * Traditional Royal Green-and-Gold Design System for MA INTI PACHALLU Customer Role.
- * Primary Reference: /assets/aistudio/image_b2d7ea71.png
+ * Customer styles (legacy 'royal' names) — values now follow the single Glossy White & Orange theme.
  */
 export const CustomerRoyalPalette = {
-  // Primary Palette
-  deepEmerald: '#006B35',
-  royalForest: '#004D2B',
-  richLeaf: '#008C45',
-  royalGold: '#D4A62A',
-  brightGold: '#FFD95A',
-  warmCream: '#FFF4DF',
-  ivoryWhite: '#FFFCF4',
-  darkText: '#173C29',
+  // Primary palette (legacy names; values are the glossy white & orange theme)
+  deepEmerald: '#FF7900',
+  royalForest: '#FF7900',
+  richLeaf: '#FF7900',
+  royalGold: '#FF7900',
+  brightGold: '#FFE4CC',
+  warmCream: '#FFFFFF',
+  ivoryWhite: '#FFFFFF',
+  darkText: '#17232D',
 
-  // Borders & Accents
-  goldBorder: '#D4A62A',
-  goldBorderLight: 'rgba(212, 166, 42, 0.55)',
-  goldBorderSubtle: 'rgba(212, 166, 42, 0.30)',
-  goldBorderRich: '#B3861B',
-  goldHighlight: '#FFF3B3',
-  goldGlow: 'rgba(212, 166, 42, 0.28)',
+  // Borders & accents
+  goldBorder: '#EAEAEA',
+  goldBorderLight: 'rgba(255, 121, 0, 0.35)',
+  goldBorderSubtle: 'rgba(234, 234, 234, 0.9)',
+  goldBorderRich: '#FF7900',
+  goldHighlight: '#F8F9FA',
+  goldGlow: 'rgba(255, 121, 0, 0.28)',
 
-  // Badges & Actions
-  notificationPurple: '#7C3AED',
-  cartBlue: '#2563EB',
-  dangerRed: '#DC2626',
-  dangerRedBg: '#FEF2F2',
-  dangerRedBorder: '#FCA5A5',
-  successGreen: '#059669',
-  successGreenBg: '#ECFDF5',
-  amberWarning: '#D97706',
-  amberBg: '#FEF3C7',
-  textMuted: '#587365',
-  textSecondary: '#365345',
+  // Badges & actions (no blue / purple / red / green)
+  notificationPurple: '#FF7900',
+  cartBlue: '#FF7900',
+  dangerRed: '#17232D',
+  dangerRedBg: '#F8F9FA',
+  dangerRedBorder: '#FF7900',
+  successGreen: '#FF7900',
+  successGreenBg: '#F8F9FA',
+  amberWarning: '#FF7900',
+  amberBg: '#F8F9FA',
+  textMuted: '#FF7900',
+  textSecondary: '#FF7900',
 } as const;
 
 export const CustomerRoyalStyles = StyleSheet.create({
@@ -46,7 +45,7 @@ export const CustomerRoyalStyles = StyleSheet.create({
     borderColor: CustomerRoyalPalette.goldBorder,
     ...Platform.select({
       web: {
-        boxShadow: '0 4px 16px rgba(0, 77, 43, 0.08), 0 1px 3px rgba(212, 166, 42, 0.15)',
+        boxShadow: '0 4px 16px rgba(255, 121, 0, 0.08), 0 1px 3px rgba(255, 121, 0, 0.15)',
       } as any,
       default: {
         shadowColor: CustomerRoyalPalette.royalForest,
@@ -66,7 +65,7 @@ export const CustomerRoyalStyles = StyleSheet.create({
     borderColor: CustomerRoyalPalette.goldBorder,
     ...Platform.select({
       web: {
-        boxShadow: '0 8px 24px rgba(0, 40, 20, 0.22), inset 0 1px 1px rgba(255, 217, 90, 0.35)',
+        boxShadow: '0 8px 24px rgba(255, 121, 0, 0.22), inset 0 1px 1px rgba(255, 121, 0, 0.35)',
       } as any,
       default: {
         shadowColor: '#000000',

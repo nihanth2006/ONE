@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   fieldBox: {
     minHeight: 46,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: '#EAEAEA',
     borderRadius: Radii.md,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 13,

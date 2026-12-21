@@ -281,9 +281,9 @@ export default function NewOutStockManagementScreen() {
               size={20}
               color={
                 statusBanner.tone === 'error'
-                  ? '#DC2626'
+                  ? '#FF7900'
                   : statusBanner.tone === 'warning'
-                  ? '#D97706'
+                  ? '#FF7900'
                   : BrandPalette.emeraldDark
               }
             />
@@ -632,7 +632,7 @@ const styles = StyleSheet.create({
   },
   statBox: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
     borderRadius: Radii.lg,
@@ -645,7 +645,7 @@ const styles = StyleSheet.create({
     color: BrandPalette.blue,
   },
   statRed: {
-    color: '#DC2626',
+    color: '#B84F00',
   },
   statLabel: {
     fontFamily: Fonts.sansMedium,
@@ -667,12 +667,12 @@ const styles = StyleSheet.create({
     borderColor: BrandPalette.emerald,
   },
   feedbackWarning: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#F59E0B',
+    backgroundColor: '#FFE4CC',
+    borderColor: '#FF7900',
   },
   feedbackError: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#EF4444',
+    backgroundColor: '#FFF4EA',
+    borderColor: '#FF7900',
   },
   feedbackText: {
     flex: 1,
@@ -745,7 +745,7 @@ const styles = StyleSheet.create({
   subscriberHint: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#B45309',
+    color: '#B84F00',
   },
   dualActionRow: {
     flexDirection: 'row',
@@ -756,9 +756,9 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 46,
     borderRadius: Radii.pill,
-    backgroundColor: '#DC2626',
+    backgroundColor: '#FF7900',
     borderWidth: 1,
-    borderColor: '#B91C1C',
+    borderColor: '#FF7900',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -798,7 +798,7 @@ const styles = StyleSheet.create({
     opacity: 0.38,
   },
   confirmBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
     borderRadius: Radii.lg,
     borderWidth: 1.5,
     borderColor: BrandPalette.blue,
@@ -876,11 +876,11 @@ const styles = StyleSheet.create({
   name: { fontFamily: Fonts.serif, fontSize: 16, color: Burgundy.cream, flex: 1 },
   subtitle: { fontFamily: Fonts.sans, fontSize: 11.5, color: Burgundy.creamSoft },
   priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 },
-  notifyCountText: { fontFamily: Fonts.sansMedium, fontSize: 11, color: '#B45309', flex: 1 },
+  notifyCountText: { fontFamily: Fonts.sansMedium, fontSize: 11, color: '#B84F00', flex: 1 },
   actionHint: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: BrandPalette.blue },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.56)',
+    backgroundColor: 'rgba(255, 121, 0, 0.56)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -920,7 +920,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
     alignItems: 'center',
@@ -930,7 +930,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
     borderRadius: Radii.lg,
@@ -958,7 +958,7 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 11,
     borderRadius: Radii.lg,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
   },

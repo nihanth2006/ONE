@@ -226,7 +226,7 @@ export default function CustomerProductDetailScreen() {
           {/* Rating, Reviews & Bestseller / Spice Badge Row */}
           <View style={styles.ratingBadgeRow}>
             <View style={styles.starRow}>
-              <Ionicons name="star" size={15} color="#E69B14" />
+              <Ionicons name="star" size={15} color="#B84F00" />
               <Text style={styles.starScore}>{product.rating.toFixed(1)}</Text>
               <Text style={styles.starReviews}>
                 ({t('customer.product.reviewsCount', '{{count}} reviews', { count: product.reviewsCount })})
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
   imageBox: {
     height: 294,
     position: 'relative',
-    backgroundColor: 'rgba(255, 252, 246, 0.34)',
+    backgroundColor: 'rgba(248, 249, 250, 0.34)',
     overflow: 'hidden',
   },
   studioHeroWrap: {
@@ -803,7 +803,7 @@ const styles = StyleSheet.create({
   outOfStockBannerSub: {
     fontFamily: Fonts.sans,
     fontSize: 11.5,
-    color: '#FEE2E2',
+    color: '#FFF4EA',
     flex: 1,
   },
   notifyBox: {
@@ -902,7 +902,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(180, 140, 80, 0.25)',
+    borderTopColor: 'rgba(255, 121, 0, 0.25)',
   },
   sectionTitle: {
     fontFamily: Fonts.serif,
@@ -912,7 +912,7 @@ const styles = StyleSheet.create({
   },
   accordionItem: {
     borderTopWidth: 1,
-    borderTopColor: 'rgba(180, 140, 80, 0.18)',
+    borderTopColor: 'rgba(255, 121, 0, 0.18)',
   },
   accordionHeader: {
     minHeight: 46,
@@ -944,7 +944,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: BrandPalette.emeraldSoft,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#FFD0A6',
     overflow: 'hidden',
   },
   cautionText: {

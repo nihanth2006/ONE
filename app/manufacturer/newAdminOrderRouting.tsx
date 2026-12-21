@@ -236,7 +236,7 @@ export default function AdminOrderRoutingResolutionScreen() {
                         [row.fulfillmentId]: val,
                       }))
                     }
-                    trackColor={{ false: '#CBD5E1', true: BrandPalette.emerald }}
+                    trackColor={{ false: '#EAEAEA', true: BrandPalette.emerald }}
                   />
                 </View>
 
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
   },
   mfgChipActive: {
     backgroundColor: BrandPalette.blue,
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
     paddingHorizontal: 12,
     fontFamily: Fonts.sans,
     fontSize: 12.5,

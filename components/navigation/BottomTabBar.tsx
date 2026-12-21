@@ -130,10 +130,10 @@ const styles = StyleSheet.create({
     ...Platform.select({
       web: {
         boxShadow:
-          '0 10px 28px rgba(0, 40, 20, 0.38), 0 0 12px rgba(212, 166, 42, 0.28), inset 0 1px 1px rgba(255, 217, 90, 0.45)',
+          '0 10px 28px rgba(255, 121, 0, 0.38), 0 0 12px rgba(255, 121, 0, 0.28), inset 0 1px 1px rgba(255, 208, 166, 0.45)',
       } as any,
       default: {
-        shadowColor: '#002814',
+        shadowColor: '#FF7900',
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.38,
         shadowRadius: 16,

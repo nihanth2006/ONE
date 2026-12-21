@@ -69,11 +69,11 @@ interface QuotationCardProps {
 }
 
 const PAY_TONES: Record<string, { bg: string; fg: string; icon: keyof typeof Ionicons.glyphMap }> = {
-  paid: { bg: '#E7F5EA', fg: '#0E6626', icon: 'shield-checkmark' },
-  awaiting: { bg: '#FFF4DE', fg: '#8A5A00', icon: 'time-outline' },
-  credit: { bg: '#EAF1FB', fg: '#1D4E89', icon: 'calendar-outline' },
-  cancelled: { bg: '#FDECEC', fg: '#A12B2B', icon: 'close-circle-outline' },
-  neutral: { bg: '#F1F1F1', fg: '#444444', icon: 'information-circle-outline' },
+  paid: { bg: '#F8F9FA', fg: '#FF7900', icon: 'shield-checkmark' },
+  awaiting: { bg: '#FFE4CC', fg: '#FF7900', icon: 'time-outline' },
+  credit: { bg: '#F8F9FA', fg: '#FF7900', icon: 'calendar-outline' },
+  cancelled: { bg: '#F8F9FA', fg: '#FF7900', icon: 'close-circle-outline' },
+  neutral: { bg: '#F8F9FA', fg: '#17232D', icon: 'information-circle-outline' },
 };
 
 export function NewChatQuotationCard({
@@ -248,7 +248,7 @@ export function NewChatQuotationCard({
           accessibilityRole="button"
           accessibilityLabel={`View Purchase Order ${quotation.linkedPurchaseOrderId}`}
         >
-          <Ionicons name="checkmark-circle" size={18} color="#0E6626" />
+          <Ionicons name="checkmark-circle" size={18} color="#17232D" />
           <View style={{ flex: 1 }}>
             <Text style={styles.poLinkedTitle}>
               Purchase Order Created: {quotation.linkedPurchaseOrderId}
@@ -257,7 +257,7 @@ export function NewChatQuotationCard({
               Live 5-Step Delivery Tracker initialized · Tap to view deliveries
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={16} color="#0E6626" />
+          <Ionicons name="chevron-forward" size={16} color="#17232D" />
         </Pressable>
       )}
 
@@ -487,7 +487,7 @@ export function NewQuotationRequestModal({
               value={materialName}
               onChangeText={setMaterialName}
               placeholder="e.g., Raw Green Mango (Totapuri), Guntur Mirchi"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#64748B"
               style={styles.fieldInput}
             />
 
@@ -499,7 +499,7 @@ export function NewQuotationRequestModal({
                   onChangeText={setQuantity}
                   keyboardType="numeric"
                   placeholder="e.g., 500"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#64748B"
                   style={styles.fieldInput}
                 />
               </View>
@@ -528,7 +528,7 @@ export function NewQuotationRequestModal({
                   value={grade}
                   onChangeText={setGrade}
                   placeholder="Grade A / Export"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#64748B"
                   style={styles.fieldInput}
                 />
               </View>
@@ -539,7 +539,7 @@ export function NewQuotationRequestModal({
                   onChangeText={setExpectedPrice}
                   keyboardType="numeric"
                   placeholder="Optional"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#64748B"
                   style={styles.fieldInput}
                 />
               </View>
@@ -552,7 +552,7 @@ export function NewQuotationRequestModal({
                   value={purchaseDate}
                   onChangeText={setPurchaseDate}
                   placeholder="2026-05-15"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#64748B"
                   style={styles.fieldInput}
                 />
               </View>
@@ -562,7 +562,7 @@ export function NewQuotationRequestModal({
                   value={deliveryDate}
                   onChangeText={setDeliveryDate}
                   placeholder="2026-05-20"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#64748B"
                   style={styles.fieldInput}
                 />
               </View>
@@ -573,7 +573,7 @@ export function NewQuotationRequestModal({
               value={notes}
               onChangeText={setNotes}
               placeholder="Packaging, moisture level, transport or payment notes..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#64748B"
               multiline
               style={[styles.fieldInput, styles.fieldMultiline]}
             />
@@ -584,7 +584,7 @@ export function NewQuotationRequestModal({
                 <Ionicons
                   name={specFile.kind === 'pdf' ? 'document-text' : 'image'}
                   size={18}
-                  color="#0E6626"
+                  color="#17232D"
                 />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.attachedName} numberOfLines={1}>
@@ -593,12 +593,12 @@ export function NewQuotationRequestModal({
                   <Text style={styles.attachedMeta}>{formatFileSize(specFile.size)}</Text>
                 </View>
                 <Pressable onPress={handleClearSpec} style={styles.removeSmallBtn}>
-                  <Ionicons name="close" size={16} color="#374151" />
+                  <Ionicons name="close" size={16} color="#17232D" />
                 </Pressable>
               </View>
             ) : (
               <Pressable onPress={handlePickSpec} style={styles.pickFileBtn}>
-                <Ionicons name="attach" size={18} color="#0E6626" />
+                <Ionicons name="attach" size={18} color="#17232D" />
                 <Text style={styles.pickFileBtnText}>Attach Quality Spec Image or PDF</Text>
               </Pressable>
             )}
@@ -775,7 +775,7 @@ export function NewQuotationResponseModal({
                   onChangeText={setQuotedPrice}
                   keyboardType="numeric"
                   placeholder="e.g., 68"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#64748B"
                   style={styles.fieldInput}
                 />
               </View>
@@ -788,7 +788,7 @@ export function NewQuotationResponseModal({
                   onChangeText={setAvailableQty}
                   keyboardType="numeric"
                   placeholder="e.g., 500"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#64748B"
                   style={styles.fieldInput}
                 />
               </View>
@@ -799,7 +799,7 @@ export function NewQuotationResponseModal({
               value={quotedGrade}
               onChangeText={setQuotedGrade}
               placeholder="Grade A Fresh Harvest"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#64748B"
               style={styles.fieldInput}
             />
 
@@ -808,7 +808,7 @@ export function NewQuotationResponseModal({
               value={deliveryCommitment}
               onChangeText={setDeliveryCommitment}
               placeholder="e.g., Dispatch within 48 hrs via covered tempo"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#64748B"
               style={styles.fieldInput}
             />
 
@@ -817,7 +817,7 @@ export function NewQuotationResponseModal({
               value={additionalTerms}
               onChangeText={setAdditionalTerms}
               placeholder="e.g., GST included, 30% advance on dispatch, moisture < 10%..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#64748B"
               multiline
               style={[styles.fieldInput, styles.fieldMultiline]}
             />
@@ -825,7 +825,7 @@ export function NewQuotationResponseModal({
             <Text style={styles.fieldLabel}>Optional Official PDF Quotation (Max 25 MB)</Text>
             {pdfFile ? (
               <View style={styles.attachedPill}>
-                <Ionicons name="document-text" size={18} color="#991B1B" />
+                <Ionicons name="document-text" size={18} color="#B84F00" />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.attachedName} numberOfLines={1}>
                     {pdfFile.fileName}
@@ -833,12 +833,12 @@ export function NewQuotationResponseModal({
                   <Text style={styles.attachedMeta}>{formatFileSize(pdfFile.size)}</Text>
                 </View>
                 <Pressable onPress={() => setPdfFile(null)} style={styles.removeSmallBtn}>
-                  <Ionicons name="close" size={16} color="#374151" />
+                  <Ionicons name="close" size={16} color="#17232D" />
                 </Pressable>
               </View>
             ) : (
               <Pressable onPress={handlePickPdf} style={styles.pickFileBtn}>
-                <Ionicons name="document-attach-outline" size={18} color="#0E6626" />
+                <Ionicons name="document-attach-outline" size={18} color="#17232D" />
                 <Text style={styles.pickFileBtnText}>Attach Official Quotation PDF</Text>
               </Pressable>
             )}
@@ -868,9 +868,9 @@ export function NewQuotationResponseModal({
 
 const styles = StyleSheet.create({
   quoteCard: {
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1.4,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     borderRadius: 16,
     padding: 13,
     gap: 10,
@@ -886,12 +886,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9,
     letterSpacing: 0.8,
-    color: '#0E6626',
+    color: '#17232D',
   },
   quoteTitle: {
     fontFamily: Fonts.serif,
     fontSize: 16,
-    color: '#083A15',
+    color: '#17232D',
     marginTop: 2,
   },
   specGrid: {
@@ -902,29 +902,29 @@ const styles = StyleSheet.create({
   specCell: {
     minWidth: '45%',
     flexGrow: 1,
-    backgroundColor: '#FAF5E6',
+    backgroundColor: '#F8F9FA',
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderWidth: 1,
-    borderColor: 'rgba(212, 175, 55, 0.35)',
+    borderColor: 'rgba(255, 121, 0, 0.35)',
   },
   specLabel: {
     fontFamily: Fonts.sans,
     fontSize: 10,
-    color: '#6B7280',
+    color: '#64748B',
   },
   specValue: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#111827',
+    color: '#17232D',
     marginTop: 1,
   },
   notesText: {
     fontFamily: Fonts.sans,
     fontSize: 12,
     lineHeight: 17,
-    color: '#374151',
+    color: '#17232D',
   },
   attachmentSection: {
     gap: 6,
@@ -934,12 +934,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9,
     letterSpacing: 0.7,
-    color: '#6B7280',
+    color: '#64748B',
   },
   supplierOfferBox: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#0E6626',
+    borderColor: '#E56A00',
     borderRadius: 12,
     padding: 10,
     gap: 8,
@@ -954,47 +954,47 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 10,
     letterSpacing: 0.7,
-    color: '#0E6626',
+    color: '#17232D',
   },
   offerTotal: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#065F46',
+    color: '#17232D',
   },
   offerPriceValue: {
     fontFamily: Fonts.sansBold,
     fontSize: 14,
-    color: '#0E6626',
+    color: '#17232D',
     marginTop: 1,
   },
   poLinkedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: '#FFE4CC',
     borderWidth: 1,
-    borderColor: '#16A34A',
+    borderColor: '#FF7900',
     borderRadius: 12,
     padding: 10,
   },
   poLinkedTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#14532D',
+    color: '#17232D',
   },
   poLinkedSub: {
     fontFamily: Fonts.sans,
     fontSize: 10,
-    color: '#166534',
+    color: '#17232D',
   },
   primaryActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#0E6626',
+    backgroundColor: '#FF7900',
     borderWidth: 1,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     borderRadius: 11,
     paddingVertical: 11,
     minHeight: 44,
@@ -1016,9 +1016,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    backgroundColor: '#0E6626',
+    backgroundColor: '#FF7900',
     borderWidth: 1,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     borderRadius: 10,
     paddingVertical: 10,
     minHeight: 42,
@@ -1033,9 +1033,9 @@ const styles = StyleSheet.create({
     minWidth: 82,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFE4CC',
     borderWidth: 1,
-    borderColor: '#D97706',
+    borderColor: '#FF7900',
     borderRadius: 10,
     paddingVertical: 10,
     minHeight: 42,
@@ -1043,16 +1043,16 @@ const styles = StyleSheet.create({
   negotiateBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#92400E',
+    color: '#B84F00',
   },
   rejectBtn: {
     flex: 1,
     minWidth: 72,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#FFF4EA',
     borderWidth: 1,
-    borderColor: '#DC2626',
+    borderColor: '#FF7900',
     borderRadius: 10,
     paddingVertical: 10,
     minHeight: 42,
@@ -1060,7 +1060,7 @@ const styles = StyleSheet.create({
   rejectBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#991B1B',
+    color: '#B84F00',
   },
   pressed: { opacity: 0.86 },
   payStatusPill: {
@@ -1074,7 +1074,7 @@ const styles = StyleSheet.create({
   payStatusText: { flex: 1, fontSize: 12.5, fontFamily: Fonts.sansBold },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(10, 14, 12, 0.65)',
+    backgroundColor: 'rgba(23, 35, 45, 0.65)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -1082,28 +1082,28 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 480,
     maxHeight: '90%',
-    backgroundColor: '#FAF8F2',
+    backgroundColor: '#F8F9FA',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     overflow: 'hidden',
     borderWidth: 1.5,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
   },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#0E6626',
+    backgroundColor: '#FF7900',
     paddingHorizontal: 18,
     paddingVertical: 14,
     borderBottomWidth: 1.5,
-    borderBottomColor: '#D4AF37',
+    borderBottomColor: '#FF7900',
   },
   modalKicker: {
     fontFamily: Fonts.sansBold,
     fontSize: 9,
     letterSpacing: 0.9,
-    color: '#F5D56E',
+    color: '#FFF4EA',
   },
   modalTitle: {
     fontFamily: Fonts.serif,
@@ -1125,33 +1125,33 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
   },
   summaryStrip: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#0E6626',
+    borderColor: '#E56A00',
     borderRadius: 10,
     padding: 10,
   },
   summaryStripText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#065F46',
+    color: '#17232D',
   },
   fieldLabel: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#374151',
+    color: '#17232D',
     marginTop: 4,
   },
   fieldInput: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1.2,
-    borderColor: '#D1D5DB',
+    borderColor: '#EAEAEA',
     borderRadius: 11,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontFamily: Fonts.sans,
     fontSize: 13,
-    color: '#111827',
+    color: '#17232D',
     minHeight: 44,
   },
   fieldMultiline: {
@@ -1173,16 +1173,16 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: '#EAEAEA',
   },
   unitChipActive: {
-    backgroundColor: '#0E6626',
-    borderColor: '#D4AF37',
+    backgroundColor: '#FF7900',
+    borderColor: '#FF7900',
   },
   unitChipText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#374151',
+    color: '#17232D',
   },
   unitChipTextActive: {
     color: '#FFFFFF',
@@ -1195,7 +1195,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1.2,
     borderStyle: 'dashed',
-    borderColor: '#0E6626',
+    borderColor: '#E56A00',
     borderRadius: 12,
     paddingVertical: 12,
     minHeight: 46,
@@ -1203,15 +1203,15 @@ const styles = StyleSheet.create({
   pickFileBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#0E6626',
+    color: '#17232D',
   },
   attachedPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#0E6626',
+    borderColor: '#E56A00',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 9,
@@ -1219,12 +1219,12 @@ const styles = StyleSheet.create({
   attachedName: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#111827',
+    color: '#17232D',
   },
   attachedMeta: {
     fontFamily: Fonts.sans,
     fontSize: 10,
-    color: '#4B5563',
+    color: '#64748B',
   },
   removeSmallBtn: {
     width: 30,
@@ -1237,7 +1237,7 @@ const styles = StyleSheet.create({
   formError: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#B91C1C',
+    color: '#B84F00',
   },
   submitModalBtn: {
     marginTop: 6,
@@ -1245,9 +1245,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#0E6626',
+    backgroundColor: '#FF7900',
     borderWidth: 1.5,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     borderRadius: Radii.pill,
     paddingVertical: 13,
     minHeight: 48,

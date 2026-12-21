@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     color: Burgundy.creamMuted,
   },
   tabTextActive: {
-    color: Burgundy.deepGreen || '#0A2F1D',
+    color: Burgundy.deepGreen || '#FF7900',
   },
   metricsGrid: {
     flexDirection: 'row',
@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
     color: Burgundy.creamMuted,
   },
   filterChipTextActive: {
-    color: Burgundy.deepGreen || '#0A2F1D',
+    color: Burgundy.deepGreen || '#FF7900',
   },
   sectionHeader: {
     fontFamily: Fonts.sansBold,
@@ -457,33 +457,33 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   muted: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted, flexShrink: 1 },
   val: { fontFamily: Fonts.sansSemiBold, fontSize: 12, color: Burgundy.cream },
-  backdrop: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.6)', justifyContent: 'flex-end', alignItems: 'center' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(255, 121, 0, 0.6)', justifyContent: 'flex-end', alignItems: 'center' },
   sheet: {
     width: '100%',
     maxWidth: 480,
     maxHeight: '85%',
-    backgroundColor: '#1E293B',
+    backgroundColor: '#FF7900',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,
     gap: 14,
     borderWidth: 1,
-    borderColor: 'rgba(212, 175, 55, 0.4)',
+    borderColor: 'rgba(255, 121, 0, 0.4)',
     position: 'relative',
     overflow: 'hidden',
     ...Shadows.floating,
   },
   jsonBox: {
-    backgroundColor: '#0F172A',
+    backgroundColor: '#FF7900',
     borderRadius: Radii.md,
     padding: 12,
     maxHeight: 320,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: '#E56A00',
   },
   jsonText: {
     fontFamily: Fonts.sans,
     fontSize: 11.5,
-    color: '#34D399',
+    color: '#B84F00',
   },
 });

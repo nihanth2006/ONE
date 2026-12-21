@@ -369,7 +369,7 @@ export default function CustomerReturnsScreen() {
 
             {paramWarning && (
               <View style={styles.warningBanner} testID="returns-order-warning-banner">
-                <Ionicons name="alert-circle-outline" size={18} color="#B45309" />
+                <Ionicons name="alert-circle-outline" size={18} color="#B84F00" />
                 <Text style={styles.warningText}>{paramWarning}</Text>
               </View>
             )}
@@ -407,7 +407,7 @@ export default function CustomerReturnsScreen() {
                         isSelected &&
                           Platform.OS === 'web' &&
                           ({
-                            boxShadow: '0 8px 22px rgba(37, 99, 235, 0.22), 0 0 0 1.5px #2563EB',
+                            boxShadow: '0 8px 22px rgba(255, 121, 0, 0.22), 0 0 0 1.5px #FF7900',
                           } as any),
                       ]}
                     >
@@ -487,7 +487,7 @@ export default function CustomerReturnsScreen() {
 
             {duplicateTicketForSelection && (
               <View style={styles.duplicateBanner} testID="returns-duplicate-ticket-banner">
-                <Ionicons name="checkmark-circle-outline" size={18} color="#065F46" />
+                <Ionicons name="checkmark-circle-outline" size={18} color="#17232D" />
                 <Text style={styles.duplicateText}>
                   Ticket {duplicateTicketForSelection.id} ({duplicateTicketForSelection.status}) is already logged for this item in Order #{currentOrder?.orderNumber}.
                 </Text>
@@ -532,7 +532,7 @@ export default function CustomerReturnsScreen() {
 
             {submitError && (
               <View style={styles.errorBanner} testID="returns-submit-error">
-                <Ionicons name="warning-outline" size={16} color="#B91C1C" />
+                <Ionicons name="warning-outline" size={16} color="#B84F00" />
                 <Text style={styles.errorText}>{submitError}</Text>
               </View>
             )}
@@ -617,9 +617,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFE4CC',
     borderWidth: 1,
-    borderColor: '#F59E0B',
+    borderColor: '#FF7900',
     borderRadius: Radii.md,
     padding: 11,
     marginBottom: 8,
@@ -628,16 +628,16 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.sansMedium,
     fontSize: 12,
-    color: '#92400E',
+    color: '#B84F00',
     lineHeight: 17,
   },
   duplicateBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#FFD0A6',
     borderRadius: Radii.md,
     padding: 11,
     marginTop: 6,
@@ -646,16 +646,16 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.sansMedium,
     fontSize: 12,
-    color: '#065F46',
+    color: '#17232D',
     lineHeight: 17,
   },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: '#FFD0A6',
     borderRadius: Radii.md,
     padding: 10,
     marginBottom: 12,
@@ -664,7 +664,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.sansMedium,
     fontSize: 12,
-    color: '#B91C1C',
+    color: '#B84F00',
     lineHeight: 17,
   },
   loadingRow: {
@@ -693,9 +693,9 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   selectedOrderSummary: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#DBEAFE',
+    borderColor: '#FFD0A6',
     borderRadius: Radii.md,
     padding: 12,
     gap: 4,
@@ -710,17 +710,17 @@ const styles = StyleSheet.create({
   summaryOrderNum: {
     fontFamily: Fonts.sansBold,
     fontSize: 13.5,
-    color: '#1E3A8A',
+    color: '#B84F00',
   },
   summaryLine: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#475569',
+    color: '#B84F00',
     lineHeight: 17,
   },
   summaryVal: {
     fontFamily: Fonts.sansSemiBold,
-    color: '#0F172A',
+    color: '#17232D',
   },
   sectionHeaderPill: {
     alignSelf: 'flex-start',
@@ -751,8 +751,8 @@ const styles = StyleSheet.create({
     ...WebGlassStyle.card(Radii.md),
   },
   itemCardActive: {
-    borderColor: '#2563EB',
-    backgroundColor: '#EFF6FF',
+    borderColor: '#FF7900',
+    backgroundColor: '#F8F9FA',
   },
   itemThumb: { width: 44, height: 44, borderRadius: 8, backgroundColor: Burgundy.wineDeep },
   itemInfo: { flex: 1, gap: 2 },
@@ -820,29 +820,29 @@ const styles = StyleSheet.create({
     minWidth: 142,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
     borderRadius: Radii.lg,
     paddingVertical: 12,
     paddingHorizontal: 14,
     overflow: 'hidden',
     position: 'relative',
-    shadowColor: '#111827',
+    shadowColor: '#17232D',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 6,
     elevation: 2,
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 2px 8px rgba(17, 24, 39, 0.06)',
+          boxShadow: '0 2px 8px rgba(23, 35, 45, 0.06)',
           transition: 'all 0.2s ease-in-out',
         } as any)
       : {}),
   },
   orderChipCardSelected: {
-    borderColor: '#2563EB',
+    borderColor: '#FF7900',
     borderWidth: 1.5,
-    backgroundColor: '#EFF6FF',
-    shadowColor: '#2563EB',
+    backgroundColor: '#F8F9FA',
+    shadowColor: '#FF7900',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.20,
     shadowRadius: 12,
@@ -854,27 +854,27 @@ const styles = StyleSheet.create({
   orderChipId: {
     fontFamily: Fonts.sansBold,
     fontSize: 13,
-    color: '#111827',
+    color: '#17232D',
     marginBottom: 4,
   },
   orderChipIdSelected: {
-    color: '#1D4ED8',
+    color: '#B84F00',
   },
   orderChipDateLabel: {
     fontFamily: Fonts.sansMedium,
     fontSize: 11,
-    color: '#6B7280',
+    color: '#64748B',
   },
   orderChipDateLabelSelected: {
-    color: '#2563EB',
+    color: '#B84F00',
   },
   orderChipDate: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#111827',
+    color: '#17232D',
     marginTop: 2,
   },
   orderChipDateSelected: {
-    color: '#1E40AF',
+    color: '#B84F00',
   },
 });

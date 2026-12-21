@@ -91,7 +91,7 @@ export default function NewRecipeTemplateDetailsScreen() {
           <Text style={styles.body}>
             Creates your own DRAFT recipe from this template. It is not approved and cannot start production until you submit it and an admin approves it. Your existing approved recipes are never overwritten.
           </Text>
-          {copyError ? <Text style={[styles.body, { color: '#B91C1C' }]}>{copyError}</Text> : null}
+          {copyError ? <Text style={[styles.body, { color: '#B84F00' }]}>{copyError}</Text> : null}
           {confirming ? (
             <View style={{ gap: 8 }}>
               <Text style={[styles.body, { fontFamily: Fonts.sansBold }]}>Create a draft recipe for {t.name}?</Text>
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
   cardTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.textDark, marginTop: 4 },
   body: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textDark, lineHeight: 17 },
   meta: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textSecondary, lineHeight: 16 },
-  pending: { fontFamily: Fonts.sansBold, fontSize: 11, color: '#B45309' },
+  pending: { fontFamily: Fonts.sansBold, fontSize: 11, color: '#B84F00' },
   ingRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 4 },
   ingName: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.textDark },
   qty: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.blue },

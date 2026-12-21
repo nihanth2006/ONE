@@ -79,9 +79,9 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   rowGlassBanner: {
-    backgroundColor: 'rgba(255, 253, 247, 0.90)',
+    backgroundColor: 'rgba(248, 249, 250, 0.90)',
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.95)',
+    borderColor: 'rgba(234, 234, 234, 0.95)',
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 10,

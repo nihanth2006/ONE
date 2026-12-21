@@ -127,6 +127,6 @@ const styles = StyleSheet.create({
   title: { fontFamily: Fonts.serif, fontSize: 17, color: Burgundy.cream },
   label: { fontFamily: Fonts.sansSemiBold, fontSize: 12, color: Burgundy.goldLight },
   muted: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted },
-  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#F59E0B' },
+  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#B84F00' },
   input: { minHeight: 44, borderWidth: 1, borderColor: Burgundy.glassBorder, borderRadius: Radii.md, backgroundColor: Burgundy.glassInput, paddingHorizontal: 12, fontFamily: Fonts.sans, fontSize: 13, color: Burgundy.cream },
 });

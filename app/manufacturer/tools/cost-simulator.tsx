@@ -372,7 +372,7 @@ export default function CostSimulatorScreen() {
             ) : (
               costBatches.map((b) => (
                 <Pressable key={b.id} onPress={() => setCostBatchId(b.id)}>
-                  <Text style={{ color: costBatchId === b.id ? '#D4AF37' : Burgundy.cream, fontSize: 13 }}>
+                  <Text style={{ color: costBatchId === b.id ? '#FF7900' : Burgundy.cream, fontSize: 13 }}>
                     {costBatchId === b.id ? '● ' : '○ '}{b.batch_code} · {b.product_name} · {Number(b.produced_kg)} kg
                   </Text>
                 </Pressable>
@@ -395,7 +395,7 @@ export default function CostSimulatorScreen() {
             </View>
             {costResult && (
               <View style={{ gap: 2 }}>
-                {costResult.warning ? <Text style={{ color: '#F59E0B', fontSize: 12 }}>{costResult.warning}</Text> : null}
+                {costResult.warning ? <Text style={{ color: '#B84F00', fontSize: 12 }}>{costResult.warning}</Text> : null}
                 <Text style={{ color: Burgundy.cream, fontSize: 12 }}>
                   Material {costResult.materialCost != null ? formatINR(Number(costResult.materialCost)) : 'n/a'} · Expenses {formatINR(Number(costResult.expenseTotal))}
                 </Text>
@@ -993,7 +993,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: Burgundy.glassDark,
   },
-  unitBtnActive: { backgroundColor: '#059669', borderColor: '#047857' },
+  unitBtnActive: { backgroundColor: '#FF7900', borderColor: '#E56A00' },
   unitText: { fontFamily: Fonts.sansBold, fontSize: 12, color: Burgundy.creamSoft },
   unitTextActive: { color: '#FFFFFF' },
   itemRow: {
@@ -1020,7 +1020,7 @@ const styles = StyleSheet.create({
     borderColor: Burgundy.glassBorder,
     backgroundColor: Burgundy.glassDark,
   },
-  marginChipActive: { backgroundColor: '#059669', borderColor: '#047857' },
+  marginChipActive: { backgroundColor: '#FF7900', borderColor: '#E56A00' },
   marginChipText: { fontFamily: Fonts.sansBold, fontSize: 12, color: Burgundy.creamSoft },
   marginChipTextActive: { color: '#FFFFFF' },
   summaryBox: {
@@ -1066,7 +1066,7 @@ const styles = StyleSheet.create({
   actSub: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamSoft },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.52)',
+    backgroundColor: 'rgba(255, 121, 0, 0.52)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -1075,9 +1075,9 @@ const styles = StyleSheet.create({
     maxWidth: 460,
     position: 'relative',
     overflow: 'hidden',
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F8F9FA',
     borderTopWidth: 1.5,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,

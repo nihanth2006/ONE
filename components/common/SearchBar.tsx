@@ -37,7 +37,7 @@ export function SearchBar({
       <Ionicons
         name="search-outline"
         size={18}
-        color={focused ? '#0E6626' : BrandPalette.textMuted}
+        color={focused ? '#FF7900' : BrandPalette.textMuted}
       />
       <TextInput
         value={value}
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   container: {
     height: 46,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
     borderRadius: Radii.pill,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 15,
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   containerFocused: {
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     backgroundColor: '#FFFFFF',
   },
   input: {

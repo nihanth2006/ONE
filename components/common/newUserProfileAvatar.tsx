@@ -272,11 +272,11 @@ export function NewUserProfileAvatar({
       ? ({
           boxShadow:
             size >= 64
-              ? '0 0 0 2px #FFFFFF, 0 0 24px rgba(16, 185, 129, 0.55), 0 8px 20px rgba(17, 24, 39, 0.16)'
-              : '0 0 0 1.5px #FFFFFF, 0 0 14px rgba(16, 185, 129, 0.45), 0 3px 10px rgba(17, 24, 39, 0.12)',
+              ? '0 0 0 2px #FFFFFF, 0 0 24px rgba(255, 121, 0, 0.55), 0 8px 20px rgba(23, 35, 45, 0.16)'
+              : '0 0 0 1.5px #FFFFFF, 0 0 14px rgba(255, 121, 0, 0.45), 0 3px 10px rgba(23, 35, 45, 0.12)',
         } as ViewStyle)
       : {
-          shadowColor: '#10B981',
+          shadowColor: '#FF7900',
           shadowOffset: { width: 0, height: 4 },
           shadowOpacity: 0.44,
           shadowRadius: size >= 64 ? 14 : 8,
@@ -321,8 +321,8 @@ export function NewUserProfileAvatar({
         <LinearGradient
           colors={
             isNeutral
-              ? ['#64748B', '#475569']
-              : ['#00B363', '#009A58', '#007C46']
+              ? ['#FF7900', '#FF7900']
+              : ['#FF7900', '#FF7900', '#FF7900']
           }
           start={{ x: 0.25, y: 0.1 }}
           end={{ x: 0.8, y: 0.95 }}

@@ -54,10 +54,10 @@ const styles = StyleSheet.create({
     width: 18,
     borderTopLeftRadius: 6,
     borderTopRightRadius: 6,
-    backgroundColor: '#93C5FD',
+    backgroundColor: '#FFD0A6',
   },
   barHighlight: {
-    backgroundColor: '#059669',
+    backgroundColor: '#FF7900',
   },
   label: {
     fontFamily: Fonts.sansMedium,

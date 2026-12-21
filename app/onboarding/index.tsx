@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(42, 8, 7, 0.45)',
+    backgroundColor: 'rgba(255, 121, 0, 0.45)',
   },
   heroTop: {
     paddingHorizontal: 22,
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: 'rgba(255, 243, 223, 0.24)',
+    backgroundColor: 'rgba(255, 228, 204, 0.24)',
   },
   dotActive: {
     width: 22,

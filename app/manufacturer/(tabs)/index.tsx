@@ -134,7 +134,7 @@ export default function ManufacturerDashboardScreen() {
             style={({ pressed }) => [styles.adminBanner, pressed && styles.pressed]}
           >
             <View style={styles.adminIconWrap}>
-              <Ionicons name="shield-checkmark" size={19} color="#D4AF37" />
+              <Ionicons name="shield-checkmark" size={19} color="#B84F00" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.adminBannerTitle}>Admin Manufacturer Approvals</Text>
@@ -142,18 +142,18 @@ export default function ManufacturerDashboardScreen() {
                 Review pending registrations & FSSAI documents
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#D4AF37" />
+            <Ionicons name="chevron-forward" size={18} color="#B84F00" />
           </Pressable>
         )}
 
         {fulfilledReqs.length > 0 && (
           <Pressable
             onPress={() => router.push('/manufacturer/newPurchaseOrders')}
-            style={({ pressed }) => [styles.adminBanner, { backgroundColor: '#064D20', borderColor: '#D4AF37' }, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.adminBanner, { backgroundColor: '#FF7900', borderColor: '#FF7900' }, pressed && styles.pressed]}
             testID="supplier-fulfilled-banner"
           >
             <View style={styles.adminIconWrap}>
-              <Ionicons name="checkmark-done-circle" size={19} color="#D4AF37" />
+              <Ionicons name="checkmark-done-circle" size={19} color="#B84F00" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.adminBannerTitle}>Supplier Fulfilled Requests ({fulfilledReqs.length})</Text>
@@ -161,7 +161,7 @@ export default function ManufacturerDashboardScreen() {
                 {fulfilledReqs[0].ingredientName} ({fulfilledReqs[0].requiredQuantityKg} kg) marked fulfilled by {fulfilledReqs[0].supplierBusinessName}. Tap to create PO →
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#D4AF37" />
+            <Ionicons name="chevron-forward" size={18} color="#B84F00" />
           </Pressable>
         )}
 
@@ -525,7 +525,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingVertical: 14,
     ...Platform.select({
-      web: { boxShadow: '0 6px 18px rgba(6, 77, 32, 0.22)' } as any,
+      web: { boxShadow: '0 6px 18px rgba(255, 121, 0, 0.22)' } as any,
       default: { elevation: 4 },
     }),
   },
@@ -591,7 +591,7 @@ const styles = StyleSheet.create({
     padding: 15,
     gap: 12,
     ...Platform.select({
-      web: { boxShadow: '0 6px 20px rgba(6, 77, 32, 0.10)' } as any,
+      web: { boxShadow: '0 6px 20px rgba(255, 121, 0, 0.10)' } as any,
       default: { elevation: 4 },
     }),
   },
@@ -683,7 +683,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 7,
     borderRadius: 4,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#EAEAEA',
     overflow: 'hidden',
   },
   progressFill: {
@@ -773,7 +773,7 @@ const styles = StyleSheet.create({
     padding: 13,
     gap: 4,
     ...Platform.select({
-      web: { boxShadow: '0 3px 10px rgba(6, 77, 32, 0.06)' } as any,
+      web: { boxShadow: '0 3px 10px rgba(255, 121, 0, 0.06)' } as any,
       default: { elevation: 2 },
     }),
   },
@@ -890,7 +890,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 14,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFE4CC',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -898,7 +898,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 10,
     letterSpacing: 1,
-    color: '#B45309',
+    color: '#B84F00',
   },
   outStockTitle: {
     fontFamily: Fonts.serif,

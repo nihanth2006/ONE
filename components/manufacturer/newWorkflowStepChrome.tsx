@@ -130,7 +130,7 @@ export function NewWorkflowStepTopBanner({
 
       {stepState && !stepState.dependencyMet && stepState.blockerReason ? (
         <View style={styles.blockerBox} testID={`workflow-blocker-${stepNumber}`}>
-          <Ionicons name="lock-closed" size={16} color="#991B1B" />
+          <Ionicons name="lock-closed" size={16} color="#B84F00" />
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.blockerTitle}>Complete Previous Step First</Text>
             <Text style={styles.blockerBody}>{stepState.blockerReason}</Text>
@@ -146,7 +146,7 @@ export function NewWorkflowStepTopBanner({
         </View>
       ) : extraWarning ? (
         <View style={styles.warningBox}>
-          <Ionicons name="information-circle" size={16} color="#92400E" />
+          <Ionicons name="information-circle" size={16} color="#B84F00" />
           <Text style={styles.warningBody}>{extraWarning}</Text>
         </View>
       ) : null}
@@ -205,7 +205,7 @@ export function NewWorkflowStepFooter({
     <View style={styles.footerCard} testID={`workflow-step-footer-${stepNumber}`}>
       {blockedNext && blockedReason ? (
         <View style={styles.footerAlert}>
-          <Ionicons name="alert-circle" size={15} color="#991B1B" />
+          <Ionicons name="alert-circle" size={15} color="#B84F00" />
           <Text style={styles.footerAlertText}>{blockedReason}</Text>
         </View>
       ) : null}
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
     gap: 9,
     marginBottom: 12,
     ...Platform.select({
-      web: { boxShadow: '0 4px 12px rgba(6, 77, 32, 0.08)' } as any,
+      web: { boxShadow: '0 4px 12px rgba(255, 121, 0, 0.08)' } as any,
       default: { elevation: 3 },
     }),
   },
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   progressTrack: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#EAEAEA',
     overflow: 'hidden',
   },
   progressFill: {
@@ -380,20 +380,20 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 10,
     borderRadius: 12,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: '#FFD0A6',
   },
   blockerTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 11.5,
-    color: '#991B1B',
+    color: '#B84F00',
   },
   blockerBody: {
     fontFamily: Fonts.sans,
     fontSize: 11,
     lineHeight: 15.5,
-    color: '#7F1D1D',
+    color: '#B84F00',
   },
   prereqBtn: {
     alignSelf: 'flex-start',
@@ -416,15 +416,15 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 9,
     borderRadius: 12,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#FCD34D',
+    borderColor: '#FFD0A6',
   },
   warningBody: {
     flex: 1,
     fontFamily: Fonts.sansMedium,
     fontSize: 11,
-    color: '#92400E',
+    color: '#B84F00',
     lineHeight: 15,
   },
   footerCard: {
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
     padding: 13,
     gap: 10,
     ...Platform.select({
-      web: { boxShadow: '0 4px 14px rgba(6, 77, 32, 0.08)' } as any,
+      web: { boxShadow: '0 4px 14px rgba(255, 121, 0, 0.08)' } as any,
       default: { elevation: 3 },
     }),
   },
@@ -446,15 +446,15 @@ const styles = StyleSheet.create({
     gap: 7,
     padding: 9,
     borderRadius: 10,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: '#FFD0A6',
   },
   footerAlertText: {
     flex: 1,
     fontFamily: Fonts.sansMedium,
     fontSize: 11,
-    color: '#991B1B',
+    color: '#B84F00',
   },
   footerTopRow: {
     flexDirection: 'row',

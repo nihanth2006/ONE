@@ -141,6 +141,6 @@ const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   title: { fontFamily: Fonts.sansBold, fontSize: 14, color: BrandPalette.textDark, flex: 1 },
   sub: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary },
-  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#B45309' },
+  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#B84F00' },
   actions: { flexDirection: 'row', gap: 10, marginTop: 6 },
 });

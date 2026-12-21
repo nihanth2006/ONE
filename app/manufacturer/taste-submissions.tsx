@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     backgroundColor: Burgundy.redBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 180, 172, 0.35)',
+    borderColor: 'rgba(255, 208, 166, 0.35)',
     fontFamily: Fonts.sans,
     fontSize: 12,
     color: Burgundy.redText,

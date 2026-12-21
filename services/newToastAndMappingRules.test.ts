@@ -17,8 +17,8 @@ describe('Toast tone handling & Manufacturer product mapping authorization', () 
     assert.equal(banner.includes("'information-circle'"), true);
     assert.equal(banner.includes("'checkmark-circle'"), true);
     assert.equal(banner.includes('toastTone'), true);
-    assert.equal(banner.includes('#F87171'), true);
-    assert.equal(banner.includes('#34D399'), true);
+    assert.equal(banner.includes('#FFFFFF'), true); // error icon: white on charcoal
+    assert.equal(banner.includes('#FF7900'), true); // success icon: brand orange
   });
 
   it('manufacturer screens pass explicit error and success toast tones and have no admin assignment gate', () => {

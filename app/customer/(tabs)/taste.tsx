@@ -315,11 +315,11 @@ const styles = StyleSheet.create({
   progressCount: { fontFamily: Fonts.sansBold, fontSize: 11, color: CustomerThemePalette.ink },
   track: {
     height: 6,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#EAEAEA',
     borderRadius: 3,
     overflow: 'hidden',
   },
-  fill: { height: '100%', backgroundColor: '#059669' },
+  fill: { height: '100%', backgroundColor: '#FF7900' },
   visualBox: {
     borderRadius: Radii.xxl,
     backgroundColor: '#FFFFFF',
@@ -383,8 +383,8 @@ const styles = StyleSheet.create({
   },
   optionSelected: {
     borderWidth: 1.5,
-    borderColor: '#2563EB',
-    backgroundColor: '#EFF6FF',
+    borderColor: '#FF7900',
+    backgroundColor: '#F8F9FA',
   },
   optCopy: { flex: 1, gap: 2 },
   optLabel: { fontFamily: Fonts.serif, fontSize: 17, color: Burgundy.cream },
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#059669',
+    backgroundColor: '#FF7900',
     alignItems: 'center',
     justifyContent: 'center',
   },

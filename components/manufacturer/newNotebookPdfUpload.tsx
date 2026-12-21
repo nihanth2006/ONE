@@ -171,7 +171,7 @@ export function NewNotebookPdfUpload({
             </View>
             <View style={styles.metricCell}>
               <Text style={styles.metricLabel}>Completed</Text>
-              <Text style={[styles.metricValue, { color: '#86EFAC' }]}>
+              <Text style={[styles.metricValue, { color: '#FFF4EA' }]}>
                 {progress.completedPages}
               </Text>
             </View>
@@ -265,7 +265,7 @@ export function NewNotebookPdfUpload({
                 <Ionicons
                   name={failedPages.length > 0 ? 'warning-outline' : 'checkmark-circle'}
                   size={20}
-                  color={failedPages.length > 0 ? Burgundy.goldLight : '#86EFAC'}
+                  color={failedPages.length > 0 ? Burgundy.goldLight : '#FFD0A6'}
                 />
                 <Text style={styles.completionTitle}>
                   {failedPages.length > 0
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.sm,
     backgroundColor: Burgundy.redBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 180, 172, 0.35)',
+    borderColor: 'rgba(255, 208, 166, 0.35)',
   },
   smallDangerText: {
     fontFamily: Fonts.sansBold,
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: Burgundy.redBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 180, 172, 0.35)',
+    borderColor: 'rgba(255, 208, 166, 0.35)',
     borderRadius: Radii.md,
     padding: 10,
   },
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
   progressFill: {
     height: '100%',
     borderRadius: 4,
-    backgroundColor: '#D4AF37',
+    backgroundColor: '#FF7900',
   },
   metricsRow: {
     flexDirection: 'row',
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
   },
   pageRowFailed: {
     backgroundColor: Burgundy.redBg,
-    borderColor: 'rgba(255, 180, 172, 0.4)',
+    borderColor: 'rgba(255, 208, 166, 0.4)',
   },
   pageThumb: {
     width: 36,
@@ -552,7 +552,7 @@ const styles = StyleSheet.create({
     color: Burgundy.cream,
   },
   completionCard: {
-    backgroundColor: 'rgba(14, 102, 38, 0.28)',
+    backgroundColor: 'rgba(255, 121, 0, 0.28)',
     borderWidth: 1.2,
     borderColor: Burgundy.goldLight,
     borderRadius: Radii.md,

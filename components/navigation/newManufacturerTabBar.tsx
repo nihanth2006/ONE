@@ -52,7 +52,7 @@ const TAB_CONFIG: Record<string, ManufacturerTabConfig> = {
 /**
  * Exclusive 5-section bottom navigation bar for the Manufacturer role:
  * Home · Workflow · Inventory · Chat · More.
- * Styled in Forest Green (#0E6626 / #064D20) with Antique Gold (#D4AF37) accents.
+ * Styled in Forest Green (#FF7900 / #FF7900) with Antique Gold (#FF7900) accents.
  */
 export function NewManufacturerTabBar({
   state,
@@ -174,11 +174,11 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 8,
     paddingHorizontal: 4,
-    backgroundColor: '#D4AF37',
+    backgroundColor: '#FF7900',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  unreadBadgeText: { fontSize: 9, fontFamily: Fonts.sansBold, color: '#064D20' },
+  unreadBadgeText: { fontSize: 9, fontFamily: Fonts.sansBold, color: '#17232D' },
   floatingContainer: {
     position: 'absolute',
     left: 12,
@@ -208,10 +208,10 @@ const styles = StyleSheet.create({
     ...Platform.select({
       web: {
         boxShadow:
-          '0 10px 28px rgba(6, 77, 32, 0.36), 0 0 12px rgba(212, 175, 55, 0.28), inset 0 1px 1px rgba(255, 224, 130, 0.38)',
+          '0 10px 28px rgba(255, 121, 0, 0.36), 0 0 12px rgba(255, 121, 0, 0.28), inset 0 1px 1px rgba(255, 208, 166, 0.38)',
       } as any,
       default: {
-        shadowColor: '#064D20',
+        shadowColor: '#FF7900',
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.36,
         shadowRadius: 16,
@@ -236,10 +236,10 @@ const styles = StyleSheet.create({
     borderColor: ManufacturerDesignTokens.gold,
     ...Platform.select({
       web: {
-        boxShadow: '0 2px 8px rgba(6, 77, 32, 0.20)',
+        boxShadow: '0 2px 8px rgba(255, 121, 0, 0.20)',
       } as any,
       default: {
-        shadowColor: '#064D20',
+        shadowColor: '#FF7900',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.2,
         shadowRadius: 6,

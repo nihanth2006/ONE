@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 224, 190, 0.15)',
+    borderTopColor: 'rgba(255, 208, 166, 0.15)',
     paddingTop: 10,
     marginTop: 4,
   },

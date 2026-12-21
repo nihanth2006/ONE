@@ -480,8 +480,8 @@ export default function NewSplashAnimationScreen() {
                       {
                         left: tickLeft as any,
                         backgroundColor: passed
-                          ? 'rgba(255, 243, 223, 0.85)'
-                          : 'rgba(255, 243, 223, 0.36)',
+                          ? 'rgba(255, 228, 204, 0.85)'
+                          : 'rgba(255, 228, 204, 0.36)',
                       },
                     ]}
                   />
@@ -518,7 +518,7 @@ export default function NewSplashAnimationScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFF3DF',
+    backgroundColor: '#FFE4CC',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
-    backgroundColor: '#FFF3DF',
+    backgroundColor: '#FFE4CC',
   },
   emojiRow: {
     position: 'absolute',
@@ -561,10 +561,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...(Platform.OS === 'web'
       ? ({
-          filter: 'drop-shadow(0 10px 22px rgba(18, 12, 10, 0.16))',
+          filter: 'drop-shadow(0 10px 22px rgba(23, 35, 45, 0.16))',
         } as any)
       : {
-          shadowColor: '#120C0A',
+          shadowColor: '#17232D',
           shadowOffset: { width: 0, height: 8 },
           shadowOpacity: 0.18,
           shadowRadius: 14,
@@ -573,21 +573,21 @@ const styles = StyleSheet.create({
   },
   taglineBanner: {
     marginTop: 20,
-    backgroundColor: '#A8161A',
+    backgroundColor: '#FF7900',
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: 'rgba(242, 181, 58, 0.55)',
+    borderColor: 'rgba(255, 121, 0, 0.55)',
     maxWidth: '94%',
     alignItems: 'center',
     justifyContent: 'center',
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 6px 18px rgba(127, 14, 18, 0.24)',
+          boxShadow: '0 6px 18px rgba(255, 121, 0, 0.24)',
         } as any)
       : {
-          shadowColor: '#7F0E12',
+          shadowColor: '#FF7900',
           shadowOffset: { width: 0, height: 4 },
           shadowOpacity: 0.24,
           shadowRadius: 10,
@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.serifItalic,
     fontSize: 14,
     lineHeight: 20,
-    color: '#FFF3DF',
+    color: '#FFF4EA',
     textAlign: 'center',
     letterSpacing: 0.2,
   },
@@ -621,14 +621,14 @@ const styles = StyleSheet.create({
   sceneLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#FFF3DF',
+    color: '#FFF4EA',
     letterSpacing: 0.4,
     opacity: 0.92,
   },
   timestampText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#F2B53A',
+    color: '#B84F00',
     letterSpacing: 0.5,
     fontVariant: ['tabular-nums'],
   },
@@ -650,14 +650,14 @@ const styles = StyleSheet.create({
     height: 6,
     width: '100%',
     borderRadius: 999,
-    backgroundColor: 'rgba(255, 243, 223, 0.22)',
+    backgroundColor: 'rgba(255, 228, 204, 0.22)',
     overflow: 'hidden',
     position: 'relative',
   },
   trackFill: {
     height: '100%',
     borderRadius: 999,
-    backgroundColor: '#A8161A',
+    backgroundColor: '#FF7900',
   },
   chapterTick: {
     position: 'absolute',
@@ -679,9 +679,9 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: '#F2B53A',
+    backgroundColor: '#FF7900',
     borderWidth: 2.5,
-    borderColor: '#FFF3DF',
+    borderColor: '#FFD0A6',
     ...(Platform.OS === 'web'
       ? ({
           boxShadow: '0 2px 8px rgba(0, 0, 0, 0.45)',
@@ -697,7 +697,7 @@ const styles = StyleSheet.create({
   },
   thumbCircleActive: {
     transform: [{ scale: 1.2 }],
-    backgroundColor: '#F8D070',
+    backgroundColor: '#FFD0A6',
   },
   footerBrandText: {
     marginTop: 4,
@@ -705,6 +705,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '600',
     letterSpacing: 2.2,
-    color: 'rgba(255, 243, 223, 0.56)',
+    color: 'rgba(255, 228, 204, 0.56)',
   },
 });

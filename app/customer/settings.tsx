@@ -176,7 +176,7 @@ export default function CustomerSettingsScreen() {
             <Switch
               value={orderAlerts}
               onValueChange={setOrderAlerts}
-              trackColor={{ true: Burgundy.chilliRed, false: 'rgba(255, 224, 190, 0.22)' }}
+              trackColor={{ true: Burgundy.chilliRed, false: 'rgba(255, 228, 204, 0.22)' }}
               thumbColor={Burgundy.cream}
             />
           </View>
@@ -189,7 +189,7 @@ export default function CustomerSettingsScreen() {
             <Switch
               value={promoAlerts}
               onValueChange={setPromoAlerts}
-              trackColor={{ true: Burgundy.chilliRed, false: 'rgba(255, 224, 190, 0.22)' }}
+              trackColor={{ true: Burgundy.chilliRed, false: 'rgba(255, 228, 204, 0.22)' }}
               thumbColor={Burgundy.cream}
             />
           </View>
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: '#059669',
+    backgroundColor: '#FF7900',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -286,16 +286,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#FFD0A6',
     alignItems: 'center',
     justifyContent: 'center',
   },
   photoSecondaryBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11.5,
-    color: '#065F46',
+    color: '#17232D',
   },
   btnPressed: { opacity: 0.85 },
   row: {
@@ -316,8 +316,8 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: 'rgba(220, 38, 38, 0.35)',
-    backgroundColor: 'rgba(254, 242, 242, 0.94)',
+    borderColor: 'rgba(255, 121, 0, 0.35)',
+    backgroundColor: 'rgba(248, 249, 250, 0.94)',
     ...WebGlassStyle.capsule(Radii.pill),
   },
   signOutText: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.redText },

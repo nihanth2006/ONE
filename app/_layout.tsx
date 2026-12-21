@@ -187,7 +187,7 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#EAEAEA',
     position: 'relative',
   },
   loadingBg: {
@@ -203,10 +203,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderLeftWidth: Platform.OS === 'web' ? 1 : 0,
     borderRightWidth: Platform.OS === 'web' ? 1 : 0,
-    borderColor: '#D1D5DB',
+    borderColor: '#EAEAEA',
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 0 32px rgba(17, 24, 39, 0.10)',
+          boxShadow: '0 0 32px rgba(23, 35, 45, 0.10)',
         } as any)
       : {}),
   },

@@ -51,50 +51,50 @@ const CATEGORIES: {
     icon: 'grid-outline',
     label: 'All Pickles',
     filterKey: 'All',
-    accentBg: '#ECFDF5',
-    accentColor: '#059669',
+    accentBg: '#F8F9FA',
+    accentColor: '#FF7900',
   },
   {
     icon: 'leaf-outline',
     label: 'Mango',
     filterKey: 'Mango',
-    accentBg: '#FEF3C7',
-    accentColor: '#D97706',
+    accentBg: '#FFE4CC',
+    accentColor: '#FF7900',
   },
   {
     icon: 'flame-outline',
     label: 'Chilli',
     filterKey: 'Chilli',
-    accentBg: '#FEE2E2',
-    accentColor: '#DC2626',
+    accentBg: '#FFF4EA',
+    accentColor: '#FF7900',
   },
   {
     icon: 'sunny-outline',
     label: 'Lemon',
     filterKey: 'Lemon',
-    accentBg: '#FEF9C3',
-    accentColor: '#CA8A04',
+    accentBg: '#FFE4CC',
+    accentColor: '#FF7900',
   },
   {
     icon: 'sparkles-outline',
     label: 'Gongura',
     filterKey: 'Gongura',
-    accentBg: '#ECFDF5',
-    accentColor: '#059669',
+    accentBg: '#F8F9FA',
+    accentColor: '#FF7900',
   },
   {
     icon: 'restaurant-outline',
     label: 'Non-Veg',
     filterKey: 'Non-Veg',
-    accentBg: '#FFEDD5',
-    accentColor: '#EA580C',
+    accentBg: '#FFE4CC',
+    accentColor: '#FF7900',
   },
   {
     icon: 'star-outline',
     label: 'Special',
     filterKey: 'Special',
-    accentBg: '#F5F3FF',
-    accentColor: '#7C3AED',
+    accentBg: '#F8F9FA',
+    accentColor: '#FF7900',
   },
 ];
 
@@ -189,7 +189,7 @@ export default function CustomerHomeScreen() {
 
           {/* White Pill Search Bar inside Forest Green Header */}
           <View style={styles.searchBarShell}>
-            <Ionicons name="search-outline" size={18} color="#0E6626" />
+            <Ionicons name="search-outline" size={18} color="#17232D" />
             <TextInput
               value={homeQuery}
               onChangeText={setHomeQuery}
@@ -279,9 +279,9 @@ export default function CustomerHomeScreen() {
             <LinearGradient
               pointerEvents="none"
               colors={[
-                'rgba(17, 24, 39, 0.78)',
-                'rgba(6, 78, 59, 0.58)',
-                'rgba(6, 78, 59, 0.16)',
+                'rgba(23, 35, 45, 0.78)',
+                'rgba(255, 121, 0, 0.58)',
+                'rgba(255, 121, 0, 0.16)',
               ]}
               locations={[0, 0.56, 1]}
               start={{ x: 0, y: 0.5 }}
@@ -459,20 +459,20 @@ const styles = StyleSheet.create({
     paddingBottom: 112,
     gap: 14,
   },
-  /* ZONE 1: FOREST GREEN #0E6626 CUSTOMER GREETING HEADER ATTACHED TO TOPBAR */
+  /* ZONE 1: FOREST GREEN #FF7900 CUSTOMER GREETING HEADER ATTACHED TO TOPBAR */
   emeraldZone: {
-    backgroundColor: '#0E6626',
+    backgroundColor: '#FF7900',
     paddingHorizontal: 16,
     paddingTop: 10,
     paddingBottom: 18,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
     borderBottomWidth: 1.5,
-    borderBottomColor: '#D4AF37',
+    borderBottomColor: '#FF7900',
     borderLeftWidth: 1,
-    borderLeftColor: '#D4AF37',
+    borderLeftColor: '#FF7900',
     borderRightWidth: 1,
-    borderRightColor: '#D4AF37',
+    borderRightColor: '#FF7900',
     gap: 12,
     ...Shadows.card,
   },
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9,
     letterSpacing: 0.9,
-    color: '#D4AF37',
+    color: '#B84F00',
   },
   greeting: {
     fontFamily: Fonts.serif,
@@ -506,9 +506,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: '#0A4B1C',
+    backgroundColor: '#FF7900',
     borderWidth: 1,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     maxWidth: 124,
     flexShrink: 0,
   },
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderWidth: 1.5,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     ...Shadows.soft,
   },
   searchInput: {
@@ -542,9 +542,9 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#0E6626',
+    backgroundColor: '#FF7900',
     borderWidth: 1,
-    borderColor: '#D4AF37',
+    borderColor: '#FF7900',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
   blueZone: {
     marginHorizontal: 14,
     borderRadius: 22,
-    backgroundColor: 'rgba(255, 253, 247, 0.90)',
+    backgroundColor: 'rgba(248, 249, 250, 0.90)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.95)',
     paddingHorizontal: 14,
@@ -584,9 +584,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 5,
     borderRadius: Radii.pill,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#FFD0A6',
   },
   zoneLinkText: {
     fontFamily: Fonts.sansBold,
@@ -604,7 +604,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.85)',
+    borderColor: 'rgba(234, 234, 234, 0.85)',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
@@ -627,7 +627,7 @@ const styles = StyleSheet.create({
     minHeight: 196,
     borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: '#111827',
+    backgroundColor: '#17232D',
     position: 'relative',
   },
   promoBg: {
@@ -652,7 +652,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: Radii.pill,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
   },
   promoTagText: {
     fontFamily: Fonts.sansBold,
@@ -697,7 +697,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F8F9FA',
     borderRadius: Radii.pill,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -712,7 +712,7 @@ const styles = StyleSheet.create({
   featuredCrimsonZone: {
     marginHorizontal: 14,
     borderRadius: 22,
-    backgroundColor: 'rgba(255, 253, 247, 0.90)',
+    backgroundColor: 'rgba(248, 249, 250, 0.90)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.95)',
     paddingHorizontal: 14,
@@ -724,7 +724,7 @@ const styles = StyleSheet.create({
   purpleZone: {
     marginHorizontal: 14,
     borderRadius: 22,
-    backgroundColor: 'rgba(255, 253, 247, 0.90)',
+    backgroundColor: 'rgba(248, 249, 250, 0.90)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.95)',
     paddingHorizontal: 14,
@@ -752,7 +752,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: BrandPalette.warmCream,
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.85)',
+    borderColor: 'rgba(234, 234, 234, 0.85)',
     position: 'relative',
   },
   storyBannerImage: { width: '100%', height: '100%' },
@@ -763,7 +763,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    backgroundColor: 'rgba(17, 24, 39, 0.84)',
+    backgroundColor: 'rgba(23, 35, 45, 0.84)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -772,7 +772,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9,
     letterSpacing: 1,
-    color: '#6EE7B7',
+    color: '#FFF4EA',
   },
   storyCaption: {
     fontFamily: Fonts.serif,
@@ -782,7 +782,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.88 },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.54)',
+    backgroundColor: 'rgba(23, 35, 45, 0.54)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -795,7 +795,7 @@ const styles = StyleSheet.create({
     padding: 22,
     gap: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAEA',
     overflow: 'hidden',
     position: 'relative',
   },

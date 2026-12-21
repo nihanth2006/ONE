@@ -80,5 +80,5 @@ const styles = StyleSheet.create({
   code: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.goldLight },
   title: { fontFamily: Fonts.serif, fontSize: 16, color: Burgundy.cream },
   muted: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted },
-  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#F59E0B' },
+  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#B84F00' },
 });

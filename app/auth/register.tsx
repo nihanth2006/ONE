@@ -421,17 +421,17 @@ export default function RegisterScreen() {
                   pressed && styles.pressed,
                 ]}
               >
-                <Ionicons name="arrow-back" size={16} color="#FFF7DF" />
+                <Ionicons name="arrow-back" size={16} color="#FFF4EA" />
               </Pressable>
             </View>
 
             {/* 3. Small Cream Pill with Leaf Accents: ROLE-BASED REGISTRATION */}
             <View style={styles.kickerRow}>
-              <Ionicons name="leaf" size={14} color="#86EFAC" style={styles.kickerLeafLeft} />
+              <Ionicons name="leaf" size={14} color="#FFF4EA" style={styles.kickerLeafLeft} />
               <View style={styles.kickerPill}>
                 <Text style={styles.kickerPillText}>ROLE-BASED REGISTRATION</Text>
               </View>
-              <Ionicons name="leaf" size={14} color="#86EFAC" />
+              <Ionicons name="leaf" size={14} color="#FFF4EA" />
             </View>
 
             {/* 4. Main Heading */}
@@ -452,14 +452,14 @@ export default function RegisterScreen() {
             </Text>
             <View style={styles.heroFlourishRow}>
               <LinearGradient
-                colors={['rgba(255, 255, 255, 0)', 'rgba(255, 243, 196, 0.78)']}
+                colors={['rgba(255, 255, 255, 0)', 'rgba(255, 228, 204, 0.78)']}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 0.5 }}
                 style={styles.heroFlourishLine}
               />
               <View style={styles.heroFlourishDiamond} />
               <LinearGradient
-                colors={['rgba(255, 243, 196, 0.78)', 'rgba(255, 255, 255, 0)']}
+                colors={['rgba(255, 228, 204, 0.78)', 'rgba(255, 255, 255, 0)']}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 0.5 }}
                 style={styles.heroFlourishLine}
@@ -481,12 +481,12 @@ export default function RegisterScreen() {
               style={[
                 styles.securityNoticeCard,
                 Platform.OS === 'web'
-                  ? ({ boxShadow: '0 0 18px rgba(74, 222, 128, 0.24)' } as any)
+                  ? ({ boxShadow: '0 0 18px rgba(255, 121, 0, 0.24)' } as any)
                   : undefined,
               ]}
             >
               <View style={styles.securityIconWrap}>
-                <Ionicons name="lock-closed" size={16} color="#7C3AED" />
+                <Ionicons name="lock-closed" size={16} color="#B84F00" />
               </View>
               <View style={{ flex: 1, gap: 3 }}>
                 <Text style={styles.securityNoticeText}>
@@ -531,7 +531,7 @@ export default function RegisterScreen() {
                 ]}
               >
                 <Text style={styles.bottomSignInBtnText}>Sign In</Text>
-                <Ionicons name="arrow-forward" size={13} color="#111827" />
+                <Ionicons name="arrow-forward" size={13} color="#17232D" />
               </Pressable>
             </View>
           </ScrollView>
@@ -1274,7 +1274,7 @@ const styles = StyleSheet.create({
   },
   carouselScreenRoot: {
     flex: 1,
-    backgroundColor: '#0E4D14',
+    backgroundColor: '#FF7900',
     overflow: 'hidden',
   },
   greenInnerSafeFrame: {
@@ -1314,7 +1314,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: 'hidden',
     borderWidth: 1.4,
-    borderColor: '#E5B94C',
+    borderColor: '#FF7900',
     backgroundColor: BrandPalette.warmCream,
     ...Shadows.card,
   },
@@ -1328,7 +1328,7 @@ const styles = StyleSheet.create({
   brandTelugu: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#FFF3C4',
+    color: '#FFF4EA',
     lineHeight: 12.5,
     textAlign: 'center',
   },
@@ -1350,12 +1350,12 @@ const styles = StyleSheet.create({
   brandGoldRule: {
     width: 20,
     height: 1,
-    backgroundColor: 'rgba(255, 243, 196, 0.55)',
+    backgroundColor: 'rgba(255, 228, 204, 0.55)',
   },
   brandPicklePro: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#FFF3C4',
+    color: '#FFF4EA',
     letterSpacing: 0.4,
   },
   headerBackBtn: {
@@ -1365,8 +1365,8 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     borderWidth: 1.3,
-    borderColor: '#E5B94C',
-    backgroundColor: 'rgba(10, 48, 14, 0.78)',
+    borderColor: '#FF7900',
+    backgroundColor: 'rgba(255, 121, 0, 0.78)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1381,9 +1381,9 @@ const styles = StyleSheet.create({
     transform: [{ scaleX: -1 }],
   },
   kickerPill: {
-    backgroundColor: '#FFF7DF',
+    backgroundColor: '#FFE4CC',
     borderWidth: 1,
-    borderColor: '#E5B94C',
+    borderColor: '#FF7900',
     paddingHorizontal: 13,
     paddingVertical: 3.5,
     borderRadius: 999,
@@ -1393,17 +1393,17 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 10,
     letterSpacing: 1.0,
-    color: '#134E18',
+    color: '#17232D',
   },
   heroHeading: {
     fontFamily: Fonts.serif,
     fontSize: 23,
     lineHeight: 28,
-    color: '#FFFDF5',
+    color: '#FFFFFF',
     textAlign: 'center',
     paddingHorizontal: 6,
     marginBottom: 3,
-    textShadowColor: 'rgba(6, 30, 8, 0.35)',
+    textShadowColor: 'rgba(23, 35, 45, 0.35)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
   },
@@ -1435,7 +1435,7 @@ const styles = StyleSheet.create({
   heroFlourishDiamond: {
     width: 5,
     height: 5,
-    backgroundColor: '#FFF3C4',
+    backgroundColor: '#FFE4CC',
     transform: [{ rotate: '45deg' }],
   },
   carouselFrameMask: {
@@ -1448,9 +1448,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 8,
     borderRadius: 14,
-    backgroundColor: 'rgba(13, 66, 22, 0.78)',
+    backgroundColor: 'rgba(255, 121, 0, 0.78)',
     borderWidth: 1.2,
-    borderColor: 'rgba(134, 239, 172, 0.78)',
+    borderColor: 'rgba(255, 208, 166, 0.78)',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -1460,7 +1460,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(243, 232, 255, 0.94)',
+    backgroundColor: 'rgba(248, 249, 250, 0.94)',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -1469,12 +1469,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 10.8,
     lineHeight: 14.5,
-    color: '#F0FDF4',
+    color: '#FFFFFF',
   },
   adminPortalLink: {
     fontFamily: Fonts.sansBold,
     fontSize: 11.2,
-    color: '#FDE047',
+    color: '#FFF4EA',
   },
   bottomSignInRow: {
     flexDirection: 'row',
@@ -1496,8 +1496,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 999,
     borderWidth: 1.3,
-    borderColor: '#E5B94C',
-    backgroundColor: '#FFF7DF',
+    borderColor: '#FF7900',
+    backgroundColor: '#FFE4CC',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1510,7 +1510,7 @@ const styles = StyleSheet.create({
   bottomSignInBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12.2,
-    color: '#111827',
+    color: '#17232D',
   },
   pressed: {
     opacity: 0.85,
@@ -1561,7 +1561,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255, 243, 223, 0.2)',
+    backgroundColor: 'rgba(255, 228, 204, 0.2)',
   },
   progressOn: {
     backgroundColor: Burgundy.gold,
@@ -1574,7 +1574,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     backgroundColor: Burgundy.redBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 180, 172, 0.35)',
+    borderColor: 'rgba(255, 208, 166, 0.35)',
     marginBottom: 12,
   },
   errBannerText: {

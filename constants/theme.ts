@@ -21,6 +21,7 @@ import {
 } from './newGlassSystem';
 
 export { BurgundyCanvas } from '@/components/common/BurgundyCanvas';
+export { Glossy, GlossyGradients, GlossyMotion, GlossyRadii, GlossyShadow, GlossyWeb } from './newGlossyTheme';
 
 export {
   BrandPalette,
@@ -43,8 +44,8 @@ export {
 /**
  * Restored MA INTI PACHALLU 3-Zone Palette compatibility mapping:
  * - Warm Cream & Crisp White frosted surfaces
- * - Dark Charcoal (#111827) headings & labels
- * - Emerald Green (#059669), Blue (#2563EB), Purple (#7C3AED) accents
+ * - Dark Charcoal (#17232D) headings & labels
+ * - Emerald Green (#FF7900), Blue (#FF7900), Purple (#FF7900) accents
  */
 export const Burgundy = {
   wineDeep: BrandPalette.emeraldDeep,
@@ -74,12 +75,12 @@ export const Burgundy = {
   glassCapsule: GLASS_PALETTE.navCapsuleGlassBg,
 
   // Clean crisp borders
-  glassBorder: '#E5E7EB',
+  glassBorder: '#EAEAEA',
   glassBorderBright: '#FFFFFF',
-  glassBorderStrong: '#D1D5DB',
+  glassBorderStrong: '#EAEAEA',
   glassHighlightTop: 'rgba(255, 255, 255, 0.92)',
   glassHighlightMid: 'rgba(255, 255, 255, 0.45)',
-  glassGlowOuter: 'rgba(17, 24, 39, 0.06)',
+  glassGlowOuter: 'rgba(23, 35, 45, 0.06)',
 
   // Primary action button tokens (Emerald Green + White text)
   creamBtnBg: BrandPalette.emerald,
@@ -102,8 +103,8 @@ export const Burgundy = {
   purpleBg: BrandPalette.purpleSoft,
   purpleBorder: BrandPalette.purpleBorder,
   greyText: BrandPalette.textSecondary,
-  greyBg: '#F3F4F6',
-  greyBorder: '#E5E7EB',
+  greyBg: '#F8F9FA',
+  greyBorder: '#EAEAEA',
 } as const;
 
 export const Colors = {
@@ -119,7 +120,7 @@ export const Colors = {
   chiliRedDark: BrandPalette.dangerDark,
   chiliRedSoft: BrandPalette.dangerBg,
   cream: BrandPalette.warmCream,
-  creamDark: '#F3F4F6',
+  creamDark: '#F8F9FA',
   creamWarm: BrandPalette.warmCream,
   white: '#FFFFFF',
   ink: BrandPalette.darkText,
@@ -131,7 +132,7 @@ export const Colors = {
   purple: BrandPalette.purple,
   purpleSoft: BrandPalette.purpleSoft,
   grey: BrandPalette.textMuted,
-  greySoft: '#F3F4F6',
+  greySoft: '#F8F9FA',
   goldLight: BrandPalette.blue,
   mintText: BrandPalette.emeraldDeep,
 
@@ -163,7 +164,7 @@ const RESTORED_ROLE_THEME = {
   heroBg: BrandPalette.emerald,
   heroBorder: BrandPalette.emeraldBorder,
   pillActive: '#FFFFFF',
-  shadow: '#111827',
+  shadow: '#17232D',
 } as const;
 
 export const RoleThemes = {
@@ -203,7 +204,7 @@ export const Radii = {
 export const Shadows = {
   card: Platform.select({
     ios: {
-      shadowColor: '#111827',
+      shadowColor: '#17232D',
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 12,
@@ -212,7 +213,7 @@ export const Shadows = {
       elevation: 2,
     },
     default: {
-      shadowColor: '#111827',
+      shadowColor: '#17232D',
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 12,
@@ -220,24 +221,24 @@ export const Shadows = {
   }),
   primaryBtn: Platform.select({
     ios: {
-      shadowColor: BrandPalette.emerald,
+      shadowColor: '#FF7900',
       shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.22,
-      shadowRadius: 10,
+      shadowOpacity: 0.35,
+      shadowRadius: 14,
     },
     android: {
       elevation: 4,
     },
     default: {
-      shadowColor: BrandPalette.emerald,
+      shadowColor: '#FF7900',
       shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.22,
-      shadowRadius: 10,
+      shadowOpacity: 0.35,
+      shadowRadius: 14,
     },
   }),
   toast: Platform.select({
     ios: {
-      shadowColor: '#111827',
+      shadowColor: '#17232D',
       shadowOffset: { width: 0, height: 8 },
       shadowOpacity: 0.20,
       shadowRadius: 16,
@@ -246,7 +247,7 @@ export const Shadows = {
       elevation: 8,
     },
     default: {
-      shadowColor: '#111827',
+      shadowColor: '#17232D',
       shadowOffset: { width: 0, height: 8 },
       shadowOpacity: 0.20,
       shadowRadius: 16,
@@ -254,7 +255,7 @@ export const Shadows = {
   }),
   elevated: Platform.select({
     ios: {
-      shadowColor: '#111827',
+      shadowColor: '#17232D',
       shadowOffset: { width: 0, height: 6 },
       shadowOpacity: 0.08,
       shadowRadius: 18,
@@ -263,7 +264,7 @@ export const Shadows = {
       elevation: 4,
     },
     default: {
-      shadowColor: '#111827',
+      shadowColor: '#17232D',
       shadowOffset: { width: 0, height: 6 },
       shadowOpacity: 0.08,
       shadowRadius: 18,
@@ -271,7 +272,7 @@ export const Shadows = {
   }),
   floating: Platform.select({
     ios: {
-      shadowColor: BrandPalette.purpleDark,
+      shadowColor: '#FF7900',
       shadowOffset: { width: 0, height: 10 },
       shadowOpacity: 0.28,
       shadowRadius: 20,
@@ -280,7 +281,7 @@ export const Shadows = {
       elevation: 8,
     },
     default: {
-      shadowColor: BrandPalette.purpleDark,
+      shadowColor: '#FF7900',
       shadowOffset: { width: 0, height: 10 },
       shadowOpacity: 0.28,
       shadowRadius: 20,
@@ -288,7 +289,7 @@ export const Shadows = {
   }),
   soft: Platform.select({
     ios: {
-      shadowColor: '#111827',
+      shadowColor: '#17232D',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.05,
       shadowRadius: 8,
@@ -297,7 +298,7 @@ export const Shadows = {
       elevation: 2,
     },
     default: {
-      shadowColor: '#111827',
+      shadowColor: '#17232D',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.05,
       shadowRadius: 8,
@@ -337,9 +338,9 @@ export const StatusColors: Record<
     border: BrandPalette.purpleBorder,
   },
   grey: {
-    bg: '#F3F4F6',
+    bg: '#F8F9FA',
     text: BrandPalette.textSecondary,
-    border: '#E5E7EB',
+    border: '#EAEAEA',
   },
 };
 

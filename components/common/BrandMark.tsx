@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     backgroundColor: BrandPalette.mint,
   },
   flourishLineLight: {
-    backgroundColor: 'rgba(168, 230, 207, 0.60)',
+    backgroundColor: 'rgba(255, 208, 166, 0.60)',
   },
   flourishDiamond: {
     width: 4,

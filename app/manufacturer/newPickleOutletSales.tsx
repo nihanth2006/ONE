@@ -86,7 +86,7 @@ export default function ManufacturerPickleOutletSalesHubScreen() {
       <TopBar title="Pickle Outlet Sales" showBack avatarText="POS" />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <LinearGradient
-          colors={['rgba(217, 119, 6, 0.90)', 'rgba(180, 83, 9, 0.88)']}
+          colors={['rgba(255, 121, 0, 0.90)', 'rgba(255, 121, 0, 0.88)']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.heroZone}

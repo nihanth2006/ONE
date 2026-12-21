@@ -196,7 +196,7 @@ export default function CustomerTasteResultsScreen() {
 
           {results && !results.hasPerfectTasteMatch && (
             <View style={styles.slimNotice}>
-              <Ionicons name="sparkles-outline" size={15} color="#B45309" />
+              <Ionicons name="sparkles-outline" size={15} color="#B84F00" />
               <Text style={styles.slimNoticeText}>
                 We couldn&apos;t find an exact match, but these pickles are closest to your taste.
               </Text>
@@ -226,7 +226,7 @@ export default function CustomerTasteResultsScreen() {
                   <Text style={styles.category}>{recommendation.product.category}</Text>
                   <View style={styles.badgeRow}>
                     <View style={styles.matchBadge}>
-                      <Ionicons name="sparkles" size={11} color="#065F46" />
+                      <Ionicons name="sparkles" size={11} color="#17232D" />
                       <Text style={styles.matchText}>{recommendation.matchPercentage}% match</Text>
                     </View>
                     {!recommendation.isAvailable && (
@@ -280,7 +280,7 @@ export default function CustomerTasteResultsScreen() {
                   }
                 >
                   <Text style={styles.detailsText}>Details</Text>
-                  <Ionicons name="chevron-forward" size={14} color="#065F46" />
+                  <Ionicons name="chevron-forward" size={14} color="#17232D" />
                 </Pressable>
               </View>
             </View>
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     borderWidth: 1,
     borderColor: CustomerThemePalette.warmBorder,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
   },
   editChipText: {
     fontFamily: Fonts.sansBold,
@@ -387,8 +387,8 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: '#FCD34D',
-    backgroundColor: 'rgba(255, 251, 235, 0.97)',
+    borderColor: '#FFD0A6',
+    backgroundColor: 'rgba(248, 249, 250, 0.97)',
     paddingHorizontal: 11,
     paddingVertical: 8,
     marginBottom: 10,
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 11.5,
     lineHeight: 16,
-    color: '#92400E',
+    color: '#B84F00',
   },
   slimNoticeNeutral: {
     flexDirection: 'row',
@@ -432,9 +432,9 @@ const styles = StyleSheet.create({
     width: 82,
     height: 94,
     borderRadius: Radii.md,
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: 'rgba(217, 179, 108, 0.35)',
+    borderColor: 'rgba(255, 208, 166, 0.35)',
     overflow: 'hidden',
   },
   imagePlaceholder: {
@@ -459,21 +459,21 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#FFD0A6',
     borderRadius: Radii.pill,
   },
-  matchText: { fontFamily: Fonts.sansBold, fontSize: 10.5, color: '#065F46' },
+  matchText: { fontFamily: Fonts.sansBold, fontSize: 10.5, color: '#17232D' },
   stockBadge: {
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: Radii.pill,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: '#FFD0A6',
   },
-  stockBadgeText: { fontFamily: Fonts.sansBold, fontSize: 10, color: '#B91C1C' },
+  stockBadgeText: { fontFamily: Fonts.sansBold, fontSize: 10, color: '#B84F00' },
   price: { marginTop: 6, fontFamily: Fonts.sansBold, fontSize: 14, color: CustomerThemePalette.ink },
   reasons: {
     marginTop: 9,
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingHorizontal: 6,
   },
-  detailsText: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#065F46' },
+  detailsText: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#17232D' },
   footerNote: {
     marginTop: 6,
     fontFamily: Fonts.sans,

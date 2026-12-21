@@ -149,7 +149,7 @@ export default function CustomerCheckoutScreen() {
           {!stockCheck.valid && (
             <View style={styles.stockBlockerCard} testID="checkout-out-of-stock-blocker">
               <View style={styles.stockBlockerRow}>
-                <Ionicons name="alert-circle" size={20} color="#DC2626" />
+                <Ionicons name="alert-circle" size={20} color="#B84F00" />
                 <Text style={styles.stockBlockerTitle}>Checkout Blocked · Out of Stock</Text>
               </View>
               <Text style={styles.stockBlockerBody}>{stockCheck.summaryMessage}</Text>
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
     gap: 2,
     marginBottom: 4,
   },
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F8F9FA',
   },
   slotActive: {
     borderColor: BrandPalette.blue,
@@ -407,9 +407,9 @@ const styles = StyleSheet.create({
     maxWidth: 460,
   },
   stockBlockerCard: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1.5,
-    borderColor: '#FCA5A5',
+    borderColor: '#FFD0A6',
     borderRadius: Radii.xl,
     padding: 15,
     gap: 8,
@@ -422,12 +422,12 @@ const styles = StyleSheet.create({
   stockBlockerTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 13.5,
-    color: '#991B1B',
+    color: '#B84F00',
   },
   stockBlockerBody: {
     fontFamily: Fonts.sans,
     fontSize: 12,
     lineHeight: 18,
-    color: '#7F1D1D',
+    color: '#B84F00',
   },
 });

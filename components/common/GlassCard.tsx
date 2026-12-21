@@ -25,7 +25,7 @@ export function GlassCard({ children, style, intensity = 'medium' }: GlassCardPr
     <View
       style={[
         styles.card,
-        { backgroundColor: surfaceBg, borderColor: '#E5E7EB' },
+        { backgroundColor: surfaceBg, borderColor: '#EAEAEA' },
         intensity === 'heavy' ? WebGlassStyle.elevated(16) : WebGlassStyle.card(14),
         style,
       ]}

@@ -76,6 +76,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
   title: { fontFamily: Fonts.sansBold, fontSize: 12, color: Burgundy.goldLight },
   muted: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted },
-  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#F59E0B' },
+  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#B84F00' },
   input: { minHeight: 40, borderWidth: 1, borderColor: Burgundy.glassBorder, borderRadius: Radii.md, backgroundColor: Burgundy.glassInput, paddingHorizontal: 10, fontFamily: Fonts.sans, fontSize: 13, color: Burgundy.cream },
 });

@@ -92,7 +92,7 @@ export default function ManufacturerWorkflowTabScreen() {
 
         {liveUnavailable ? (
           <View style={styles.offlineBanner} testID="workflow-live-unavailable">
-            <Ionicons name="cloud-offline-outline" size={16} color="#92400E" />
+            <Ionicons name="cloud-offline-outline" size={16} color="#B84F00" />
             <Text style={styles.offlineText}>
               Live status could not be loaded. Pull down to try again. Nothing below is real data until it loads.
             </Text>
@@ -205,7 +205,7 @@ export default function ManufacturerWorkflowTabScreen() {
                     <Text style={styles.metricNote}>{liveUnavailable ? step.description : step.metricSummary}</Text>
                     {reason && !liveUnavailable ? (
                       <View style={styles.reasonRow}>
-                        <Ionicons name="lock-closed" size={12} color="#991B1B" />
+                        <Ionicons name="lock-closed" size={12} color="#B84F00" />
                         <Text style={styles.reasonText}>{reason}</Text>
                       </View>
                     ) : null}
@@ -233,9 +233,9 @@ export default function ManufacturerWorkflowTabScreen() {
 }
 
 const shadow = Platform.select({
-  web: { boxShadow: '0 3px 10px rgba(6, 77, 32, 0.07)' } as any,
+  web: { boxShadow: '0 3px 10px rgba(255, 121, 0, 0.07)' } as any,
   default: {
-    shadowColor: '#064D20',
+    shadowColor: '#FF7900',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
     shadowRadius: 6,
@@ -274,13 +274,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     alignItems: 'flex-start',
-    backgroundColor: '#FEF3C7',
-    borderColor: '#D97706',
+    backgroundColor: '#FFE4CC',
+    borderColor: '#FF7900',
     borderWidth: 1,
     borderRadius: 12,
     padding: 10,
   },
-  offlineText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: 12, color: '#92400E', lineHeight: 17 },
+  offlineText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: 12, color: '#B84F00', lineHeight: 17 },
   summaryCard: {
     backgroundColor: ManufacturerDesignTokens.cardWhiteSurface,
     borderRadius: 16,
@@ -300,12 +300,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
     borderColor: ManufacturerDesignTokens.gold,
   },
   refreshText: { fontFamily: Fonts.sansBold, fontSize: 11, color: ManufacturerDesignTokens.deepGreen },
-  overallTrack: { height: 7, borderRadius: 4, backgroundColor: '#E5E7EB', overflow: 'hidden' },
+  overallTrack: { height: 7, borderRadius: 4, backgroundColor: '#EAEAEA', overflow: 'hidden' },
   overallFill: { height: '100%', borderRadius: 4, backgroundColor: ManufacturerDesignTokens.forestGreen },
   nextCard: {
     backgroundColor: ManufacturerDesignTokens.deepGreen,
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
   },
   nextKicker: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 0.6, color: ManufacturerDesignTokens.goldBright },
   nextTitle: { fontFamily: Fonts.sansBold, fontSize: 16, color: '#FFFFFF' },
-  nextBody: { fontFamily: Fonts.sans, fontSize: 12.5, lineHeight: 18, color: '#E7F3EA' },
+  nextBody: { fontFamily: Fonts.sans, fontSize: 12.5, lineHeight: 18, color: '#FFFFFF' },
   nextBtn: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   stepCircleCompleted: { backgroundColor: ManufacturerDesignTokens.deepGreen },
-  stepCircleBlocked: { backgroundColor: '#7F1D1D' },
+  stepCircleBlocked: { backgroundColor: '#FF7900' },
   stepNumText: { fontFamily: Fonts.sansBold, fontSize: 14, color: '#FFFFFF' },
   cardBody: { flex: 1, gap: 5 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
   statusText: { fontFamily: Fonts.sansBold, fontSize: 10 },
   metricNote: { fontFamily: Fonts.sansMedium, fontSize: 12, lineHeight: 16, color: ManufacturerDesignTokens.bodyText },
   reasonRow: { flexDirection: 'row', gap: 5, alignItems: 'flex-start' },
-  reasonText: { flex: 1, fontFamily: Fonts.sans, fontSize: 11.5, lineHeight: 15.5, color: '#991B1B' },
+  reasonText: { flex: 1, fontFamily: Fonts.sans, fontSize: 11.5, lineHeight: 15.5, color: '#B84F00' },
   historyLink: {
     alignSelf: 'center',
     flexDirection: 'row',

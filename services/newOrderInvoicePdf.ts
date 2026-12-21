@@ -56,12 +56,12 @@ export async function generateOrderInvoicePdfBytes(
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
   // PicklePro Brand Palette
-  const chilliRed = rgb(168 / 255, 22 / 255, 26 / 255); // #A8161A
-  const warmCream = rgb(255 / 255, 243 / 255, 223 / 255); // #FFF3DF
-  const turmeric = rgb(242 / 255, 181 / 255, 58 / 255); // #F2B53A
-  const inkDark = rgb(44 / 255, 16 / 255, 16 / 255);
-  const inkMuted = rgb(108 / 255, 78 / 255, 74 / 255);
-  const borderLight = rgb(225 / 255, 206 / 255, 186 / 255);
+  const chilliRed = rgb(255 / 255, 121 / 255, 0 / 255); // #FF7900 brand orange
+  const warmCream = rgb(255 / 255, 244 / 255, 234 / 255); // #FFF4EA soft orange wash
+  const turmeric = rgb(255 / 255, 208 / 255, 166 / 255); // #FFD0A6 orange border tint
+  const inkDark = rgb(23 / 255, 35 / 255, 45 / 255); // #17232D
+  const inkMuted = rgb(100 / 255, 116 / 255, 139 / 255); // #64748B
+  const borderLight = rgb(234 / 255, 234 / 255, 234 / 255); // #EAEAEA
   const white = rgb(1, 1, 1);
 
   const margin = 42;
@@ -254,7 +254,7 @@ export async function generateOrderInvoicePdfBytes(
     y: y - stripH,
     width: contentWidth,
     height: stripH,
-    color: rgb(250 / 255, 245 / 255, 238 / 255),
+    color: rgb(248 / 255, 249 / 255, 250 / 255),
     borderColor: borderLight,
     borderWidth: 1,
   });
@@ -314,7 +314,7 @@ export async function generateOrderInvoicePdfBytes(
         y: y - rowH,
         width: contentWidth,
         height: rowH,
-        color: rgb(253 / 255, 249 / 255, 242 / 255),
+        color: rgb(248 / 255, 249 / 255, 250 / 255),
       });
     }
     page.drawLine({
