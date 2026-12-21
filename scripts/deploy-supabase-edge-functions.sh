@@ -47,8 +47,6 @@ if [ "${INCLUDE_PAYMENT:-false}" = "true" ]; then
   for fn in "${PAYMENT_FUNCTIONS[@]}"; do
     "${SB_CMD[@]}" functions deploy "${fn}" --project-ref "${PROJECT_REF}" --yes
   done
-  # Signature-authenticated webhook: must not require a Supabase JWT (live verify_jwt=false).
-  "${SB_CMD[@]}" functions deploy new-razorpay-webhook --project-ref "${PROJECT_REF}" --no-verify-jwt --yes
 fi
 
 echo ""

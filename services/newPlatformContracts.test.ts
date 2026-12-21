@@ -14,7 +14,7 @@ const DOMAIN_FUNCTIONS = [
   'new-admin-verification', 'new-stock-availability', 'new-notebook-tools', 'new-customer-returns',
   'new-customer-orders', 'new-supplier-hub', 'new-procurement', 'new-business-chat',
 ];
-const PAYMENT_FUNCTIONS = ['create-payment-order', 'verify-payment', 'check-payment-status', 'new-b2b-payments', 'new-razorpay-webhook'];
+const PAYMENT_FUNCTIONS = ['create-payment-order', 'verify-payment', 'check-payment-status', 'new-b2b-payments'];
 const ALL_FUNCTIONS = [...DOMAIN_FUNCTIONS, ...PAYMENT_FUNCTIONS];
 
 function functionDirs(): string[] {
@@ -35,11 +35,10 @@ test('Supabase is the only backend: no Express/server.ts and no client /api/* ca
   for (const f of functionDirs()) assert.doesNotMatch(read(`supabase/functions/${f}/index.ts`), /from ['"](npm:)?express/);
 });
 
-test('Every Edge Function authenticates its caller (JWT user, or HMAC signature for the webhook)', () => {
+test('Every Edge Function authenticates its caller (JWT user; there are no webhooks)', () => {
   for (const fn of ALL_FUNCTIONS) {
     const src = read(`supabase/functions/${fn}/index.ts`);
-    if (fn === 'new-razorpay-webhook') assert.match(src, /verifyWebhookSignature/, fn);
-    else assert.match(src, /requireUser|auth\.getUser/, `${fn} must authenticate the caller`);
+    assert.match(src, /requireUser|auth\.getUser/, `${fn} must authenticate the caller`);
   }
 });
 
@@ -53,7 +52,7 @@ test('Edge Functions never read secrets from the client and never log secret val
   assert.match(shared, /OPTIONS/);
 });
 
-test('CI deploy workflow: live project ref, manual only, existing functions only, webhook keeps verify_jwt off', () => {
+test('CI deploy workflow: live project ref, manual only, existing functions only, JWT verification always on', () => {
   const wf = read('.github/workflows/deploy-supabase-edge-functions.yml');
   assert.ok(wf.includes(`SUPABASE_PROJECT_REF: ${LIVE_PROJECT_REF}`));
   assert.doesNotMatch(wf, /wdkfukbblmdvkljkbiad/);
@@ -64,8 +63,8 @@ test('CI deploy workflow: live project ref, manual only, existing functions only
   for (const m of wf.matchAll(/\bnew-[a-z0-9-]+|\b(?:create-payment-order|verify-payment|check-payment-status)\b/g)) named.add(m[0]);
   for (const fn of named) assert.ok(ALL_FUNCTIONS.includes(fn), `workflow names nonexistent function ${fn}`);
   for (const fn of DOMAIN_FUNCTIONS) assert.ok(wf.includes(fn), `workflow misses ${fn}`);
-  assert.match(wf, /new-razorpay-webhook[^\n]*--no-verify-jwt/);
-  assert.equal((wf.match(/--no-verify-jwt/g) ?? []).length, 1, 'only the webhook may skip JWT verification');
+  assert.doesNotMatch(wf, /--no-verify-jwt/, 'no function may skip JWT verification');
+  assert.doesNotMatch(wf, /webhook/i, 'no webhook may be deployed');
   assert.match(wf, /if:\s*\$\{\{\s*inputs\.include_payment_functions\s*\}\}/);
   assert.doesNotMatch(wf, /SERVICE_ROLE|RAZORPAY_KEY_SECRET/);
 });

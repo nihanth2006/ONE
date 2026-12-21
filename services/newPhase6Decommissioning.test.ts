@@ -11,12 +11,7 @@ const NINE_RAZORPAY_FUNCTIONS = [
   'create-payment-order',
   'verify-payment',
   'check-payment-status',
-  'get-b2b-payment-data',
-  'create-b2b-payment-request',
-  'get-b2b-checkout-config',
-  'verify-b2b-payment',
-  'cancel-b2b-payment-request',
-  'mark-b2b-payment-failed',
+  'new-b2b-payments',
 ] as const;
 
 const ELEVEN_DOMAIN_FUNCTIONS = [
@@ -25,19 +20,16 @@ const ELEVEN_DOMAIN_FUNCTIONS = [
   'new-stock-availability',
   'new-supplier-hub',
   'new-procurement',
-  'new-manufacturer-analytics',
   'new-notebook-tools',
-  'new-preservation',
   'new-admin-verification',
   'new-business-chat',
-  'new-deliveries',
 ] as const;
 
 const FOUR_SHARED_MODULES = [
-  'razorpay.ts',
-  'customerOrders.ts',
-  'b2bPayments.ts',
-  'newSupabaseAuth.ts',
+  'newRazorpay.ts',
+  'newEdgeCommon.ts',
+  'newOrderLoad.ts',
+  'newCustomerOrderRules.ts',
 ] as const;
 
 function walkCodeFiles(dirRel: string): string[] {
@@ -159,7 +151,7 @@ test('Phase 6: All 20 Supabase Edge Functions (9 Razorpay + 11 Domain) exist on 
     assert.ok(fs.existsSync(full), `Shared Edge Module missing: ${shared}`);
   }
 
-  const webhookPath = path.join(ROOT, 'supabase/functions/razorpay-webhook');
+  const webhookPath = path.join(ROOT, 'supabase/functions/new-razorpay-webhook');
   assert.equal(fs.existsSync(webhookPath), false, 'Razorpay webhook function must not exist');
 });
 

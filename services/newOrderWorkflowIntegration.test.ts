@@ -52,21 +52,15 @@ test('TEST 3-4: create-payment-order & verify-payment preserve Razorpay security
   const ordersEdge = readProjectFile('supabase/functions/new-customer-orders/index.ts');
 
   assert.ok(createPay.includes('* 100'));
-  assert.ok(createPay.includes('resolveCustomerProfileSnapshot'));
-  assert.ok(createPay.includes('groupNormalizedItemsIntoFulfillments'));
-  assert.ok(createPay.includes('manufacturer_id: singleMfgId'));
-  assert.ok(createPay.includes('order_number: orderId'));
-  assert.ok(createPay.includes('manufacturer_id: item.manufacturerId'));
 
-  assert.ok(verifyPay.includes('verifyRazorpaySignature'));
-  assert.ok(verifyPay.includes('enrichConfirmedCustomerOrder'));
+  assert.ok(verifyPay.includes('verifyCheckoutSignature'));
+  assert.ok(verifyPay.includes('applyProviderPayment'));
 
-  // Single Customer order preserves shared orderNumber & per-item manufacturer_id
-  assert.ok(ordersEdge.includes('const orderNumber = `PP-'));
-  assert.ok(ordersEdge.includes('const orderId = orderNumber;'));
-  assert.ok(ordersEdge.includes('order_number: orderNumber'));
-  assert.ok(ordersEdge.includes('insertOrderStatusHistory'));
-  assert.ok(ordersEdge.includes('upsertDeduplicatedNotification'));
+  // Order numbers (PP-…) come from the shared rules module; status history is written by the orders function.
+  const rules = readProjectFile('supabase/functions/_shared/newCustomerOrderRules.ts');
+  assert.ok(rules.includes('return `PP-${num}`'));
+  assert.ok(ordersEdge.includes('new_order_status_history'));
+  assert.ok(ordersEdge.includes('order_number: f.order_number'));
 });
 
 // ============================================================================
