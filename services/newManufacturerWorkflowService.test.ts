@@ -4,27 +4,35 @@ import {
   computeManufacturerWorkflowState,
   computeOverallWorkflowPercent,
   TOTAL_WORKFLOW_STEPS,
+  WORKFLOW_STEP_DEFINITIONS,
   WorkflowDerivationInput,
 } from './newManufacturerWorkflowRules';
 
 function baseInput(overrides: Partial<WorkflowDerivationInput> = {}): WorkflowDerivationInput {
   return {
-    openRequirementsCount: 0,
-    acceptedRequirementsCount: 0,
+    pendingRequestsCount: 0,
+    pendingPaymentsCount: 0,
+    paidAwaitingDispatchCount: 0,
     totalPurchaseOrdersCount: 0,
+    dispatchedOrDeliveredOrdersCount: 0,
     awaitingReceivingCount: 0,
-    receivedOrdersCount: 0,
+    receiptsRecordedCount: 0,
+    rawMaterialsInStockCount: 0,
+    rawLotsCount: 0,
+    lowStockMaterialsCount: 0,
     rawAvailableKg: 0,
     rawReservedKg: 0,
-    rawTotalAcceptedKg: 0,
-    rawLotsCount: 0,
-    lowStockIngredientCount: 0,
-    verifiedBatchesCount: 0,
-    activeProductionBatchesCount: 0,
-    completedProductionBatchesCount: 0,
-    preservingBatchesCount: 0,
-    readyForQaCount: 0,
-    releasedBatchesCount: 0,
+    approvedRecipesCount: 0,
+    recipesMissingIngredientsCount: 0,
+    totalBatchesCount: 0,
+    batchesWithoutRecipeCount: 0,
+    inProductionCount: 0,
+    preservingCount: 0,
+    preservationReadyCount: 0,
+    qcPendingCount: 0,
+    qcApprovedCount: 0,
+    qcRejectedCount: 0,
+    finishedStockRecordsCount: 0,
     finishedSaleableJars: 0,
     finishedSaleableKg: 0,
     availableCatalogProductsCount: 0,
@@ -35,154 +43,257 @@ function baseInput(overrides: Partial<WorkflowDerivationInput> = {}): WorkflowDe
   };
 }
 
-describe('Manufacturer 7-Step Workflow Progression, Percentages & Dependency Locks', () => {
-  it('exposes exactly 7 workflow steps with no obsolete Step 8 stage', () => {
+const status = (o: ReturnType<typeof computeManufacturerWorkflowState>, n: number) =>
+  o.steps.find((s) => s.stepNumber === n)!.status;
+
+describe('Manufacturer 7-step workflow: structure', () => {
+  it('has exactly 7 steps with the new titles and no eighth step', () => {
     const state = computeManufacturerWorkflowState(baseInput());
     assert.equal(TOTAL_WORKFLOW_STEPS, 7);
     assert.equal(state.steps.length, 7);
-    assert.equal(state.totalSteps, 7);
     assert.deepEqual(
-      state.steps.map((s) => s.stepNumber),
-      [1, 2, 3, 4, 5, 6, 7]
+      WORKFLOW_STEP_DEFINITIONS.map((d) => d.title),
+      [
+        'Supplier Hub & Procurement',
+        'Material Receiving',
+        'Raw Material Stock',
+        'Recipe & Ingredient Validation',
+        'Production & Verification',
+        'Preservation & Maturation',
+        'Quality Control & Finished Goods',
+      ]
     );
-    assert.equal(state.steps.some((s) => s.id === 'customer-explore-stock'), false);
-    assert.equal(state.currentStepNumber, 1);
-    assert.equal(state.steps[0].status, 'Ready to Start');
-    assert.equal(state.steps[1].status, 'Blocked');
-    assert.equal(state.steps[2].status, 'Blocked');
-    assert.equal(state.steps[4].status, 'Blocked');
-    assert.equal(state.steps[5].status, 'Blocked');
-    assert.equal(state.steps[6].status, 'Blocked');
-    assert.equal(state.overallProgressPct, 0);
   });
 
-  it('computes exact 7-step progress percentages (0/7 to 7/7)', () => {
+  it('uses only the six allowed statuses', () => {
+    const allowed = new Set(['Not Started', 'Pending', 'In Progress', 'Action Required', 'Completed', 'Blocked']);
+    const inputs = [
+      baseInput(),
+      baseInput({ pendingRequestsCount: 1 }),
+      baseInput({ totalPurchaseOrdersCount: 1, pendingPaymentsCount: 1 }),
+      baseInput({ totalBatchesCount: 1, qcPendingCount: 1 }),
+    ];
+    for (const i of inputs) {
+      for (const s of computeManufacturerWorkflowState(i).steps) assert.ok(allowed.has(s.status), s.status);
+    }
+  });
+
+  it('computes exact /7 percentages', () => {
     assert.equal(computeOverallWorkflowPercent(0), 0);
     assert.equal(computeOverallWorkflowPercent(1), 14.29);
-    assert.equal(computeOverallWorkflowPercent(2), 28.57);
     assert.equal(computeOverallWorkflowPercent(3), 42.86);
-    assert.equal(computeOverallWorkflowPercent(4), 57.14);
-    assert.equal(computeOverallWorkflowPercent(5), 71.43);
     assert.equal(computeOverallWorkflowPercent(6), 85.71);
     assert.equal(computeOverallWorkflowPercent(7), 100);
   });
+});
 
-  it('enforces Step 5 dependency until raw stock and recipe selection are ready', () => {
-    const stockOnly = computeManufacturerWorkflowState(
-      baseInput({
-        totalPurchaseOrdersCount: 1,
-        receivedOrdersCount: 1,
-        rawAvailableKg: 50,
-        rawTotalAcceptedKg: 50,
-        rawLotsCount: 2,
-        verifiedBatchesCount: 0,
-      })
-    );
-    assert.equal(stockOnly.completedCount, 3);
-    assert.equal(stockOnly.overallProgressPct, 42.86);
-    assert.equal(stockOnly.steps[2].status, 'Completed');
-    assert.equal(stockOnly.steps[3].status, 'Ready to Start');
-    assert.equal(stockOnly.steps[4].status, 'Action Required');
-    assert.equal(stockOnly.steps[4].dependencyMet, false);
-    assert.equal(stockOnly.currentStepNumber, 5);
+describe('Manufacturer 7-step workflow: empty account (no records)', () => {
+  const o = computeManufacturerWorkflowState(baseInput());
+  it('step 1 is Not Started and is the next action; nothing is Completed', () => {
+    assert.equal(status(o, 1), 'Not Started');
+    assert.equal(o.completedCount, 0);
+    assert.equal(o.overallProgressPct, 0);
+    assert.equal(o.currentStepNumber, 1);
+  });
+  it('downstream steps are blocked with a plain-language reason', () => {
+    for (const n of [2, 3, 6, 7]) {
+      const s = o.steps.find((x) => x.stepNumber === n)!;
+      assert.equal(s.status, 'Blocked', `step ${n}`);
+      assert.ok(s.blockerReason && s.blockerReason.length > 10, `step ${n} needs a reason`);
+    }
+    const s5 = o.steps.find((x) => x.stepNumber === 5)!;
+    assert.equal(s5.status, 'Blocked');
+    assert.ok(s5.blockerReason);
+  });
+});
 
-    const verifiedAndReady = computeManufacturerWorkflowState(
-      baseInput({
-        totalPurchaseOrdersCount: 1,
-        receivedOrdersCount: 1,
-        rawAvailableKg: 50,
-        rawTotalAcceptedKg: 50,
-        rawLotsCount: 2,
-        verifiedBatchesCount: 1,
-      })
+describe('Step completion requires the backend record', () => {
+  it('step 1 is not complete until the supplier has dispatched an order', () => {
+    const paidNotDispatched = computeManufacturerWorkflowState(
+      baseInput({ totalPurchaseOrdersCount: 1, paidAwaitingDispatchCount: 1 })
     );
-    assert.equal(verifiedAndReady.completedCount, 4);
-    assert.equal(verifiedAndReady.overallProgressPct, 57.14);
-    assert.equal(verifiedAndReady.steps[3].status, 'Completed');
-    assert.equal(verifiedAndReady.steps[4].dependencyMet, true);
-    assert.equal(verifiedAndReady.steps[4].status, 'Ready to Start');
+    assert.equal(status(paidNotDispatched, 1), 'In Progress');
+    const dispatched = computeManufacturerWorkflowState(
+      baseInput({ totalPurchaseOrdersCount: 1, dispatchedOrDeliveredOrdersCount: 1, awaitingReceivingCount: 1 })
+    );
+    assert.equal(status(dispatched, 1), 'Completed');
   });
 
-  it('locks Step 6 until Step 5 production completes, and locks Step 7 during preservation', () => {
-    const inProduction = computeManufacturerWorkflowState(
-      baseInput({
-        totalPurchaseOrdersCount: 1,
-        receivedOrdersCount: 1,
-        rawAvailableKg: 40,
-        rawTotalAcceptedKg: 50,
-        rawLotsCount: 2,
-        verifiedBatchesCount: 1,
-        activeProductionBatchesCount: 1,
-      })
+  it('step 1 needs action while a payment request is unpaid, even if an earlier order shipped', () => {
+    const o = computeManufacturerWorkflowState(
+      baseInput({ totalPurchaseOrdersCount: 2, dispatchedOrDeliveredOrdersCount: 1, pendingPaymentsCount: 1 })
     );
-    assert.equal(inProduction.steps[4].status, 'In Progress');
-    assert.equal(inProduction.steps[5].status, 'Blocked');
-    assert.equal(inProduction.steps[5].dependencyMet, false);
-    assert.equal(inProduction.steps[6].status, 'Blocked');
-    assert.equal(inProduction.steps[6].dependencyMet, false);
-
-    const maturing = computeManufacturerWorkflowState(
-      baseInput({
-        totalPurchaseOrdersCount: 1,
-        receivedOrdersCount: 1,
-        rawAvailableKg: 40,
-        rawTotalAcceptedKg: 50,
-        rawLotsCount: 2,
-        verifiedBatchesCount: 1,
-        preservingBatchesCount: 1,
-      })
-    );
-    assert.equal(maturing.steps[4].status, 'Completed');
-    assert.equal(maturing.steps[5].status, 'In Progress');
-    assert.equal(maturing.steps[5].dependencyMet, true);
-    assert.equal(maturing.steps[6].status, 'Blocked');
-    assert.equal(maturing.steps[6].dependencyMet, false);
-    assert.match(maturing.steps[6].blockerReason ?? '', /Step 6/);
-    assert.equal(maturing.completedCount, 5);
-    assert.equal(maturing.overallProgressPct, 71.43);
+    assert.equal(status(o, 1), 'Action Required');
   });
 
-  it('marks 7/7 = 100% completed when QC approves stock and retains Customer Shop sync metrics', () => {
-    const completed = computeManufacturerWorkflowState(
-      baseInput({
-        totalPurchaseOrdersCount: 2,
-        receivedOrdersCount: 2,
-        rawAvailableKg: 45,
-        rawTotalAcceptedKg: 95,
-        rawLotsCount: 4,
-        verifiedBatchesCount: 2,
-        releasedBatchesCount: 1,
-        finishedSaleableJars: 80,
-        finishedSaleableKg: 40,
-        availableCatalogProductsCount: 54,
-        totalCatalogProductsCount: 56,
-        actualProductionOutputKg: 50,
-        plannedProductionKg: 50,
-      })
-    );
-    assert.equal(completed.completedCount, 7);
-    assert.equal(completed.overallProgressPct, 100);
-    assert.equal(completed.steps[6].status, 'Completed');
-    assert.match(completed.steps[6].metricSummary, /54\/56 live in shop/);
-    assert.equal(completed.metrics.availableCatalogProductsCount, 54);
-    assert.equal(completed.metrics.totalCatalogProductsCount, 56);
+  it('a request alone is Pending, not Completed', () => {
+    const o = computeManufacturerWorkflowState(baseInput({ pendingRequestsCount: 2 }));
+    assert.equal(status(o, 1), 'Pending');
   });
 
-  it('reports 6/7 = 85.71% when batches await final Quality Check approval', () => {
-    const awaitingQc = computeManufacturerWorkflowState(
+  it('step 2: Action Required while a delivery awaits confirmation; Completed only once a receipt exists', () => {
+    const waiting = computeManufacturerWorkflowState(
+      baseInput({ totalPurchaseOrdersCount: 1, dispatchedOrDeliveredOrdersCount: 1, awaitingReceivingCount: 1 })
+    );
+    assert.equal(status(waiting, 2), 'Action Required');
+    const notDispatched = computeManufacturerWorkflowState(baseInput({ totalPurchaseOrdersCount: 1 }));
+    assert.equal(status(notDispatched, 2), 'Pending');
+    const received = computeManufacturerWorkflowState(
+      baseInput({ totalPurchaseOrdersCount: 1, dispatchedOrDeliveredOrdersCount: 1, receiptsRecordedCount: 1 })
+    );
+    assert.equal(status(received, 2), 'Completed');
+  });
+
+  it('step 3: Blocked with no ledger lots; Completed only with usable stock and nothing low', () => {
+    assert.equal(status(computeManufacturerWorkflowState(baseInput()), 3), 'Blocked');
+    assert.equal(
+      status(computeManufacturerWorkflowState(baseInput({ rawLotsCount: 2, rawMaterialsInStockCount: 2 })), 3),
+      'Completed'
+    );
+    assert.equal(
+      status(
+        computeManufacturerWorkflowState(baseInput({ rawLotsCount: 2, rawMaterialsInStockCount: 2, lowStockMaterialsCount: 1 })),
+        3
+      ),
+      'Action Required'
+    );
+    assert.equal(
+      status(computeManufacturerWorkflowState(baseInput({ rawLotsCount: 2, rawMaterialsInStockCount: 0 })), 3),
+      'Action Required'
+    );
+  });
+
+  it('step 4: not complete without a verified recipe; not complete when an ingredient is short', () => {
+    const noRecipe = computeManufacturerWorkflowState(baseInput({ rawLotsCount: 1, rawMaterialsInStockCount: 1 }));
+    assert.equal(status(noRecipe, 4), 'Action Required');
+    const noRecipeNoStock = computeManufacturerWorkflowState(baseInput());
+    assert.equal(status(noRecipeNoStock, 4), 'Not Started', 'recipes are not urgent before any stock exists');
+    const short = computeManufacturerWorkflowState(
+      baseInput({ rawLotsCount: 1, rawMaterialsInStockCount: 1, approvedRecipesCount: 3, recipesMissingIngredientsCount: 1 })
+    );
+    assert.equal(status(short, 4), 'Action Required');
+    const ok = computeManufacturerWorkflowState(
+      baseInput({ rawLotsCount: 1, rawMaterialsInStockCount: 1, approvedRecipesCount: 3 })
+    );
+    assert.equal(status(ok, 4), 'Completed');
+    const noStock = computeManufacturerWorkflowState(baseInput({ approvedRecipesCount: 3 }));
+    assert.equal(status(noStock, 4), 'Blocked');
+  });
+
+  it('step 5 is blocked until step 4 is completed, then Pending (ready), In Progress, Completed', () => {
+    const blocked = computeManufacturerWorkflowState(baseInput({ rawLotsCount: 1, rawMaterialsInStockCount: 1 }));
+    assert.equal(status(blocked, 5), 'Blocked');
+    const ready = computeManufacturerWorkflowState(
+      baseInput({ rawLotsCount: 1, rawMaterialsInStockCount: 1, approvedRecipesCount: 1 })
+    );
+    assert.equal(status(ready, 5), 'Pending');
+    const running = computeManufacturerWorkflowState(
+      baseInput({ rawLotsCount: 1, rawMaterialsInStockCount: 1, approvedRecipesCount: 1, totalBatchesCount: 1, inProductionCount: 1 })
+    );
+    assert.equal(status(running, 5), 'In Progress');
+    const done = computeManufacturerWorkflowState(
+      baseInput({ rawLotsCount: 1, rawMaterialsInStockCount: 1, approvedRecipesCount: 1, totalBatchesCount: 1, preservingCount: 1 })
+    );
+    assert.equal(status(done, 5), 'Completed');
+  });
+
+  it('step 5 surfaces batches that were started without a verified recipe instead of hiding them', () => {
+    const o = computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, batchesWithoutRecipeCount: 1, qcPendingCount: 1 }));
+    const s5 = o.steps.find((s) => s.stepNumber === 5)!;
+    assert.match(s5.metricSummary, /without a verified recipe/);
+  });
+
+  it('step 6 progression: Blocked → Pending → In Progress → Action Required → Completed', () => {
+    assert.equal(status(computeManufacturerWorkflowState(baseInput()), 6), 'Blocked');
+    assert.equal(status(computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, inProductionCount: 1 })), 6), 'Pending');
+    assert.equal(status(computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, preservingCount: 1 })), 6), 'In Progress');
+    assert.equal(
+      status(computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, preservingCount: 1, preservationReadyCount: 1 })), 6),
+      'Action Required'
+    );
+    assert.equal(status(computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, qcPendingCount: 1 })), 6), 'Completed');
+  });
+
+  it('step 7: Blocked during preservation; Action Required at QC; Completed only with approved + finished stock record', () => {
+    const during = computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, preservingCount: 1 }));
+    assert.equal(status(during, 7), 'Blocked');
+    assert.match(during.steps[6].blockerReason ?? '', /Step 6/);
+    assert.equal(
+      status(computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, qcPendingCount: 1 })), 7),
+      'Action Required'
+    );
+    assert.equal(
+      status(computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, qcApprovedCount: 1 })), 7),
+      'Blocked',
+      'approved without a finished-stock record must not count as completed'
+    );
+    assert.equal(
+      status(
+        computeManufacturerWorkflowState(
+          baseInput({ totalBatchesCount: 1, qcApprovedCount: 1, finishedStockRecordsCount: 1, finishedSaleableJars: 40, finishedSaleableKg: 20 })
+        ),
+        7
+      ),
+      'Completed'
+    );
+    assert.equal(
+      status(computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, qcRejectedCount: 1 })), 7),
+      'Pending',
+      'a rejected batch never completes the step'
+    );
+  });
+});
+
+describe('Next action selection', () => {
+  it('picks the earliest step that needs the manufacturer', () => {
+    const o = computeManufacturerWorkflowState(
+      baseInput({ totalPurchaseOrdersCount: 1, dispatchedOrDeliveredOrdersCount: 1, awaitingReceivingCount: 1 })
+    );
+    assert.equal(o.currentStepNumber, 2);
+  });
+
+  it('empty account points to step 1', () => {
+    assert.equal(computeManufacturerWorkflowState(baseInput()).currentStepNumber, 1);
+  });
+
+  it('mirrors the live account: 1 received order, 1 lot, 1 batch awaiting QC, 0 verified recipes', () => {
+    const o = computeManufacturerWorkflowState(
       baseInput({
         totalPurchaseOrdersCount: 1,
-        receivedOrdersCount: 1,
-        rawAvailableKg: 35,
-        rawTotalAcceptedKg: 50,
-        rawLotsCount: 2,
-        verifiedBatchesCount: 1,
-        readyForQaCount: 1,
+        dispatchedOrDeliveredOrdersCount: 1,
+        receiptsRecordedCount: 1,
+        rawLotsCount: 1,
+        rawMaterialsInStockCount: 1,
+        totalBatchesCount: 1,
+        batchesWithoutRecipeCount: 1,
+        qcPendingCount: 1,
       })
     );
-    assert.equal(awaitingQc.completedCount, 6);
-    assert.equal(awaitingQc.overallProgressPct, 85.71);
-    assert.equal(awaitingQc.steps[6].status, 'Waiting for Approval');
-    assert.equal(awaitingQc.currentStepNumber, 7);
+    assert.deepEqual(
+      o.steps.map((s) => s.status),
+      ['Completed', 'Completed', 'Completed', 'Action Required', 'Completed', 'Completed', 'Action Required']
+    );
+    assert.equal(o.completedCount, 5);
+    assert.equal(o.currentStepNumber, 4, 'missing verified recipe is the earliest outstanding action');
+  });
+
+  it('all done = 7/7 and 100%', () => {
+    const o = computeManufacturerWorkflowState(
+      baseInput({
+        totalPurchaseOrdersCount: 1,
+        dispatchedOrDeliveredOrdersCount: 1,
+        receiptsRecordedCount: 1,
+        rawLotsCount: 1,
+        rawMaterialsInStockCount: 1,
+        approvedRecipesCount: 1,
+        totalBatchesCount: 1,
+        qcApprovedCount: 1,
+        finishedStockRecordsCount: 1,
+        finishedSaleableJars: 10,
+        finishedSaleableKg: 5,
+      })
+    );
+    assert.equal(o.completedCount, 7);
+    assert.equal(o.overallProgressPct, 100);
   });
 });

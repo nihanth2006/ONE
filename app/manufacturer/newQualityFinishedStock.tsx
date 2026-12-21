@@ -157,13 +157,13 @@ export default function NewQualityFinishedStockScreen() {
 
   return (
     <BurgundyCanvas style={styles.root}>
-      <TopBar title="7. Quality Check & Finished Stock" showBack />
+      <TopBar title="7. Quality Control & Finished Goods" showBack />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <NewWorkflowStepTopBanner stepNumber={7} refreshKey={workflowTick} />
         <View style={[styles.heroCard, WebGlassStyle.elevated(24)]}>
           <FrostedBackdrop intensity={28} variant="elevated" highlightOpacity={0.24} />
           <Text style={styles.heroKicker}>FINAL STEP · STEP 7 OF 7</Text>
-          <Text style={styles.heroTitle}>Quality Check & Finished Stock</Text>
+          <Text style={styles.heroTitle}>Quality Control & Finished Goods</Text>
           <Text style={styles.heroSub}>
             Check matured batches and enter real jar counts. Once approved, jars are automatically synced to the customer shop.
           </Text>

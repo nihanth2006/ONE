@@ -365,7 +365,7 @@ export default function ManufacturerInventoryTabScreen() {
             <EmptyState
               icon="cube-outline"
               title="No Finished Pickle Lots Yet"
-              description="Approve matured batches in Quality Check & Finished Stock (Step 7) to release finished pickle inventory."
+              description="Approve matured batches in Quality Control & Finished Goods (Step 7) to release finished pickle inventory."
               actionLabel="Open Quality Check"
               onAction={() => router.push('/manufacturer/newQualityFinishedStock')}
             />

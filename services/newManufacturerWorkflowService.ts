@@ -1,12 +1,10 @@
 import { supabase } from '@/lib/supabase';
 import { fetchManufacturerAnalyticsDashboard } from './newManufacturerAnalyticsService';
-import { newBatchService } from './newBatchService';
-import { newPhase1InventoryService } from './newPhase1InventoryService';
-import { newSupplierHubService } from './newSupplierHubService';
 import { newMfgBackend } from './newMfgBackendService';
 import {
   computeManufacturerWorkflowState,
   ManufacturerWorkflowOverview,
+  WorkflowDerivationInput,
 } from './newManufacturerWorkflowRules';
 
 export {
@@ -21,127 +19,103 @@ export type {
   WorkflowStepStatus,
 } from './newManufacturerWorkflowRules';
 
+const num = (v: unknown): number => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+
+/** Pure mapping from the `new_manufacturer_dashboard()` payload to workflow input (unit-testable). */
+export function mapDashboardToWorkflowInput(
+  dash: Record<string, any>,
+  extras: {
+    rawAvailableKg?: number;
+    rawReservedKg?: number;
+    availableCatalogProductsCount?: number;
+    totalCatalogProductsCount?: number;
+    actualProductionOutputKg?: number;
+    plannedProductionKg?: number;
+    finishedSaleableKg?: number;
+  } = {}
+): WorkflowDerivationInput {
+  const po: Record<string, number> = dash.purchaseOrders ?? {};
+  const batches: Record<string, number> = dash.batches ?? {};
+  const dispatchedOrDelivered =
+    num(po.DISPATCHED) + num(po.PARTIALLY_RECEIVED) + num(po.RECEIVED) + num(po.CLOSED);
+  return {
+    pendingRequestsCount: num(dash.pendingRequests),
+    pendingPaymentsCount: num(dash.pendingPayments),
+    paidAwaitingDispatchCount: num(dash.paidAwaitingDispatch),
+    totalPurchaseOrdersCount: num(dash.totalPurchaseOrders),
+    dispatchedOrDeliveredOrdersCount: dispatchedOrDelivered,
+    awaitingReceivingCount: num(dash.awaitingReceiving),
+    receiptsRecordedCount: num(dash.receiptsRecorded),
+    rawMaterialsInStockCount: num(dash.rawMaterialsInStock),
+    rawLotsCount: num(dash.rawLotsRecorded),
+    lowStockMaterialsCount: num(dash.lowStockMaterials),
+    rawAvailableKg: num(extras.rawAvailableKg),
+    rawReservedKg: num(extras.rawReservedKg),
+    approvedRecipesCount: num(dash.approvedRecipes),
+    recipesMissingIngredientsCount: num(dash.recipesMissingIngredients),
+    totalBatchesCount: num(dash.totalBatches),
+    batchesWithoutRecipeCount: num(dash.batchesWithoutRecipe),
+    inProductionCount: num(batches.IN_PRODUCTION),
+    preservingCount: num(batches.MATURING),
+    preservationReadyCount: num(dash.preservationReady),
+    qcPendingCount: num(dash.qcPending),
+    qcApprovedCount: num(batches.QC_APPROVED),
+    qcRejectedCount: num(batches.QC_REJECTED),
+    finishedStockRecordsCount: num(dash.finishedStockRecords),
+    finishedSaleableJars: num(dash.sellableJars),
+    finishedSaleableKg: num(extras.finishedSaleableKg),
+    availableCatalogProductsCount: num(extras.availableCatalogProductsCount),
+    totalCatalogProductsCount: num(extras.totalCatalogProductsCount),
+    actualProductionOutputKg: num(extras.actualProductionOutputKg),
+    plannedProductionKg: num(extras.plannedProductionKg),
+  };
+}
+
+const EMPTY_INPUT: WorkflowDerivationInput = mapDashboardToWorkflowInput({});
+
 /**
- * Queries real Manufacturer procurement, inventory, recipes, production,
- * preservation, QA, and Customer Shop availability metrics from Supabase.
+ * Reads real manufacturer figures from Supabase (`new_manufacturer_dashboard` RPC, which is RLS/ownership
+ * scoped to the signed-in manufacturer). If the RPC fails the overview is flagged `source: 'fallback'`
+ * and the UI says live status is unavailable — it never presents zeros as real data.
  */
 export async function fetchManufacturerWorkflowOverview(): Promise<ManufacturerWorkflowOverview> {
   try {
-    const [analyticsRes, receivingQueue, verifiedBatches, reqRes] = await Promise.all([
-      fetchManufacturerAnalyticsDashboard({ preset: 'all' }).catch(() => null),
-      newPhase1InventoryService.getReceivingQueue().catch(() => []),
-      newBatchService.fetchAllBatches().catch(() => []),
-      newSupplierHubService.getManufacturerRequirements().catch(() => null),
-    ]);
+    const dash: Record<string, any> = await newMfgBackend.dashboard();
 
-    // Real figures from the new backend (no legacy tables, no invented numbers).
-    const dash: Record<string, any> = await newMfgBackend.dashboard().catch(() => ({}));
-    const dashBatches: Record<string, number> = dash.batches ?? {};
-    const userBatches: any[] = [];
-    const userPreservations: any[] = [];
-    let catalogAvailableCount = 0;
-    let catalogTotalCount = 0;
+    const analyticsRes = await fetchManufacturerAnalyticsDashboard({ preset: 'all' }).catch(() => null);
+    const kpis = analyticsRes?.ok && analyticsRes.dashboard ? analyticsRes.dashboard.kpis : null;
+
+    let catalogAvailable = 0;
+    let catalogTotal = 0;
     if (supabase) {
-      const { data: cData } = await supabase.from('customer_products').select('id, is_available, manual_out_of_stock');
-      if (Array.isArray(cData) && cData.length > 0) {
-        catalogTotalCount = cData.length;
-        catalogAvailableCount = cData.filter((p: any) => p.is_available !== false && !p.manual_out_of_stock).length;
+      const { data } = await supabase
+        .from('customer_products')
+        .select('id, is_available, manual_out_of_stock');
+      if (Array.isArray(data)) {
+        catalogTotal = data.length;
+        catalogAvailable = data.filter((p: any) => p.is_available !== false && !p.manual_out_of_stock).length;
       }
     }
 
-    const kpis = analyticsRes?.ok && analyticsRes.dashboard ? analyticsRes.dashboard.kpis : null;
-    const rawReqs = reqRes?.ok && Array.isArray(reqRes.requirements) ? reqRes.requirements : [];
-    const openReqs = rawReqs.filter((r) => r.status === 'pending').length;
-    const acceptedReqs = rawReqs.filter(
-      (r) => r.status === 'confirmed' || r.status === 'fulfilled'
-    ).length;
-
-    const awaitingReceivingCount = receivingQueue.filter(
-      (o) => o.canInspectAndReceive || o.canConfirmArrival || o.canConfirmPo
-    ).length;
-    const receivedOrdersCount = receivingQueue.filter((o) => {
-      const st = String(o.status || '').toUpperCase();
-      return st === 'RECEIVED' || st === 'COMPLETED' || Number(o.acceptedQuantity ?? 0) > 0;
-    }).length;
-
-    const activeBatchesCount = Number(dashBatches.IN_PRODUCTION ?? 0);
-    const preservingCount = Number(dashBatches.MATURING ?? 0);
-    const readyForQaCount = Number(dash.qcPending ?? 0);
-    const releasedCount = Number(dashBatches.QC_APPROVED ?? 0);
-    const completedBatchesCount = readyForQaCount + releasedCount + Number(dashBatches.QC_REJECTED ?? 0);
-    const plannedKg = 0;
-    const actualKg = 0;
-    const finishedSaleableJars = Number(dash.sellableJars ?? 0);
-
-    const rawAvailableKg = kpis?.rawInventory.availableKg ?? 0;
-    const rawReservedKg = kpis?.rawInventory.reservedKg ?? 0;
-    const rawTotalAcceptedKg = kpis?.rawInventory.totalAcceptedKg ?? 0;
-    const rawLotsCount =
-      analyticsRes?.ok && analyticsRes.dashboard
-        ? analyticsRes.dashboard.rawInventory.rows.length
-        : 0;
-    const finishedSaleableKg = kpis?.finishedGoods.saleableStockKg ?? 0;
-
     return computeManufacturerWorkflowState(
-      {
-        openRequirementsCount: openReqs,
-        acceptedRequirementsCount: acceptedReqs,
-        totalPurchaseOrdersCount: Math.max(
-          receivingQueue.filter((o) => o.hasPurchaseOrder).length,
-          kpis?.procurement.activeOrderCount ?? 0
-        ),
-        awaitingReceivingCount,
-        receivedOrdersCount,
-        rawAvailableKg,
-        rawReservedKg,
-        rawTotalAcceptedKg,
-        rawLotsCount,
-        lowStockIngredientCount: kpis?.rawInventory.lowStockIngredientCount ?? 0,
-        verifiedBatchesCount: verifiedBatches.length,
-        activeProductionBatchesCount: activeBatchesCount,
-        completedProductionBatchesCount: completedBatchesCount,
-        preservingBatchesCount: preservingCount,
-        readyForQaCount,
-        releasedBatchesCount: releasedCount,
-        finishedSaleableJars,
-        finishedSaleableKg,
+      mapDashboardToWorkflowInput(dash, {
+        rawAvailableKg: kpis?.rawInventory.availableKg,
+        rawReservedKg: kpis?.rawInventory.reservedKg,
+        finishedSaleableKg: kpis?.finishedGoods.saleableStockKg,
         availableCatalogProductsCount:
           kpis?.finishedGoods != null
             ? Math.max(0, kpis.finishedGoods.totalCatalogProducts - kpis.finishedGoods.outOfStockProductCount)
-            : catalogAvailableCount,
-        totalCatalogProductsCount: kpis?.finishedGoods.totalCatalogProducts ?? catalogTotalCount,
-        actualProductionOutputKg: kpis?.production.actualProductionOutputKg ?? actualKg,
-        plannedProductionKg: kpis?.production.plannedProductionKg ?? plannedKg,
-      },
+            : catalogAvailable,
+        totalCatalogProductsCount: kpis?.finishedGoods.totalCatalogProducts ?? catalogTotal,
+        actualProductionOutputKg: kpis?.production.actualProductionOutputKg,
+        plannedProductionKg: kpis?.production.plannedProductionKg,
+      }),
       'supabase'
     );
   } catch {
-    return computeManufacturerWorkflowState(
-      {
-        openRequirementsCount: 0,
-        acceptedRequirementsCount: 0,
-        totalPurchaseOrdersCount: 0,
-        awaitingReceivingCount: 0,
-        receivedOrdersCount: 0,
-        rawAvailableKg: 0,
-        rawReservedKg: 0,
-        rawTotalAcceptedKg: 0,
-        rawLotsCount: 0,
-        lowStockIngredientCount: 0,
-        verifiedBatchesCount: 0,
-        activeProductionBatchesCount: 0,
-        completedProductionBatchesCount: 0,
-        preservingBatchesCount: 0,
-        readyForQaCount: 0,
-        releasedBatchesCount: 0,
-        finishedSaleableJars: 0,
-        finishedSaleableKg: 0,
-        availableCatalogProductsCount: 0,
-        totalCatalogProductsCount: 56,
-        actualProductionOutputKg: 0,
-        plannedProductionKg: 0,
-      },
-      'fallback'
-    );
+    return computeManufacturerWorkflowState(EMPTY_INPUT, 'fallback');
   }
 }

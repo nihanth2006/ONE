@@ -137,7 +137,7 @@ export default function NewManufacturerSupplierHubScreen() {
 
   return (
     <BurgundyCanvas style={styles.root}>
-      <TopBar title="1. Supplier Request" showBack />
+      <TopBar title="1. Supplier Hub & Procurement" showBack />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <NewWorkflowStepTopBanner stepNumber={1} />
         <View style={[styles.heroCard, WebGlassStyle.elevated(24)]}>

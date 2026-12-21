@@ -196,7 +196,7 @@ export default function ManufacturerDashboardScreen() {
               <Text style={styles.activeStepName} numberOfLines={1}>
                 {currentStep
                   ? `${currentStep.stepNumber}. ${currentStep.title}`
-                  : '1. Supplier Request'}
+                  : '1. Supplier Hub & Procurement'}
               </Text>
               <View
                 style={[

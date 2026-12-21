@@ -31,9 +31,9 @@ interface TopBannerProps {
 
 const PREREQUISITE_STEP_FOR: Record<WorkflowStepNumber, { label: string; route: string } | null> = {
   1: null,
-  2: { label: 'Go to Step 1: Supplier Request', route: '/manufacturer/newSupplierHub' },
+  2: { label: 'Go to Step 1: Supplier Hub & Procurement', route: '/manufacturer/newSupplierHub' },
   3: { label: 'Go to Step 2: Material Receiving', route: '/manufacturer/newMaterialReceiving' },
-  4: { label: 'Open Step 4: Select Recipe', route: '/manufacturer/newRecipeManagement' },
+  4: { label: 'Open Step 4: Recipe & Ingredient Validation', route: '/manufacturer/newRecipeManagement' },
   5: { label: 'Start New Batch', route: '/manufacturer/newBatchRecipeVerification' },
   6: { label: 'Go to Step 5: Production', route: '/manufacturer/newProductionManagement' },
   7: { label: 'Go to Step 6: Preservation', route: '/manufacturer/newPreservationManagement' },

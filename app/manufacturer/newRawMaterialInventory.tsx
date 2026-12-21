@@ -141,7 +141,7 @@ export default function NewRawMaterialInventoryScreen() {
             </View>
           ))}
         </View>
-        <NewWorkflowStepFooter stepNumber={3} continueLabel="Next: Select Pickle Recipe" />
+        <NewWorkflowStepFooter stepNumber={3} continueLabel="Next: Recipe & Ingredient Validation" />
       </ScrollView>
     </BurgundyCanvas>
   );

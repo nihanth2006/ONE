@@ -1,10 +1,25 @@
+/**
+ * Manufacturer 7-step workflow — pure derivation of step status from real Supabase counters.
+ *
+ * A step is "Completed" only when the backend record that proves it exists
+ * (a dispatched order, a saved receiving record, ledger-backed stock, a verified recipe with enough
+ * ingredients, a production batch, a finished preservation, an approved finished-stock record).
+ * Opening a screen or pressing a button never completes a step.
+ *
+ * Status meaning (plain language):
+ *  - Not Started      nothing has happened in this step yet and nothing is waiting on it
+ *  - Pending          waiting for someone else (supplier) or ready to be started by you
+ *  - In Progress      work is under way
+ *  - Action Required  you must do something now
+ *  - Completed        the backend record for this step exists and nothing is outstanding
+ *  - Blocked          an earlier step is incomplete; the reason is shown
+ */
 export type WorkflowStepStatus =
   | 'Not Started'
-  | 'Ready to Start'
+  | 'Pending'
   | 'In Progress'
-  | 'Waiting for Approval'
-  | 'Completed'
   | 'Action Required'
+  | 'Completed'
   | 'Blocked';
 
 export type WorkflowStepNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -28,9 +43,14 @@ export interface WorkflowStepState {
     | 'quality';
   status: WorkflowStepStatus;
   progressPct: number;
+  /** One short factual line built only from real counters. */
   metricSummary: string;
+  /** True when every earlier step this one depends on is satisfied. */
   dependencyMet: boolean;
+  /** Plain-language reason, set whenever status is Blocked. */
   blockerReason: string | null;
+  /** Plain-language sentence telling the manufacturer what to do here. */
+  nextActionText: string;
   actionLabel: string;
 }
 
@@ -48,9 +68,12 @@ export interface ManufacturerWorkflowOverview {
     rawReservedKg: number;
     rawLotsCount: number;
     pendingMaterialRequestsCount: number;
+    pendingPaymentsCount: number;
+    paidAwaitingDispatchCount: number;
     openPurchaseOrdersCount: number;
     readyToReceiveCount: number;
     verifiedRecipesCount: number;
+    recipesMissingIngredientsCount: number;
     activeProductionBatchesCount: number;
     completedProductionBatchesCount: number;
     preservingBatchesCount: number;
@@ -64,25 +87,39 @@ export interface ManufacturerWorkflowOverview {
   source: 'supabase' | 'fallback';
 }
 
+/** Every field is a count/sum read from Supabase. Nothing here is a default sample value. */
 export interface WorkflowDerivationInput {
-  openRequirementsCount: number;
-  acceptedRequirementsCount: number;
-  totalPurchaseOrdersCount: number;
+  // Step 1 — procurement
+  pendingRequestsCount: number; // requests waiting for supplier / in discussion
+  pendingPaymentsCount: number; // payment requests the manufacturer has not paid yet
+  paidAwaitingDispatchCount: number; // paid/credit orders the supplier is still preparing
+  totalPurchaseOrdersCount: number; // non-cancelled orders
+  dispatchedOrDeliveredOrdersCount: number; // orders the supplier has dispatched (or later)
+  // Step 2 — receiving
   awaitingReceivingCount: number;
-  receivedOrdersCount: number;
+  receiptsRecordedCount: number;
+  // Step 3 — raw stock (ledger-backed lots)
+  rawMaterialsInStockCount: number;
+  rawLotsCount: number;
+  lowStockMaterialsCount: number;
   rawAvailableKg: number;
   rawReservedKg: number;
-  rawTotalAcceptedKg: number;
-  rawLotsCount: number;
-  lowStockIngredientCount: number;
-  verifiedBatchesCount: number;
-  activeProductionBatchesCount: number;
-  completedProductionBatchesCount: number;
-  preservingBatchesCount: number;
-  readyForQaCount: number;
-  releasedBatchesCount: number;
+  // Step 4 — recipes
+  approvedRecipesCount: number;
+  recipesMissingIngredientsCount: number;
+  // Step 5–7 — batches (counts by status)
+  totalBatchesCount: number;
+  batchesWithoutRecipeCount: number;
+  inProductionCount: number; // IN_PRODUCTION
+  preservingCount: number; // MATURING
+  preservationReadyCount: number; // MATURING and maturation period is over
+  qcPendingCount: number; // QC_PENDING + NEEDS_REVIEW
+  qcApprovedCount: number;
+  qcRejectedCount: number;
+  finishedStockRecordsCount: number;
   finishedSaleableJars: number;
   finishedSaleableKg: number;
+  // Customer shop (info only)
   availableCatalogProductsCount: number;
   totalCatalogProductsCount: number;
   actualProductionOutputKg: number;
@@ -100,10 +137,10 @@ export const WORKFLOW_STEP_DEFINITIONS: ReadonlyArray<{
 }> = [
   {
     stepNumber: 1,
-    id: 'supplier-request',
-    title: 'Supplier Request',
-    shortTitle: 'Supplier Request',
-    description: 'Order raw ingredients and spices from verified suppliers.',
+    id: 'supplier-hub-procurement',
+    title: 'Supplier Hub & Procurement',
+    shortTitle: 'Procurement',
+    description: 'Request materials, agree the price in chat, pay, and track supplier dispatch.',
     route: '/manufacturer/newSupplierHub',
     illustrationKey: 'supplier',
   },
@@ -111,8 +148,8 @@ export const WORKFLOW_STEP_DEFINITIONS: ReadonlyArray<{
     stepNumber: 2,
     id: 'material-receiving',
     title: 'Material Receiving',
-    shortTitle: 'Material Receiving',
-    description: 'Check incoming deliveries and record accepted quantities.',
+    shortTitle: 'Receiving',
+    description: 'Confirm what actually arrived. Only the received quantity goes into stock.',
     route: '/manufacturer/newMaterialReceiving',
     illustrationKey: 'receiving',
   },
@@ -121,16 +158,16 @@ export const WORKFLOW_STEP_DEFINITIONS: ReadonlyArray<{
     id: 'raw-material-stock',
     title: 'Raw Material Stock',
     shortTitle: 'Raw Stock',
-    description: 'View usable raw ingredients and track expiry dates.',
+    description: 'See available raw materials, what was received and used, and the stock ledger.',
     route: '/manufacturer/newRawMaterialInventory',
     illustrationKey: 'raw_stock',
   },
   {
     stepNumber: 4,
-    id: 'select-pickle-recipe',
-    title: 'Select Pickle Recipe',
-    shortTitle: 'Select Recipe',
-    description: 'Choose your pickle recipe and check preparation steps.',
+    id: 'recipe-ingredient-validation',
+    title: 'Recipe & Ingredient Validation',
+    shortTitle: 'Recipe Check',
+    description: 'Pick a pickle, use its verified recipe, and check you have enough ingredients.',
     route: '/manufacturer/newRecipeManagement',
     illustrationKey: 'recipe',
   },
@@ -139,7 +176,7 @@ export const WORKFLOW_STEP_DEFINITIONS: ReadonlyArray<{
     id: 'production-verification',
     title: 'Production & Verification',
     shortTitle: 'Production',
-    description: 'Start a batch, verify ingredients, and record output.',
+    description: 'Verify the recipe and stock, start the batch, and use up the raw materials.',
     route: '/manufacturer/newProductionManagement',
     illustrationKey: 'production',
   },
@@ -148,332 +185,425 @@ export const WORKFLOW_STEP_DEFINITIONS: ReadonlyArray<{
     id: 'preservation-maturation',
     title: 'Preservation & Maturation',
     shortTitle: 'Preservation',
-    description: 'Rest sealed batches until maturation is complete.',
+    description: 'Keep each batch maturing until its minimum preservation period is complete.',
     route: '/manufacturer/newPreservationManagement',
     illustrationKey: 'preservation',
   },
   {
     stepNumber: 7,
-    id: 'quality-finished-stock',
-    title: 'Quality Check & Finished Stock',
+    id: 'quality-control-finished-goods',
+    title: 'Quality Control & Finished Goods',
     shortTitle: 'Quality & Stock',
-    description: 'Approve finished jars so they go live in the customer shop.',
+    description: 'Record quality and quantities, approve the batch, and release finished stock.',
     route: '/manufacturer/newQualityFinishedStock',
     illustrationKey: 'quality',
   },
 ];
 
-/**
- * Exact 7-step completion percentage rounded to 2 decimal places:
- * 0/7 = 0%, 1/7 = 14.29%, 2/7 = 28.57%, 3/7 = 42.86%,
- * 4/7 = 57.14%, 5/7 = 71.43%, 6/7 = 85.71%, 7/7 = 100%.
- */
+/** Exact completion percentage rounded to 2 decimals: 1/7 = 14.29 … 7/7 = 100. */
 export function computeOverallWorkflowPercent(completedCount: number): number {
   const clamped = Math.max(0, Math.min(TOTAL_WORKFLOW_STEPS, Math.floor(completedCount)));
   return Math.round((clamped / TOTAL_WORKFLOW_STEPS) * 10000) / 100;
 }
 
-/**
- * Pure, deterministic derivation of the 7-Step Manufacturer Workflow status,
- * exact /7 progress percentage, dependency locks, and next recommended action.
- *
- * Customer Explore stock sync stays active automatically via Supabase triggers
- * when finished jars are approved in Step 7 (no separate Step 8 stage).
- */
+type StepResult = Pick<
+  WorkflowStepState,
+  'status' | 'progressPct' | 'metricSummary' | 'dependencyMet' | 'blockerReason' | 'nextActionText' | 'actionLabel'
+>;
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+function deriveStep1(i: WorkflowDerivationInput): StepResult {
+  const base = { dependencyMet: true, blockerReason: null };
+  if (i.pendingPaymentsCount > 0) {
+    return {
+      ...base,
+      status: 'Action Required',
+      progressPct: 55,
+      metricSummary: `${plural(i.pendingPaymentsCount, 'payment request')} waiting for you to pay`,
+      nextActionText: 'Open Business Chat and press Pay Now on the supplier\'s payment request.',
+      actionLabel: 'Pay Supplier',
+    };
+  }
+  if (i.dispatchedOrDeliveredOrdersCount > 0) {
+    const open =
+      i.paidAwaitingDispatchCount > 0
+        ? ` · ${plural(i.paidAwaitingDispatchCount, 'order')} being prepared`
+        : '';
+    return {
+      ...base,
+      status: 'Completed',
+      progressPct: 100,
+      metricSummary: `${plural(i.dispatchedOrDeliveredOrdersCount, 'order')} dispatched by supplier${open}`,
+      nextActionText: 'Order more materials whenever stock runs low.',
+      actionLabel: 'Order More',
+    };
+  }
+  if (i.totalPurchaseOrdersCount > 0) {
+    return {
+      ...base,
+      status: 'In Progress',
+      progressPct: i.paidAwaitingDispatchCount > 0 ? 75 : 50,
+      metricSummary:
+        i.paidAwaitingDispatchCount > 0
+          ? `${plural(i.paidAwaitingDispatchCount, 'paid order')} — supplier is preparing`
+          : `${plural(i.totalPurchaseOrdersCount, 'order')} awaiting payment`,
+      nextActionText:
+        i.paidAwaitingDispatchCount > 0
+          ? 'Wait for the supplier to dispatch. You will be notified.'
+          : 'Agree the price in chat; the supplier will send a payment request.',
+      actionLabel: 'Open Orders',
+    };
+  }
+  if (i.pendingRequestsCount > 0) {
+    return {
+      ...base,
+      status: 'Pending',
+      progressPct: 25,
+      metricSummary: `${plural(i.pendingRequestsCount, 'request')} waiting for supplier`,
+      nextActionText: 'Open Business Chat with the supplier to agree quantity and price.',
+      actionLabel: 'Open Chat',
+    };
+  }
+  return {
+    ...base,
+    status: 'Not Started',
+    progressPct: 0,
+    metricSummary: 'No supplier requests yet',
+    nextActionText: 'Choose a raw material in Supplier Hub and send a request.',
+    actionLabel: 'Open Suppliers',
+  };
+}
+
+function deriveStep2(i: WorkflowDerivationInput): StepResult {
+  if (i.awaitingReceivingCount > 0) {
+    return {
+      status: 'Action Required',
+      progressPct: i.receiptsRecordedCount > 0 ? 65 : 45,
+      metricSummary: `${plural(i.awaitingReceivingCount, 'delivery', 'deliveries')} ready to check in`,
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'Enter the quantity that actually arrived and press Confirm Received.',
+      actionLabel: 'Check Deliveries',
+    };
+  }
+  if (i.receiptsRecordedCount > 0) {
+    return {
+      status: 'Completed',
+      progressPct: 100,
+      metricSummary: `${plural(i.receiptsRecordedCount, 'delivery', 'deliveries')} received and recorded`,
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'Nothing waiting. New deliveries appear here once the supplier dispatches.',
+      actionLabel: 'View Receipts',
+    };
+  }
+  if (i.totalPurchaseOrdersCount > 0) {
+    return {
+      status: 'Pending',
+      progressPct: 20,
+      metricSummary: 'Waiting for the supplier to dispatch',
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'The supplier has not dispatched yet. Nothing to receive.',
+      actionLabel: 'View Step 2',
+    };
+  }
+  return {
+    status: 'Blocked',
+    progressPct: 0,
+    metricSummary: 'Needs a supplier order first',
+    dependencyMet: false,
+    blockerReason: 'Place and pay for a supplier order in Step 1; deliveries appear here after dispatch.',
+    nextActionText: 'Complete Step 1 first.',
+    actionLabel: 'View Step 2',
+  };
+}
+
+function deriveStep3(i: WorkflowDerivationInput): StepResult {
+  if (i.rawLotsCount === 0) {
+    return {
+      status: 'Blocked',
+      progressPct: 0,
+      metricSummary: 'No stock recorded yet',
+      dependencyMet: false,
+      blockerReason: 'Stock is added only when you confirm a delivery in Step 2 (or record counted opening stock).',
+      nextActionText: 'Confirm a delivery in Step 2 first.',
+      actionLabel: 'View Raw Stock',
+    };
+  }
+  if (i.rawMaterialsInStockCount === 0) {
+    return {
+      status: 'Action Required',
+      progressPct: 25,
+      metricSummary: 'All recorded stock has been used',
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'Order and receive more raw material (Steps 1–2).',
+      actionLabel: 'View Raw Stock',
+    };
+  }
+  if (i.lowStockMaterialsCount > 0) {
+    return {
+      status: 'Action Required',
+      progressPct: 80,
+      metricSummary: `${plural(i.rawMaterialsInStockCount, 'material')} in stock · ${i.lowStockMaterialsCount} low`,
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'Some materials are below their minimum. Order more in Step 1.',
+      actionLabel: 'View Raw Stock',
+    };
+  }
+  return {
+    status: 'Completed',
+    progressPct: 100,
+    metricSummary: `${plural(i.rawMaterialsInStockCount, 'material')} in stock · ${plural(i.rawLotsCount, 'lot')}`,
+    dependencyMet: true,
+    blockerReason: null,
+    nextActionText: 'Stock is healthy. Review the ledger any time.',
+    actionLabel: 'View Raw Stock',
+  };
+}
+
+function deriveStep4(i: WorkflowDerivationInput): StepResult {
+  if (i.approvedRecipesCount === 0) {
+    // A recipe can be submitted at any time, but it only becomes urgent once there is stock to produce from.
+    const urgent = i.rawMaterialsInStockCount > 0;
+    return {
+      status: urgent ? 'Action Required' : 'Not Started',
+      progressPct: 0,
+      metricSummary: 'No verified recipe available yet',
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText:
+        'Production needs a verified recipe (approved ingredient quantities and maturation period). Open Recipe Management, save the recipe and submit it for approval.',
+      actionLabel: 'Open Recipes',
+    };
+  }
+  if (i.rawMaterialsInStockCount === 0) {
+    return {
+      status: 'Blocked',
+      progressPct: 20,
+      metricSummary: `${plural(i.approvedRecipesCount, 'verified recipe')} · no raw stock`,
+      dependencyMet: false,
+      blockerReason: 'There is no raw material in stock to check against. Receive stock in Steps 2–3 first.',
+      nextActionText: 'Receive raw materials first.',
+      actionLabel: 'Open Recipes',
+    };
+  }
+  if (i.recipesMissingIngredientsCount > 0) {
+    return {
+      status: 'Action Required',
+      progressPct: 60,
+      metricSummary: `${i.recipesMissingIngredientsCount} of ${i.approvedRecipesCount} verified recipes lack an ingredient`,
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'Open a recipe to see which ingredient is short, then order it in Step 1.',
+      actionLabel: 'Check Ingredients',
+    };
+  }
+  return {
+    status: 'Completed',
+    progressPct: 100,
+    metricSummary: `${plural(i.approvedRecipesCount, 'verified recipe')} with ingredients available`,
+    dependencyMet: true,
+    blockerReason: null,
+    nextActionText: 'Pick a pickle and start production in Step 5.',
+    actionLabel: 'Browse Recipes',
+  };
+}
+
+function deriveStep5(i: WorkflowDerivationInput, s4: StepResult): StepResult {
+  const flag =
+    i.batchesWithoutRecipeCount > 0
+      ? ` · ${i.batchesWithoutRecipeCount} started without a verified recipe`
+      : '';
+  if (i.inProductionCount > 0) {
+    return {
+      status: 'In Progress',
+      progressPct: 65,
+      metricSummary: `${plural(i.inProductionCount, 'batch', 'batches')} in production${flag}`,
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'Finish the batch to move it into preservation.',
+      actionLabel: 'Open Production',
+    };
+  }
+  if (i.totalBatchesCount > 0) {
+    return {
+      status: 'Completed',
+      progressPct: 100,
+      metricSummary: `${plural(i.totalBatchesCount, 'batch', 'batches')} produced${flag}`,
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'Start another batch whenever you are ready.',
+      actionLabel: 'Start Batch',
+    };
+  }
+  if (s4.status !== 'Completed') {
+    return {
+      status: 'Blocked',
+      progressPct: 0,
+      metricSummary: 'Needs a verified recipe and enough ingredients',
+      dependencyMet: false,
+      blockerReason:
+        i.approvedRecipesCount === 0
+          ? 'There is no verified recipe yet. Submit a recipe for approval in Step 4.'
+          : s4.blockerReason ?? 'Step 4 must show enough ingredients for a verified recipe before a batch can start.',
+      nextActionText: 'Complete Step 4 first.',
+      actionLabel: 'Open Production',
+    };
+  }
+  return {
+    status: 'Pending',
+    progressPct: 15,
+    metricSummary: 'Ready to start your first batch',
+    dependencyMet: true,
+    blockerReason: null,
+    nextActionText: 'Select a pickle, enter the quantity and press Verify & Start Production.',
+    actionLabel: 'Start Batch',
+  };
+}
+
+function deriveStep6(i: WorkflowDerivationInput): StepResult {
+  if (i.totalBatchesCount === 0) {
+    return {
+      status: 'Blocked',
+      progressPct: 0,
+      metricSummary: 'No batch to preserve yet',
+      dependencyMet: false,
+      blockerReason: 'Start a production batch in Step 5 first.',
+      nextActionText: 'Complete Step 5 first.',
+      actionLabel: 'Open Preservation',
+    };
+  }
+  if (i.preservationReadyCount > 0) {
+    return {
+      status: 'Action Required',
+      progressPct: 85,
+      metricSummary: `${plural(i.preservationReadyCount, 'batch', 'batches')} finished maturing`,
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'Press Mark Preservation Completed to send the batch to quality check.',
+      actionLabel: 'Complete Preservation',
+    };
+  }
+  if (i.preservingCount > 0) {
+    return {
+      status: 'In Progress',
+      progressPct: 55,
+      metricSummary: `${plural(i.preservingCount, 'batch', 'batches')} maturing`,
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'Wait until the minimum preservation period is over.',
+      actionLabel: 'Open Preservation',
+    };
+  }
+  if (i.qcPendingCount + i.qcApprovedCount + i.qcRejectedCount > 0) {
+    return {
+      status: 'Completed',
+      progressPct: 100,
+      metricSummary: `${plural(i.qcPendingCount + i.qcApprovedCount + i.qcRejectedCount, 'batch', 'batches')} completed preservation`,
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'Nothing waiting in preservation.',
+      actionLabel: 'View Preservation',
+    };
+  }
+  return {
+    status: 'Pending',
+    progressPct: 20,
+    metricSummary: 'Batch is still in production',
+    dependencyMet: true,
+    blockerReason: null,
+    nextActionText: 'Finish production; preservation starts after that.',
+    actionLabel: 'Open Preservation',
+  };
+}
+
+function deriveStep7(i: WorkflowDerivationInput): StepResult {
+  const shop =
+    i.availableCatalogProductsCount > 0
+      ? ` · ${i.availableCatalogProductsCount}/${i.totalCatalogProductsCount} pickles live in shop`
+      : '';
+  if (i.qcPendingCount > 0) {
+    return {
+      status: 'Action Required',
+      progressPct: 55,
+      metricSummary: `${plural(i.qcPendingCount, 'batch', 'batches')} waiting for quality check`,
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'Record quantities and quality, then approve to release finished stock.',
+      actionLabel: 'Inspect Batch',
+    };
+  }
+  if (i.qcApprovedCount > 0 && i.finishedStockRecordsCount > 0) {
+    return {
+      status: 'Completed',
+      progressPct: 100,
+      metricSummary: `${i.finishedSaleableJars} jars (${i.finishedSaleableKg.toFixed(1)} kg) in finished stock${shop}`,
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'Finished stock is released. Check availability any time.',
+      actionLabel: 'View Finished Stock',
+    };
+  }
+  if (i.qcRejectedCount > 0) {
+    return {
+      status: 'Pending',
+      progressPct: 20,
+      metricSummary: `${plural(i.qcRejectedCount, 'batch', 'batches')} rejected · no stock released`,
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'Rejected batches never enter finished stock.',
+      actionLabel: 'View Finished Stock',
+    };
+  }
+  return {
+    status: 'Blocked',
+    progressPct: 0,
+    metricSummary: i.preservingCount > 0 ? 'Locked until preservation finishes' : 'Locked until a batch is preserved',
+    dependencyMet: false,
+    blockerReason:
+      i.preservingCount > 0
+        ? 'Finish preservation and maturation in Step 6 before quality control.'
+        : 'Produce a batch (Step 5) and complete its preservation (Step 6) before quality control.',
+    nextActionText: 'Complete Step 6 first.',
+    actionLabel: 'View Finished Stock',
+  };
+}
+
+/** Pure, deterministic derivation of the 7-step status board. */
 export function computeManufacturerWorkflowState(
   input: WorkflowDerivationInput,
   source: 'supabase' | 'fallback' = 'supabase'
 ): ManufacturerWorkflowOverview {
-  const pendingReqTotal = input.openRequirementsCount;
-  const totalPoAndAccepted = input.totalPurchaseOrdersCount + input.acceptedRequirementsCount;
-
-  // Step 1: Supplier Request
-  let s1Status: WorkflowStepStatus = 'Ready to Start';
-  let s1Progress = 0;
-  let s1Metric = 'No supplier requests yet';
-  if (input.totalPurchaseOrdersCount > 0 || input.acceptedRequirementsCount > 0) {
-    s1Status = pendingReqTotal > 0 ? 'In Progress' : 'Completed';
-    s1Progress = pendingReqTotal > 0 ? 85 : 100;
-    s1Metric = `${input.totalPurchaseOrdersCount} order(s) · ${pendingReqTotal} pending`;
-  } else if (pendingReqTotal > 0) {
-    s1Status = 'Waiting for Approval';
-    s1Progress = 60;
-    s1Metric = `${pendingReqTotal} waiting for supplier confirmation`;
-  }
-
-  // Step 2: Material Receiving
-  const s2DependencyMet = totalPoAndAccepted > 0 || input.receivedOrdersCount > 0;
-  let s2Status: WorkflowStepStatus = 'Not Started';
-  let s2Progress = 0;
-  let s2Metric = 'Waiting for your first supplier order';
-  let s2Blocker: string | null = null;
-
-  if (!s2DependencyMet) {
-    s2Status = 'Blocked';
-    s2Progress = 0;
-    s2Blocker = 'Order ingredients from a supplier in Step 1 first.';
-    s2Metric = 'Needs Step 1 order first';
-  } else if (input.awaitingReceivingCount > 0) {
-    s2Status = 'Action Required';
-    s2Progress = input.receivedOrdersCount > 0 ? 65 : 45;
-    s2Metric = `${input.awaitingReceivingCount} delivery ready to check in`;
-  } else if (input.receivedOrdersCount > 0) {
-    s2Status = 'Completed';
-    s2Progress = 100;
-    s2Metric = `${input.receivedOrdersCount} delivery received`;
-  } else {
-    s2Status = 'In Progress';
-    s2Progress = 30;
-    s2Metric = 'Order placed · waiting for delivery';
-  }
-
-  // Step 3: Raw Material Stock
-  const s3DependencyMet = input.rawTotalAcceptedKg > 0 || input.rawLotsCount > 0 || input.receivedOrdersCount > 0;
-  let s3Status: WorkflowStepStatus = 'Not Started';
-  let s3Progress = 0;
-  let s3Metric = '0 kg in stock';
-  let s3Blocker: string | null = null;
-
-  if (!s3DependencyMet) {
-    s3Status = 'Blocked';
-    s3Progress = 0;
-    s3Blocker = 'Receive your first delivery in Step 2 to add raw stock.';
-    s3Metric = 'Receive delivery in Step 2 first';
-  } else if (input.rawAvailableKg > 0) {
-    s3Status = input.lowStockIngredientCount > 0 ? 'Action Required' : 'Completed';
-    s3Progress = input.lowStockIngredientCount > 0 ? 85 : 100;
-    s3Metric = `${input.rawAvailableKg.toFixed(1)} kg ready · ${input.rawLotsCount} lot(s)`;
-  } else {
-    s3Status = 'Blocked';
-    s3Progress = 25;
-    s3Blocker = 'No usable raw stock left (0 kg). Order and receive stock in Steps 1–2.';
-    s3Metric = '0 kg available · Restock needed';
-  }
-
-  // Step 4: Select Pickle Recipe
-  const hasAnyProductionOrVerification =
-    input.verifiedBatchesCount > 0 ||
-    input.activeProductionBatchesCount > 0 ||
-    input.completedProductionBatchesCount > 0 ||
-    input.preservingBatchesCount > 0 ||
-    input.readyForQaCount > 0 ||
-    input.releasedBatchesCount > 0;
-  const s4DependencyMet = input.rawAvailableKg > 0 || hasAnyProductionOrVerification;
-  let s4Status: WorkflowStepStatus = 'Not Started';
-  let s4Progress = 0;
-  let s4Metric = '56 pickle recipes available';
-  const s4Blocker: string | null = null;
-
-  if (input.verifiedBatchesCount > 0 || hasAnyProductionOrVerification) {
-    s4Status = 'Completed';
-    s4Progress = 100;
-    s4Metric =
-      input.verifiedBatchesCount > 0
-        ? `${input.verifiedBatchesCount} recipe(s) checked`
-        : 'Recipe selected · batch started';
-  } else if (input.rawAvailableKg > 0) {
-    s4Status = 'Ready to Start';
-    s4Progress = 50;
-    s4Metric = 'Stock ready · choose a pickle recipe';
-  } else {
-    s4Status = 'Not Started';
-    s4Progress = 20;
-    s4Metric = '56 recipes · add raw stock first';
-  }
-
-  // Step 5: Production & Verification
-  const totalCompletedOrDownstreamProduction =
-    input.completedProductionBatchesCount +
-    input.preservingBatchesCount +
-    input.readyForQaCount +
-    input.releasedBatchesCount;
-  const totalBatchesCreated = input.activeProductionBatchesCount + totalCompletedOrDownstreamProduction;
-  const s5DependencyMet =
-    (input.rawAvailableKg > 0 && input.verifiedBatchesCount > 0) || totalBatchesCreated > 0;
-  let s5Status: WorkflowStepStatus = 'Not Started';
-  let s5Progress = 0;
-  let s5Metric = 'No batches started yet';
-  let s5Blocker: string | null = null;
-
-  if (input.activeProductionBatchesCount > 0) {
-    s5Status = 'In Progress';
-    s5Progress = 65;
-    s5Metric = `${input.activeProductionBatchesCount} batch(es) in production`;
-  } else if (totalCompletedOrDownstreamProduction > 0) {
-    s5Status = 'Completed';
-    s5Progress = 100;
-    s5Metric = `${totalCompletedOrDownstreamProduction} batch(es) produced`;
-  } else if (input.rawAvailableKg <= 0) {
-    s5Status = 'Blocked';
-    s5Progress = 0;
-    s5Blocker = 'Add raw stock (Step 3) and select a recipe (Step 4) before starting a batch.';
-    s5Metric = 'Needs raw stock & recipe first';
-  } else if (input.verifiedBatchesCount === 0) {
-    s5Status = 'Action Required';
-    s5Progress = 35;
-    s5Blocker = 'Choose a pickle recipe in Step 4 before starting your batch.';
-    s5Metric = 'Select recipe in Step 4 first';
-  } else {
-    s5Status = 'Ready to Start';
-    s5Progress = 20;
-    s5Metric = 'Ready to start a new batch';
-  }
-
-  // Step 6: Preservation & Maturation (LOCKED until Step 5 production is completed)
-  const s6DependencyMet = totalCompletedOrDownstreamProduction > 0;
-  let s6Status: WorkflowStepStatus = 'Not Started';
-  let s6Progress = 0;
-  let s6Metric = 'No batches maturing yet';
-  let s6Blocker: string | null = null;
-
-  if (!s6DependencyMet) {
-    s6Status = 'Blocked';
-    s6Progress = 0;
-    s6Blocker = 'Finish a production batch in Step 5 before starting preservation.';
-    s6Metric = 'Locked until Step 5 is done';
-  } else if (input.preservingBatchesCount > 0) {
-    s6Status = 'In Progress';
-    s6Progress = 60;
-    s6Metric = `${input.preservingBatchesCount} batch(es) maturing`;
-  } else if (input.readyForQaCount > 0 || input.releasedBatchesCount > 0) {
-    s6Status = 'Completed';
-    s6Progress = 100;
-    s6Metric = `${input.readyForQaCount + input.releasedBatchesCount} batch(es) matured`;
-  } else {
-    s6Status = 'Ready to Start';
-    s6Progress = 30;
-    s6Metric = `${input.completedProductionBatchesCount} ready to seal & mature`;
-  }
-
-  // Step 7: Quality Check & Finished Stock (LOCKED until required production & preservation stages are completed)
-  const s7DependencyMet =
-    input.readyForQaCount > 0 ||
-    input.releasedBatchesCount > 0 ||
-    (input.completedProductionBatchesCount > 0 && input.preservingBatchesCount === 0);
-  const shopSyncNote =
-    input.availableCatalogProductsCount > 0
-      ? ` · ${input.availableCatalogProductsCount}/${input.totalCatalogProductsCount || 56} live in shop`
-      : '';
-  let s7Status: WorkflowStepStatus = 'Not Started';
-  let s7Progress = 0;
-  let s7Metric = 'No jars approved yet';
-  let s7Blocker: string | null = null;
-
-  if (!s7DependencyMet) {
-    s7Status = 'Blocked';
-    s7Progress = 0;
-    s7Blocker =
-      input.preservingBatchesCount > 0
-        ? 'Finish preservation and maturation in Step 6 before running Quality Check.'
-        : 'Complete Production (Step 5) and Preservation (Step 6) before Quality Check.';
-    s7Metric =
-      input.preservingBatchesCount > 0
-        ? 'Locked until Step 6 finishes'
-        : 'Locked until Steps 5 & 6 finish';
-  } else if (input.readyForQaCount > 0) {
-    s7Status = 'Waiting for Approval';
-    s7Progress = 55;
-    s7Metric = `${input.readyForQaCount} batch(es) waiting for quality check`;
-  } else if (input.releasedBatchesCount > 0) {
-    s7Status = 'Completed';
-    s7Progress = 100;
-    s7Metric = `${input.finishedSaleableJars} jars (${input.finishedSaleableKg.toFixed(1)} kg) approved${shopSyncNote}`;
-  } else {
-    s7Status = 'Ready to Start';
-    s7Progress = 25;
-    s7Metric = `Ready for quality check${shopSyncNote}`;
-  }
-
-  const stateByNumber: Record<
-    WorkflowStepNumber,
-    Omit<
-      WorkflowStepState,
-      | 'stepNumber'
-      | 'id'
-      | 'title'
-      | 'shortTitle'
-      | 'description'
-      | 'route'
-      | 'illustrationKey'
-    >
-  > = {
-    1: {
-      status: s1Status,
-      progressPct: s1Progress,
-      metricSummary: s1Metric,
-      dependencyMet: true,
-      blockerReason: null,
-      actionLabel: s1Status === 'Completed' ? 'Order More' : 'Open Suppliers',
-    },
-    2: {
-      status: s2Status,
-      progressPct: s2Progress,
-      metricSummary: s2Metric,
-      dependencyMet: s2DependencyMet,
-      blockerReason: s2Blocker,
-      actionLabel: s2DependencyMet ? 'Check Deliveries' : 'View Step 2',
-    },
-    3: {
-      status: s3Status,
-      progressPct: s3Progress,
-      metricSummary: s3Metric,
-      dependencyMet: s3DependencyMet,
-      blockerReason: s3Blocker,
-      actionLabel: 'View Raw Stock',
-    },
-    4: {
-      status: s4Status,
-      progressPct: s4Progress,
-      metricSummary: s4Metric,
-      dependencyMet: s4DependencyMet,
-      blockerReason: s4Blocker,
-      actionLabel: s4Status === 'Ready to Start' ? 'Choose Recipe' : 'Browse Recipes',
-    },
-    5: {
-      status: s5Status,
-      progressPct: s5Progress,
-      metricSummary: s5Metric,
-      dependencyMet: s5DependencyMet,
-      blockerReason: s5Blocker,
-      actionLabel: s5Status === 'In Progress' ? 'Finish Batch' : 'Start Batch',
-    },
-    6: {
-      status: s6Status,
-      progressPct: s6Progress,
-      metricSummary: s6Metric,
-      dependencyMet: s6DependencyMet,
-      blockerReason: s6Blocker,
-      actionLabel: 'Open Preservation',
-    },
-    7: {
-      status: s7Status,
-      progressPct: s7Progress,
-      metricSummary: s7Metric,
-      dependencyMet: s7DependencyMet,
-      blockerReason: s7Blocker,
-      actionLabel: input.readyForQaCount > 0 ? 'Inspect Batch' : 'View Finished Stock',
-    },
-  };
+  const s1 = deriveStep1(input);
+  const s2 = deriveStep2(input);
+  const s3 = deriveStep3(input);
+  const s4 = deriveStep4(input);
+  const s5 = deriveStep5(input, s4);
+  const s6 = deriveStep6(input);
+  const s7 = deriveStep7(input);
+  const byNumber: Record<WorkflowStepNumber, StepResult> = { 1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6, 7: s7 };
 
   const steps: WorkflowStepState[] = WORKFLOW_STEP_DEFINITIONS.map((def) => ({
     ...def,
-    ...stateByNumber[def.stepNumber],
+    ...byNumber[def.stepNumber],
   }));
 
   const completedCount = steps.filter((s) => s.status === 'Completed').length;
   const blockedCount = steps.filter((s) => s.status === 'Blocked').length;
-  const actionRequiredCount = steps.filter(
-    (s) => s.status === 'Action Required' || s.status === 'Waiting for Approval'
-  ).length;
+  const actionRequiredCount = steps.filter((s) => s.status === 'Action Required').length;
   const overallProgressPct = computeOverallWorkflowPercent(completedCount);
 
-  // Pick the highest-priority next step for the "What should I do next?" card
+  // "Do this next": things waiting on you first, then work under way, then anything ready to start.
   const activeStep =
-    steps.find((s) => s.status === 'Action Required' || s.status === 'Waiting for Approval') ||
+    steps.find((s) => s.status === 'Action Required') ||
     steps.find((s) => s.status === 'In Progress') ||
-    steps.find((s) => s.status === 'Ready to Start' && s.dependencyMet) ||
-    steps.find((s) => s.status === 'Not Started' && s.dependencyMet) ||
-    steps.find((s) => s.status !== 'Completed') ||
+    steps.find((s) => s.status === 'Pending' && s.dependencyMet) ||
+    steps.find((s) => s.status === 'Not Started') ||
+    steps.find((s) => s.status === 'Blocked') ||
     steps[steps.length - 1];
 
   const productionProgressPct =
@@ -494,14 +624,17 @@ export function computeManufacturerWorkflowState(
       rawAvailableKg: input.rawAvailableKg,
       rawReservedKg: input.rawReservedKg,
       rawLotsCount: input.rawLotsCount,
-      pendingMaterialRequestsCount: input.openRequirementsCount,
+      pendingMaterialRequestsCount: input.pendingRequestsCount,
+      pendingPaymentsCount: input.pendingPaymentsCount,
+      paidAwaitingDispatchCount: input.paidAwaitingDispatchCount,
       openPurchaseOrdersCount: input.totalPurchaseOrdersCount,
       readyToReceiveCount: input.awaitingReceivingCount,
-      verifiedRecipesCount: input.verifiedBatchesCount,
-      activeProductionBatchesCount: input.activeProductionBatchesCount,
-      completedProductionBatchesCount: input.completedProductionBatchesCount,
-      preservingBatchesCount: input.preservingBatchesCount,
-      awaitingQaBatchesCount: input.readyForQaCount,
+      verifiedRecipesCount: input.approvedRecipesCount,
+      recipesMissingIngredientsCount: input.recipesMissingIngredientsCount,
+      activeProductionBatchesCount: input.inProductionCount,
+      completedProductionBatchesCount: Math.max(0, input.totalBatchesCount - input.inProductionCount),
+      preservingBatchesCount: input.preservingCount,
+      awaitingQaBatchesCount: input.qcPendingCount,
       finishedSaleableJars: input.finishedSaleableJars,
       finishedSaleableKg: input.finishedSaleableKg,
       availableCatalogProductsCount: input.availableCatalogProductsCount,

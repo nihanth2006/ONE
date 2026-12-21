@@ -40,13 +40,13 @@ export function getWorkflowStatusStyle(status: WorkflowStepStatus): {
         barColor: '#0E6626',
         icon: 'checkmark-circle',
       };
-    case 'Ready to Start':
+    case 'Pending':
       return {
-        bg: '#ECFDF5',
-        border: '#10B981',
-        text: '#065F46',
-        barColor: '#10B981',
-        icon: 'play-circle',
+        bg: '#E0F2FE',
+        border: '#0284C7',
+        text: '#075985',
+        barColor: '#0284C7',
+        icon: 'hourglass',
       };
     case 'In Progress':
       return {
@@ -55,14 +55,6 @@ export function getWorkflowStatusStyle(status: WorkflowStepStatus): {
         text: '#78350F',
         barColor: '#D97706',
         icon: 'time',
-      };
-    case 'Waiting for Approval':
-      return {
-        bg: '#E0F2FE',
-        border: '#0284C7',
-        text: '#075985',
-        barColor: '#0284C7',
-        icon: 'hourglass',
       };
     case 'Action Required':
       return {

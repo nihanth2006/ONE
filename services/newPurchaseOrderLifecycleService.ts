@@ -205,7 +205,7 @@ export const newPurchaseOrderLifecycleService = {
         },
         {
           id: 'ready_prepare',
-          title: '4. Select Pickle Recipe',
+          title: '4. Recipe & Ingredient Validation',
           description: hasAcceptedInventory
             ? 'Accepted raw material is available in stock for recipe selection.'
             : 'Pending sufficient accepted raw material inventory.',
@@ -251,7 +251,7 @@ export const newPurchaseOrderLifecycleService = {
         },
         {
           id: 'qa_finished',
-          title: '7. Quality Check & Finished Stock',
+          title: '7. Quality Control & Finished Goods',
           description: matchingFinished
             ? `Quality check passed. Batch ${matchingFinished.batch_code} is approved and synced to customer shop stock.`
             : 'Waiting for quality check before releasing jars to the customer shop.',

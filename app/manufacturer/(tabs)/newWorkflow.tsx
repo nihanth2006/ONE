@@ -18,11 +18,6 @@ import {
   getWorkflowStatusStyle,
 } from '@/components/manufacturer/newManufacturerThemeTokens';
 import {
-  NewLeafSprigIcon,
-  NewWorkflowDottedConnector,
-  NewWorkflowStageIllustration,
-} from '@/components/manufacturer/newWorkflowIllustrations';
-import {
   ManufacturerWorkflowOverview,
   fetchManufacturerWorkflowOverview,
 } from '@/services/newManufacturerWorkflowService';
@@ -37,24 +32,21 @@ export default function ManufacturerWorkflowTabScreen() {
 
   const loadWorkflow = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
-    else setLoading((prev) => (overview ? false : prev));
     try {
-      const data = await fetchManufacturerWorkflowOverview();
-      setOverview(data);
+      setOverview(await fetchManufacturerWorkflowOverview());
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [overview]);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
       void loadWorkflow(false);
-    }, [])
+    }, [loadWorkflow])
   );
 
-  const orgTitle =
-    manufacturerProfile?.companyName || 'Your business';
+  const orgTitle = manufacturerProfile?.companyName || 'Your business';
   const avatarInitials =
     orgTitle
       .split(/\s+/)
@@ -63,8 +55,8 @@ export default function ManufacturerWorkflowTabScreen() {
       .join('') || 'SL';
 
   const steps = overview?.steps ?? [];
-  const completedCount = overview?.completedCount ?? 0;
-  const overallProgressPct = overview?.overallProgressPct ?? 0;
+  const next = overview?.currentStep;
+  const liveUnavailable = overview?.source === 'fallback';
 
   return (
     <View style={styles.root} testID="manufacturer-workflow-screen">
@@ -93,34 +85,35 @@ export default function ManufacturerWorkflowTabScreen() {
           />
         }
       >
-        {/* Reference Title Header flanked by traditional green leaves */}
         <View style={styles.headingWrap}>
-          <View style={styles.leafLeft}>
-            <NewLeafSprigIcon size={34} />
-          </View>
-          <View style={styles.headingCenter}>
-            <Text style={styles.pageTitle}>7-Step Manufacturer Workflow</Text>
-            <Text style={styles.pageSub}>
-              From Raw Materials to Customer Stock Release
-            </Text>
-          </View>
-          <View style={styles.leafRight}>
-            <NewLeafSprigIcon flipped size={34} />
-          </View>
+          <Text style={styles.pageTitle}>Manufacturing Workflow</Text>
+          <Text style={styles.pageSub}>7 steps from supplier to finished pickle stock</Text>
         </View>
 
-        {/* Overall Progress Summary Strip */}
-        <View style={styles.progressSummaryCard}>
-          <View style={styles.progressSummaryTop}>
-            <View style={{ flex: 1, gap: 2 }}>
+        {liveUnavailable ? (
+          <View style={styles.offlineBanner} testID="workflow-live-unavailable">
+            <Ionicons name="cloud-offline-outline" size={16} color="#92400E" />
+            <Text style={styles.offlineText}>
+              Live status could not be loaded. Pull down to try again. Nothing below is real data until it loads.
+            </Text>
+          </View>
+        ) : null}
+
+        {/* Progress summary */}
+        <View style={styles.summaryCard}>
+          <View style={styles.summaryTop}>
+            <View style={{ flex: 1 }}>
               <Text style={styles.summaryTitle}>
-                {completedCount} of {overview?.totalSteps ?? 7} Steps Completed · {overallProgressPct}% Overall
+                {overview ? `${overview.completedCount} of ${overview.totalSteps} steps completed` : 'Loading status…'}
               </Text>
-              <Text style={styles.summarySub}>
-                {overview
-                  ? `Active Focus: Step ${overview.currentStepNumber} — ${overview.currentStep.title}`
-                  : 'Syncing live workflow status from Supabase...'}
-              </Text>
+              {overview && !liveUnavailable ? (
+                <Text style={styles.summarySub}>
+                  {overview.actionRequiredCount > 0
+                    ? `${overview.actionRequiredCount} need your action`
+                    : 'Nothing needs your action right now'}
+                  {overview.blockedCount > 0 ? ` · ${overview.blockedCount} blocked` : ''}
+                </Text>
+              ) : null}
             </View>
             <Pressable
               onPress={() => void loadWorkflow(true)}
@@ -130,234 +123,176 @@ export default function ManufacturerWorkflowTabScreen() {
               {refreshing ? (
                 <ActivityIndicator size="small" color={ManufacturerDesignTokens.deepGreen} />
               ) : (
-                <Ionicons
-                  name="refresh-outline"
-                  size={15}
-                  color={ManufacturerDesignTokens.deepGreen}
-                />
+                <Ionicons name="refresh-outline" size={15} color={ManufacturerDesignTokens.deepGreen} />
               )}
-              <Text style={styles.refreshText}>Sync</Text>
+              <Text style={styles.refreshText}>Refresh</Text>
             </Pressable>
           </View>
-
           <View style={styles.overallTrack}>
-            <View
-              style={[
-                styles.overallFill,
-                { width: `${Math.max(4, overallProgressPct)}%` },
-              ]}
-            />
+            <View style={[styles.overallFill, { width: `${overview?.overallProgressPct ?? 0}%` }]} />
           </View>
         </View>
 
-        {/* 7 Individually Clickable Workflow Stage Cards */}
+        {/* What to do next */}
+        {next && !liveUnavailable ? (
+          <Pressable
+            onPress={() => router.push(next.route as any)}
+            testID="workflow-next-action"
+            accessibilityRole="button"
+            accessibilityLabel={`Do this next: Step ${next.stepNumber} ${next.title}`}
+            style={({ pressed }) => [styles.nextCard, pressed && styles.cardPressed]}
+          >
+            <Text style={styles.nextKicker}>DO THIS NEXT · STEP {next.stepNumber}</Text>
+            <Text style={styles.nextTitle}>{next.title}</Text>
+            <Text style={styles.nextBody}>{next.blockerReason || next.nextActionText}</Text>
+            <View style={styles.nextBtn}>
+              <Text style={styles.nextBtnText}>{next.actionLabel}</Text>
+              <Ionicons name="arrow-forward" size={15} color="#FFFFFF" />
+            </View>
+          </Pressable>
+        ) : null}
+
+        {/* The 7 steps */}
         {loading && steps.length === 0 ? (
           <View style={styles.loadingCard}>
             <ActivityIndicator size="small" color={ManufacturerDesignTokens.forestGreen} />
-            <Text style={styles.loadingText}>Loading 7-Step production workflow...</Text>
+            <Text style={styles.loadingText}>Loading your 7 steps…</Text>
           </View>
         ) : (
-          <View style={styles.pipelineList}>
-            {steps.map((step, index) => {
-              const statusTone = getWorkflowStatusStyle(step.status);
-              const isCurrent = overview?.currentStepNumber === step.stepNumber;
+          <View style={styles.list}>
+            {steps.map((step) => {
+              const tone = getWorkflowStatusStyle(step.status);
+              const isCurrent = overview?.currentStepNumber === step.stepNumber && !liveUnavailable;
+              const reason = step.status === 'Blocked' ? step.blockerReason : null;
               return (
-                <View key={step.id}>
-                  <Pressable
-                    onPress={() => router.push(step.route as any)}
-                    testID={`workflow-step-card-${step.stepNumber}`}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Step ${step.stepNumber}: ${step.title}, ${step.status}`}
-                    style={({ pressed }) => [
-                      styles.cardRow,
-                      isCurrent && styles.cardRowActive,
-                      pressed && styles.cardPressed,
+                <Pressable
+                  key={step.id}
+                  onPress={() => router.push(step.route as any)}
+                  testID={`workflow-step-card-${step.stepNumber}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Step ${step.stepNumber}: ${step.title}, ${step.status}`}
+                  style={({ pressed }) => [
+                    styles.card,
+                    isCurrent && styles.cardActive,
+                    step.status === 'Blocked' && styles.cardBlocked,
+                    pressed && styles.cardPressed,
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.stepCircle,
+                      step.status === 'Completed' && styles.stepCircleCompleted,
+                      step.status === 'Blocked' && styles.stepCircleBlocked,
                     ]}
                   >
-                    {/* Numbered Forest-Green & Gold Step Circle */}
-                    <View
-                      style={[
-                        styles.stepCircle,
-                        step.status === 'Completed' && styles.stepCircleCompleted,
-                        step.status === 'Blocked' && styles.stepCircleBlocked,
-                      ]}
-                    >
+                    {step.status === 'Completed' ? (
+                      <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                    ) : (
                       <Text style={styles.stepNumText}>{step.stepNumber}</Text>
-                    </View>
+                    )}
+                  </View>
 
-                    {/* Domain Illustration */}
-                    <View style={styles.illustrationBox}>
-                      <NewWorkflowStageIllustration
-                        type={step.illustrationKey}
-                        size={56}
-                      />
-                    </View>
-
-                    {/* Center Copy, Status Pill & Progress Bar */}
-                    <View style={styles.cardBody}>
+                  <View style={styles.cardBody}>
+                    <View style={styles.titleRow}>
                       <Text style={styles.cardTitle} numberOfLines={2}>
                         {step.title}
                       </Text>
-                      <Text style={styles.cardDesc} numberOfLines={2}>
-                        {step.description}
-                      </Text>
-
-                      <View style={styles.statusMetaRow}>
-                        <View
-                          style={[
-                            styles.statusBadge,
-                            {
-                              backgroundColor: statusTone.bg,
-                              borderColor: statusTone.border,
-                            },
-                          ]}
-                        >
-                          <Ionicons
-                            name={statusTone.icon}
-                            size={11}
-                            color={statusTone.text}
-                          />
-                          <Text style={[styles.statusText, { color: statusTone.text }]}>
-                            {step.status}
-                          </Text>
-                        </View>
-                        <Text style={styles.metricNote} numberOfLines={1}>
-                          {step.metricSummary}
-                        </Text>
+                      <View style={[styles.statusBadge, { backgroundColor: tone.bg, borderColor: tone.border }]}>
+                        <Ionicons name={tone.icon} size={11} color={tone.text} />
+                        <Text style={[styles.statusText, { color: tone.text }]}>{step.status}</Text>
                       </View>
-
-                      <View style={styles.stepProgressRow}>
-                        <View style={styles.stepProgressTrack}>
-                          <View
-                            style={[
-                              styles.stepProgressFill,
-                              {
-                                width: `${step.progressPct}%`,
-                                backgroundColor: statusTone.barColor,
-                              },
-                            ]}
-                          />
-                        </View>
-                        <Text style={styles.stepProgressPct}>{step.progressPct}%</Text>
+                    </View>
+                    <Text style={styles.metricNote}>{liveUnavailable ? step.description : step.metricSummary}</Text>
+                    {reason && !liveUnavailable ? (
+                      <View style={styles.reasonRow}>
+                        <Ionicons name="lock-closed" size={12} color="#991B1B" />
+                        <Text style={styles.reasonText}>{reason}</Text>
                       </View>
+                    ) : null}
+                  </View>
 
-                      {step.blockerReason && step.status === 'Blocked' ? (
-                        <Text style={styles.blockerHint} numberOfLines={2}>
-                          Requires: {step.blockerReason}
-                        </Text>
-                      ) : null}
-                    </View>
-
-                    {/* Circular Right Arrow Button */}
-                    <View style={styles.arrowCircle}>
-                      <Ionicons
-                        name="chevron-forward"
-                        size={18}
-                        color={ManufacturerDesignTokens.goldBright}
-                      />
-                    </View>
-                  </Pressable>
-
-                  {index < steps.length - 1 && (
-                    <NewWorkflowDottedConnector index={index} />
-                  )}
-                </View>
+                  <Ionicons name="chevron-forward" size={18} color={ManufacturerDesignTokens.forestGreen} />
+                </Pressable>
               );
             })}
           </View>
         )}
+
+        <Pressable
+          onPress={() => router.push('/manufacturer/newManufacturerReports')}
+          style={({ pressed }) => [styles.historyLink, pressed && { opacity: 0.8 }]}
+          accessibilityRole="button"
+          accessibilityLabel="Open History"
+        >
+          <Ionicons name="time-outline" size={16} color={ManufacturerDesignTokens.deepGreen} />
+          <Text style={styles.historyLinkText}>View full history</Text>
+        </Pressable>
       </ScrollView>
     </View>
   );
 }
 
+const shadow = Platform.select({
+  web: { boxShadow: '0 3px 10px rgba(6, 77, 32, 0.07)' } as any,
+  default: {
+    shadowColor: '#064D20',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+});
+
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: ManufacturerDesignTokens.warmCreamBg,
-  },
-  topChatBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  root: { flex: 1, backgroundColor: ManufacturerDesignTokens.warmCreamBg },
+  topChatBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   scroll: {
     width: '100%',
-    maxWidth: 460,
+    maxWidth: 560,
     alignSelf: 'center',
     paddingHorizontal: 14,
     paddingTop: 14,
     paddingBottom: 118,
+    gap: 12,
   },
-  headingWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    marginBottom: 12,
-  },
-  leafLeft: {
-    marginTop: 2,
-  },
-  leafRight: {
-    marginTop: 2,
-  },
-  headingCenter: {
-    flex: 1,
-    alignItems: 'center',
-  },
+  headingWrap: { alignItems: 'center', marginBottom: 2 },
   pageTitle: {
     fontFamily: Fonts.serif,
-    fontSize: 21,
-    lineHeight: 26,
+    fontSize: 22,
+    lineHeight: 28,
     color: ManufacturerDesignTokens.deepGreen,
     textAlign: 'center',
   },
   pageSub: {
     fontFamily: Fonts.sansMedium,
-    fontSize: 12,
+    fontSize: 12.5,
     color: ManufacturerDesignTokens.bodyText,
     textAlign: 'center',
     marginTop: 2,
   },
-  progressSummaryCard: {
+  offlineBanner: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'flex-start',
+    backgroundColor: '#FEF3C7',
+    borderColor: '#D97706',
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 10,
+  },
+  offlineText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: 12, color: '#92400E', lineHeight: 17 },
+  summaryCard: {
     backgroundColor: ManufacturerDesignTokens.cardWhiteSurface,
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1.5,
     borderColor: ManufacturerDesignTokens.gold,
     padding: 13,
-    gap: 8,
-    marginBottom: 14,
-    ...Platform.select({
-      web: {
-        boxShadow: '0 4px 12px rgba(6, 77, 32, 0.07)',
-      } as any,
-      default: {
-        shadowColor: '#064D20',
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.08,
-        shadowRadius: 8,
-        elevation: 2,
-      },
-    }),
+    gap: 9,
+    ...shadow,
   },
-  progressSummaryTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  summaryTitle: {
-    fontFamily: Fonts.sansBold,
-    fontSize: 13,
-    color: ManufacturerDesignTokens.deepGreen,
-  },
-  summarySub: {
-    fontFamily: Fonts.sans,
-    fontSize: 11.5,
-    color: ManufacturerDesignTokens.mutedText,
-  },
+  summaryTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  summaryTitle: { fontFamily: Fonts.sansBold, fontSize: 14, color: ManufacturerDesignTokens.deepGreen },
+  summarySub: { fontFamily: Fonts.sans, fontSize: 12, color: ManufacturerDesignTokens.mutedText, marginTop: 1 },
   refreshPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -369,76 +304,64 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: ManufacturerDesignTokens.gold,
   },
-  refreshText: {
-    fontFamily: Fonts.sansBold,
-    fontSize: 11,
-    color: ManufacturerDesignTokens.deepGreen,
+  refreshText: { fontFamily: Fonts.sansBold, fontSize: 11, color: ManufacturerDesignTokens.deepGreen },
+  overallTrack: { height: 7, borderRadius: 4, backgroundColor: '#E5E7EB', overflow: 'hidden' },
+  overallFill: { height: '100%', borderRadius: 4, backgroundColor: ManufacturerDesignTokens.forestGreen },
+  nextCard: {
+    backgroundColor: ManufacturerDesignTokens.deepGreen,
+    borderRadius: 16,
+    padding: 14,
+    gap: 4,
+    ...shadow,
   },
-  overallTrack: {
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: '#E5E7EB',
-    overflow: 'hidden',
-  },
-  overallFill: {
-    height: '100%',
-    borderRadius: 4,
+  nextKicker: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 0.6, color: ManufacturerDesignTokens.goldBright },
+  nextTitle: { fontFamily: Fonts.sansBold, fontSize: 16, color: '#FFFFFF' },
+  nextBody: { fontFamily: Fonts.sans, fontSize: 12.5, lineHeight: 18, color: '#E7F3EA' },
+  nextBtn: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
     backgroundColor: ManufacturerDesignTokens.forestGreen,
+    borderWidth: 1.5,
+    borderColor: ManufacturerDesignTokens.gold,
   },
+  nextBtnText: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: '#FFFFFF' },
   loadingCard: {
     alignItems: 'center',
     justifyContent: 'center',
     padding: 28,
     gap: 8,
     backgroundColor: ManufacturerDesignTokens.cardCreamSurface,
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: 1.5,
     borderColor: ManufacturerDesignTokens.gold,
   },
-  loadingText: {
-    fontFamily: Fonts.sansMedium,
-    fontSize: 12.5,
-    color: ManufacturerDesignTokens.mutedText,
-  },
-  pipelineList: {
-    gap: 0,
-  },
-  cardRow: {
+  loadingText: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: ManufacturerDesignTokens.mutedText },
+  list: { gap: 10 },
+  card: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: ManufacturerDesignTokens.cardCreamSurface,
-    borderRadius: 24,
+    borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: ManufacturerDesignTokens.gold,
-    paddingVertical: 11,
-    paddingHorizontal: 10,
-    gap: 9,
-    ...Platform.select({
-      web: {
-        boxShadow: '0 4px 14px rgba(6, 77, 32, 0.08)',
-      } as any,
-      default: {
-        shadowColor: '#064D20',
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.09,
-        shadowRadius: 8,
-        elevation: 3,
-      },
-    }),
+    borderColor: ManufacturerDesignTokens.goldBorderSubtle,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    gap: 11,
+    ...shadow,
   },
-  cardRowActive: {
-    backgroundColor: '#FFFFFF',
-    borderColor: ManufacturerDesignTokens.forestGreen,
-    borderWidth: 2,
-  },
-  cardPressed: {
-    opacity: 0.92,
-    transform: [{ scale: 0.99 }],
-  },
+  cardActive: { backgroundColor: '#FFFFFF', borderColor: ManufacturerDesignTokens.forestGreen, borderWidth: 2 },
+  cardBlocked: { opacity: 0.92 },
+  cardPressed: { opacity: 0.92, transform: [{ scale: 0.99 }] },
   stepCircle: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: ManufacturerDesignTokens.forestGreen,
     borderWidth: 1.8,
     borderColor: ManufacturerDesignTokens.gold,
@@ -446,46 +369,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  stepCircleCompleted: {
-    backgroundColor: ManufacturerDesignTokens.deepGreen,
-  },
-  stepCircleBlocked: {
-    backgroundColor: '#7F1D1D',
-  },
-  stepNumText: {
-    fontFamily: Fonts.sansBold,
-    fontSize: 13.5,
-    color: '#FFFFFF',
-  },
-  illustrationBox: {
-    width: 58,
-    height: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  cardBody: {
-    flex: 1,
-    gap: 4,
-  },
+  stepCircleCompleted: { backgroundColor: ManufacturerDesignTokens.deepGreen },
+  stepCircleBlocked: { backgroundColor: '#7F1D1D' },
+  stepNumText: { fontFamily: Fonts.sansBold, fontSize: 14, color: '#FFFFFF' },
+  cardBody: { flex: 1, gap: 5 },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
   cardTitle: {
+    flex: 1,
     fontFamily: Fonts.sansBold,
     fontSize: 14,
     lineHeight: 18,
     color: ManufacturerDesignTokens.deepGreen,
-  },
-  cardDesc: {
-    fontFamily: Fonts.sans,
-    fontSize: 11.2,
-    lineHeight: 15.5,
-    color: ManufacturerDesignTokens.bodyText,
-  },
-  statusMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginTop: 2,
   },
   statusBadge: {
     flexDirection: 'row',
@@ -496,55 +390,17 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
   },
-  statusText: {
-    fontFamily: Fonts.sansBold,
-    fontSize: 9.5,
-  },
-  metricNote: {
-    flex: 1,
-    fontFamily: Fonts.sansMedium,
-    fontSize: 10,
-    color: ManufacturerDesignTokens.mutedText,
-  },
-  stepProgressRow: {
+  statusText: { fontFamily: Fonts.sansBold, fontSize: 10 },
+  metricNote: { fontFamily: Fonts.sansMedium, fontSize: 12, lineHeight: 16, color: ManufacturerDesignTokens.bodyText },
+  reasonRow: { flexDirection: 'row', gap: 5, alignItems: 'flex-start' },
+  reasonText: { flex: 1, fontFamily: Fonts.sans, fontSize: 11.5, lineHeight: 15.5, color: '#991B1B' },
+  historyLink: {
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginTop: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
   },
-  stepProgressTrack: {
-    flex: 1,
-    height: 4.5,
-    borderRadius: 3,
-    backgroundColor: '#E5E7EB',
-    overflow: 'hidden',
-  },
-  stepProgressFill: {
-    height: '100%',
-    borderRadius: 3,
-  },
-  stepProgressPct: {
-    fontFamily: Fonts.sansBold,
-    fontSize: 9.5,
-    color: ManufacturerDesignTokens.deepGreen,
-    minWidth: 26,
-    textAlign: 'right',
-  },
-  blockerHint: {
-    fontFamily: Fonts.sans,
-    fontSize: 10,
-    color: '#991B1B',
-    lineHeight: 13.5,
-  },
-  arrowCircle: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: ManufacturerDesignTokens.forestGreen,
-    borderWidth: 1.5,
-    borderColor: ManufacturerDesignTokens.gold,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
+  historyLinkText: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: ManufacturerDesignTokens.deepGreen },
 });
