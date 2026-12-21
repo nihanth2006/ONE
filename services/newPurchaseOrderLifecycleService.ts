@@ -206,12 +206,16 @@ export const newPurchaseOrderLifecycleService = {
         {
           id: 'ready_prepare',
           title: '4. Recipe & Ingredient Validation',
-          description: hasAcceptedInventory
-            ? 'Accepted raw material is available in stock for recipe selection.'
-            : 'Pending sufficient accepted raw material inventory.',
-          status: hasAcceptedInventory ? 'COMPLETED' : 'PENDING',
-          quantityLabel: `56 Pickle Recipes`,
-          actionLabel: 'Select Recipe',
+          // Completed only when a batch was started from a verified recipe (recipe_id stored by the server gate).
+          // Having stock alone is not recipe validation.
+          description: matchingBatch?.recipe_id
+            ? 'A verified recipe was used and its ingredients were validated against stock.'
+            : hasAcceptedInventory
+              ? 'Stock is available. Get a verified recipe and validate its ingredients before production.'
+              : 'Pending sufficient accepted raw material inventory.',
+          status: matchingBatch?.recipe_id ? 'COMPLETED' : hasAcceptedInventory ? 'IN_PROGRESS' : 'PENDING',
+          quantityLabel: matchingBatch?.recipe_id ? 'Verified recipe used' : 'Verified recipe required',
+          actionLabel: 'Open Recipes',
           actionRoute: '/manufacturer/newRecipeManagement',
         },
         {
