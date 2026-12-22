@@ -22,7 +22,7 @@ export default function NewManageDelivery() {
   const [history, setHistory] = useState<ShipmentHistoryRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [f, setF] = useState({ transporter: '', vehicle: '', tracking: '', expected: '', prepared: '', packaging: '', remarks: '' });
+  const [f, setF] = useState({ transporter: '', vehicle: '', tracking: '', expected: '', prepared: '', packaging: '', remarks: '', delivered: '' });
   const [proofPath, setProofPath] = useState<string | null>(null);
   const [proofName, setProofName] = useState('');
 
@@ -58,7 +58,7 @@ export default function NewManageDelivery() {
     if (!next) return;
     const err = validateStageDetails(next, {
       transporterName: f.transporter, vehicleNumber: f.vehicle, trackingReference: f.tracking, preparedQuantity: f.prepared,
-      shipmentQuantity: sh.quantity, proofPath, existingProofOfDelivery: sh.proofOfDeliveryPath,
+      shipmentQuantity: sh.quantity, proofPath, existingProofOfDelivery: sh.proofOfDeliveryPath, deliveredQuantity: f.delivered,
     });
     if (err) { showToast(err); return; }
     setBusy(true);
@@ -66,10 +66,11 @@ export default function NewManageDelivery() {
       transporter_name: f.transporter, vehicle_number: f.vehicle, tracking_reference: f.tracking,
       expected_arrival: f.expected || undefined, prepared_quantity: f.prepared || undefined, packaging_details: f.packaging,
       remarks: f.remarks, proof_path: proofPath ?? undefined,
+      delivered_quantity: next === 'DELIVERED' ? f.delivered : undefined,
     });
     setBusy(false);
     if (!r.ok) { showToast(r.error); return; }
-    setProofPath(null); setProofName(''); setF((p) => ({ ...p, remarks: '' }));
+    setProofPath(null); setProofName(''); setF((p) => ({ ...p, remarks: '', delivered: '' }));
     showToast(`Shipment is now ${SHIPMENT_STAGE_LABEL[r.data.stage]}. The manufacturer has been notified.`);
     await load();
   };
@@ -124,6 +125,7 @@ export default function NewManageDelivery() {
             </>
           ) : null}
           {next === 'ORDER_PREPARED' ? <Input label={`Prepared quantity (${sh.unit})`} keyboardType="decimal-pad" value={f.prepared} onChangeText={(v) => setF({ ...f, prepared: v })} /> : null}
+          {next === 'DELIVERED' ? <Input label={`Actual delivered quantity (${sh.unit}) — required`} keyboardType="decimal-pad" value={f.delivered} onChangeText={(v) => setF({ ...f, delivered: v })} /> : null}
           {next === 'PACKAGING_COMPLETED' ? <Input label="Packaging details" value={f.packaging} multiline onChangeText={(v) => setF({ ...f, packaging: v })} /> : null}
           <Input label="Remarks (optional)" value={f.remarks} multiline onChangeText={(v) => setF({ ...f, remarks: v })} />
           {['ORDER_PREPARED', 'PACKAGING_COMPLETED', 'DISPATCHED', 'DELIVERED'].includes(next) ? (

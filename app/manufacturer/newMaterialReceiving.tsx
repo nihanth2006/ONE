@@ -28,6 +28,9 @@ import {
 } from '@/services/newPhase1InventoryService';
 import { newPurchaseOrderWorkflow } from '@/services/newPurchaseOrderWorkflow';
 import { buildReceiptIdempotencyKey } from '@/services/newProcurementChainRules';
+import { useDeliveryRealtime } from '@/services/newDeliveryRealtime';
+import { SHIPMENT_STAGE_LABEL } from '@/services/newSupplierOpsRules';
+import { supabase } from '@/lib/supabase';
 
 export default function NewMaterialReceivingScreen() {
   const router = useRouter();
@@ -103,6 +106,25 @@ export default function NewMaterialReceivingScreen() {
   );
 
   const activePo = orders.find((o) => o.id === selectedPoId);
+
+  // Live supplier delivery stage per PO. Realtime refreshes the queue and this map WITHOUT touching what the user is typing.
+  const [shipByPo, setShipByPo] = useState<Record<string, any>>({});
+  const [uid, setUid] = useState<string | null>(null);
+  useEffect(() => { void supabase?.auth.getUser().then(({ data }) => setUid(data.user?.id ?? null)); }, []);
+  const refreshLive = useCallback(async () => {
+    if (!supabase) return;
+    const [list, sh] = await Promise.all([
+      newPhase1InventoryService.getReceivingQueue(),
+      supabase.from('new_shipments').select('purchase_order_id, stage, delivered_quantity, unit').order('created_at', { ascending: true }),
+    ]);
+    setOrders(list);
+    const map: Record<string, any> = {};
+    for (const s of sh.data ?? []) map[(s as any).purchase_order_id] = s;
+    setShipByPo(map);
+  }, []);
+  useDeliveryRealtime(uid, null, () => { void refreshLive(); });
+  useEffect(() => { void refreshLive(); }, [refreshLive]);
+  const activeShip = activePo ? shipByPo[activePo.id] : null;
 
   const selectOrder = (order: ReceivingQueueOrder) => {
     setSelectedPoId(order.id);
@@ -304,6 +326,12 @@ export default function NewMaterialReceivingScreen() {
           <Text style={styles.heroSub}>
             Only accepted received quantities automatically increase available Raw Material Inventory.
           </Text>
+          {activeShip ? (
+            <Text style={styles.heroSub}>
+              Supplier delivery stage: {SHIPMENT_STAGE_LABEL[activeShip.stage as keyof typeof SHIPMENT_STAGE_LABEL] ?? activeShip.stage}
+              {activeShip.delivered_quantity != null ? ` · supplier reports ${Number(activeShip.delivered_quantity)} ${activeShip.unit} delivered. Enter what you actually received; only the accepted quantity enters stock.` : ''}
+            </Text>
+          ) : null}
           <View style={{ marginTop: 10 }}>
             <Button
               title={activePo?.hasPurchaseOrder ? `Track Live Delivery (${activePo.id})` : 'Open Live Delivery Tracking'}

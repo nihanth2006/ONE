@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Burgundy, BurgundyCanvas, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
@@ -8,6 +8,8 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/common/Button';
 import { supabase } from '@/lib/supabase';
 import { NEW_DELIVERY_STAGE } from '@/services/newPoDeliveryStages';
+import { useDeliveryRealtime } from '@/services/newDeliveryRealtime';
+import { SHIPMENT_STAGE_LABEL } from '@/services/newSupplierOpsRules';
 
 export default function ManufacturerDeliveryDetailsScreen() {
   const router = useRouter();
@@ -17,6 +19,10 @@ export default function ManufacturerDeliveryDetailsScreen() {
   const [history, setHistory] = useState<any[]>([]);
   const [receipts, setReceipts] = useState<any[]>([]);
   const [missing, setMissing] = useState(false);
+  const [ship, setShip] = useState<any | null>(null);
+  const [shipHistory, setShipHistory] = useState<any[]>([]);
+  const [uid, setUid] = useState<string | null>(null);
+  useEffect(() => { void supabase?.auth.getUser().then(({ data }) => setUid(data.user?.id ?? null)); }, []);
 
   const load = useCallback(async () => {
     if (!supabase || !poId) { setMissing(true); return; }
@@ -27,8 +33,15 @@ export default function ManufacturerDeliveryDetailsScreen() {
     ]);
     if (!p.data) { setMissing(true); return; }
     setPo(p.data); setHistory(h.data ?? []); setReceipts(r.data ?? []);
+    const { data: sh } = await supabase.from('new_shipments').select('*').eq('purchase_order_id', poId).order('created_at', { ascending: false }).limit(1).maybeSingle();
+    setShip(sh ?? null);
+    if (sh) {
+      const { data: sHist } = await supabase.from('new_shipment_stage_history').select('id, to_stage, note, created_at').eq('shipment_id', (sh as any).id).order('created_at');
+      setShipHistory(sHist ?? []);
+    } else setShipHistory([]);
   }, [poId]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
+  useDeliveryRealtime(uid, poId ?? null, () => { void load(); });
 
   const st = po ? NEW_DELIVERY_STAGE[po.status] ?? { label: po.status, tone: 'grey' as const } : null;
   return (
@@ -47,6 +60,14 @@ export default function ManufacturerDeliveryDetailsScreen() {
               <Text style={styles.muted}>Expected: {po.expected_delivery_date ?? 'not set'}</Text>
               <Text style={styles.muted}>Dispatched: {po.dispatched_at ? new Date(po.dispatched_at).toLocaleString() : 'not yet'}{po.dispatch_reference ? ` · ref ${po.dispatch_reference}` : ''}</Text>
               <Text style={styles.muted}>Received {Number(po.received_quantity)} · accepted {Number(po.accepted_quantity)} · rejected {Number(po.rejected_quantity)} {po.unit}</Text>
+              {ship ? (
+                <>
+                  <Text style={styles.live}>Supplier delivery stage: {SHIPMENT_STAGE_LABEL[ship.stage as keyof typeof SHIPMENT_STAGE_LABEL] ?? ship.stage}</Text>
+                  {ship.transporter_name ? <Text style={styles.muted}>Transporter {ship.transporter_name}{ship.tracking_reference ? ` · tracking ${ship.tracking_reference}` : ''}{ship.vehicle_number ? ` · vehicle ${ship.vehicle_number}` : ''}</Text> : null}
+                  {ship.delivered_quantity != null ? <Text style={styles.muted}>Supplier reports delivered quantity {Number(ship.delivered_quantity)} {ship.unit}. Record the actual accepted and rejected quantities in Material Receiving.</Text> : null}
+                  {ship.delivered_at ? <Text style={styles.muted}>Delivered at {new Date(ship.delivered_at).toLocaleString()}</Text> : null}
+                </>
+              ) : null}
               <Text style={styles.warn}>Location tracking is not available; status reflects supplier updates and your receiving records.</Text>
               {['DISPATCHED', 'PARTIALLY_RECEIVED'].includes(po.status) ? (
                 <Button title="Receive material" compact onPress={() => router.push('/manufacturer/newMaterialReceiving' as any)} />
@@ -61,6 +82,14 @@ export default function ManufacturerDeliveryDetailsScreen() {
                 {r.rejection_reason ? <Text style={styles.warn}>Rejected because: {r.rejection_reason}</Text> : null}
               </View>
             ))}
+            {shipHistory.length > 0 ? (
+              <>
+                <Text style={styles.h}>Supplier delivery updates</Text>
+                {shipHistory.map((x) => (
+                  <Text key={x.id} style={styles.muted}>{new Date(x.created_at).toLocaleString()} · {SHIPMENT_STAGE_LABEL[x.to_stage as keyof typeof SHIPMENT_STAGE_LABEL] ?? x.to_stage}{x.note ? ` · ${x.note}` : ''}</Text>
+                ))}
+              </>
+            ) : null}
             <Text style={styles.h}>Status history</Text>
             {history.map((x, i) => (
               <Text key={i} style={styles.muted}>{new Date(x.created_at).toLocaleString()} · {x.from_status ?? 'created'} → {x.to_status}{x.note ? ` · ${x.note}` : ''}</Text>
@@ -80,5 +109,6 @@ const styles = StyleSheet.create({
   code: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.goldLight },
   title: { fontFamily: Fonts.serif, fontSize: 16, color: Burgundy.cream },
   muted: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted },
+  live: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.goldLight },
   warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#B84F00' },
 });

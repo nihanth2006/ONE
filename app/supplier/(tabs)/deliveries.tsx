@@ -44,7 +44,7 @@ export default function SupplierDeliveriesScreen() {
   const poById = useMemo(() => new Map(pos.map((p) => [p.id, p])), [pos]);
   const gName = (id: string | null) => godowns.find((g) => g.godown_id === id)?.godown_name ?? '';
   const preparing = ships.filter((s) => ['PREPARING', 'ORDER_PREPARED', 'PACKAGING_COMPLETED', 'READY_FOR_DISPATCH'].includes(s.stage));
-  const transit = ships.filter((s) => ['DISPATCHED', 'IN_TRANSIT', 'REACHED_DESTINATION'].includes(s.stage));
+  const transit = ships.filter((s) => ['DISPATCHED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'REACHED_DESTINATION'].includes(s.stage));
   const delivered = ships.filter((s) => s.stage === 'DELIVERED');
   const needShipment = pos.filter((p) => ['CONFIRMED', 'PARTIALLY_RECEIVED', 'DISPATCHED'].includes(p.status)
     && remainingToShip(p.quantity, ships.filter((s) => s.purchaseOrderId === p.id)) > 0);

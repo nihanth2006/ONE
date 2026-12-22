@@ -48,6 +48,7 @@ export interface SupplierShipment {
   unit: string;
   stage: ShipmentStage;
   preparedQuantity: number | null;
+  deliveredQuantity: number | null;
   packagingDetails: string;
   transporterName: string;
   vehicleNumber: string;
@@ -104,7 +105,7 @@ function mapShipment(r: any): SupplierShipment {
   return {
     id: r.id, shipmentRef: r.shipment_ref, purchaseOrderId: r.purchase_order_id, manufacturerUserId: r.manufacturer_user_id,
     godownId: r.godown_id ?? null, ingredientId: r.ingredient_id ?? null, materialName: r.material_name, quantity: n(r.quantity),
-    unit: r.unit ?? 'kg', stage: r.stage, preparedQuantity: r.prepared_quantity == null ? null : n(r.prepared_quantity),
+    unit: r.unit ?? 'kg', stage: r.stage, preparedQuantity: r.prepared_quantity == null ? null : n(r.prepared_quantity), deliveredQuantity: r.delivered_quantity == null ? null : n(r.delivered_quantity),
     packagingDetails: r.packaging_details ?? '', transporterName: r.transporter_name ?? '', vehicleNumber: r.vehicle_number ?? '',
     trackingReference: r.tracking_reference ?? '', dispatchDate: r.dispatch_date ?? null, expectedArrival: r.expected_arrival ?? null,
     deliveryRemarks: r.delivery_remarks ?? '', proofOfDispatchPath: r.proof_of_dispatch_path ?? null,

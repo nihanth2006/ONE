@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Burgundy, BurgundyCanvas, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
@@ -9,6 +9,8 @@ import { Button } from '@/components/common/Button';
 import { useAppStore } from '@/store/useAppStore';
 import { supabase } from '@/lib/supabase';
 import { NEW_DELIVERY_STAGE, type NewPoDeliveryRow } from '@/services/newPoDeliveryStages';
+import { useDeliveryRealtime, type DeliveryLiveStatus } from '@/services/newDeliveryRealtime';
+import { SHIPMENT_STAGE_LABEL } from '@/services/newSupplierOpsRules';
 
 
 export default function ManufacturerDeliveriesScreen() {
@@ -16,6 +18,10 @@ export default function ManufacturerDeliveriesScreen() {
   const showToast = useAppStore((s) => s.showToast);
   const [rows, setRows] = useState<NewPoDeliveryRow[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [ships, setShips] = useState<Record<string, any>>({});
+  const [live, setLive] = useState<DeliveryLiveStatus>('connecting');
+  const [uid, setUid] = useState<string | null>(null);
+  useEffect(() => { void supabase?.auth.getUser().then(({ data }) => setUid(data.user?.id ?? null)); }, []);
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -27,9 +33,15 @@ export default function ManufacturerDeliveriesScreen() {
       .order('created_at', { ascending: false })
       .limit(100);
     if (error) showToast(error.message); else setRows((data ?? []) as any);
+    // Authoritative supplier shipment stage per PO (latest shipment wins).
+    const { data: sh } = await supabase.from('new_shipments').select('id, purchase_order_id, stage, delivered_quantity, quantity, unit, tracking_reference, transporter_name, updated_at').order('created_at', { ascending: true });
+    const map: Record<string, any> = {};
+    for (const s of sh ?? []) map[(s as any).purchase_order_id] = s;
+    setShips(map);
     setRefreshing(false);
   }, [showToast]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
+  useDeliveryRealtime(uid, null, () => { void load(); }, setLive);
 
   const today = new Date().toISOString().slice(0, 10);
   const inbound = rows.filter((r) => ['CONFIRMED', 'DISPATCHED', 'PARTIALLY_RECEIVED'].includes(r.status));
@@ -42,6 +54,12 @@ export default function ManufacturerDeliveriesScreen() {
         <FrostedBackdrop />
         <View style={styles.row}><Text style={[styles.code, { flex: 1 }]}>{r.po_number} · {r.supplier_name}</Text><StatusBadge label={st.label} tone={st.tone} /></View>
         <Text style={styles.title}>{r.material_name} · {Number(r.quantity)} {r.unit}</Text>
+        {ships[r.id] ? (
+          <Text style={styles.live}>
+            Supplier update: {SHIPMENT_STAGE_LABEL[ships[r.id].stage as keyof typeof SHIPMENT_STAGE_LABEL] ?? ships[r.id].stage}
+            {ships[r.id].delivered_quantity != null ? ` · supplier reports ${Number(ships[r.id].delivered_quantity)} ${ships[r.id].unit} delivered — record receiving to add it to stock` : ''}
+          </Text>
+        ) : null}
         <Text style={styles.muted}>
           {r.expected_delivery_date ? `Expected ${r.expected_delivery_date}` : 'No expected date'}{late ? ' · overdue' : ''}
           {r.dispatch_reference ? ` · ref ${r.dispatch_reference}` : ''}
@@ -56,7 +74,7 @@ export default function ManufacturerDeliveriesScreen() {
     <BurgundyCanvas>
       <TopBar title="Deliveries" showBack avatarText="DL" />
       <ScrollView contentContainerStyle={styles.scroll} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}>
-        <Text style={styles.muted}>Status comes from the supplier's dispatch update and your receiving records. Live GPS tracking is not available.</Text>
+        <Text style={styles.muted}>Updates arrive live from the supplier's delivery stages ({live === 'live' ? 'connected' : live === 'offline' ? 'offline' : 'reconnecting…'}). Stock changes only when you record receiving. GPS tracking is not available.</Text>
         <Text style={styles.h}>Inbound</Text>
         {inbound.length === 0 ? <Text style={styles.muted}>Nothing inbound.</Text> : inbound.map(card)}
         <Text style={styles.h}>Completed</Text>
@@ -73,5 +91,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   code: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.goldLight },
   title: { fontFamily: Fonts.serif, fontSize: 16, color: Burgundy.cream },
+  live: { fontFamily: Fonts.sansBold, fontSize: 12, color: Burgundy.goldLight },
   muted: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted },
 });
