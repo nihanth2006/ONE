@@ -1,3 +1,4 @@
+-- SUPERSEDED (new_mfg9): the preservation sections below test the retired calendar/sign-off flow (new_preservation_complete, MATURATION_COMPLETE). Manual verification is covered by new_mfg9_preservation_e2e_tests.sql.
 -- PicklePro Manufacturer Module — recipes / production / maturation / QC / finished stock / FIFO allocation tests (rolled back).
 -- Requires new_mfg_01..03 + customer module. Users: 0001 customer, 0002 approved manufacturer, 0004 admin, 0005 attacker.
 begin;

@@ -16,6 +16,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { formatWeight } from '@/utils/format';
 import { supabase } from '@/lib/supabase';
 import { newMfgBackend } from '@/services/newMfgBackendService';
+import NewBatchRecipeLinkCard from '@/components/manufacturer/newBatchRecipeLinkCard';
 
 interface QcForm {
   taste: string;
@@ -39,7 +40,7 @@ const EMPTY_FORM: QcForm = { taste: '', aroma: '', texture: '', color: '', ph: '
 export default function NewQualityFinishedStockScreen() {
   const router = useRouter();
   const [batches, setBatches] = useState<any[]>([]);
-  const [preservationByBatch, setPreservationByBatch] = useState<Record<string, { status: string; completed_on: string | null }>>({});
+  const [preservationByBatch, setPreservationByBatch] = useState<Record<string, { status: string; completed_on: string | null; actual_duration_days: number | null; actual_temperature_c: number | null; verified_at: string | null }>>({});
   const [sizesByProduct, setSizesByProduct] = useState<Record<string, { label: string; grams: number }[]>>({});
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -68,17 +69,20 @@ export default function NewQualityFinishedStockScreen() {
         ? supabase.from('customer_products').select('id, sizes').in('id', productIds)
         : Promise.resolve({ data: [] as any[] }),
       batchIds.length > 0
-        ? supabase.from('new_batch_preservation').select('batch_id, status, completed_on').in('batch_id', batchIds)
+        ? supabase.from('new_batch_preservation').select('batch_id, status, completed_on, actual_duration_days, actual_temperature_c, verified_at').in('batch_id', batchIds)
         : Promise.resolve({ data: [] as any[] }),
     ]);
     const map: Record<string, { label: string; grams: number }[]> = {};
     for (const p of prodsRes.data ?? []) map[p.id] = Array.isArray(p.sizes) ? p.sizes : [];
     setSizesByProduct(map);
-    const pMap: Record<string, { status: string; completed_on: string | null }> = {};
+    const pMap: Record<string, { status: string; completed_on: string | null; actual_duration_days: number | null; actual_temperature_c: number | null; verified_at: string | null }> = {};
     for (const pr of presRes.data ?? []) {
       pMap[String(pr.batch_id)] = {
         status: String(pr.status),
         completed_on: pr.completed_on ? String(pr.completed_on) : null,
+        actual_duration_days: pr.actual_duration_days ?? null,
+        actual_temperature_c: pr.actual_temperature_c != null ? Number(pr.actual_temperature_c) : null,
+        verified_at: pr.verified_at ? String(pr.verified_at) : null,
       };
     }
     setPreservationByBatch(pMap);
@@ -116,7 +120,7 @@ export default function NewQualityFinishedStockScreen() {
     if (Number(f.wastageKg || 0) > kg) return showToast('Wasted quantity cannot be more than the total produced quantity.', 'error');
     return run(b.id, async () => {
       await newMfgBackend.completeProduction(b.id, kg, Number(f.wastageKg || 0));
-      return `Production recorded. Maturation runs until ${b.eligible_date}.`;
+      return 'Production recorded. Verify the actual preservation duration and temperature in Preservation & Maturation.';
     });
   };
 
@@ -181,7 +185,6 @@ export default function NewQualityFinishedStockScreen() {
             {batches.map((b) => {
               const st = String(b.status);
               const f = formOf(b.id);
-              const matured = new Date().toISOString().slice(0, 10) >= String(b.eligible_date);
               const sizes = sizesByProduct[b.product_id] ?? [];
               const busy = busyId === b.id;
               const tone = st === 'QC_APPROVED' ? 'green' : st === 'QC_REJECTED' ? 'red' : 'amber';
@@ -191,7 +194,7 @@ export default function NewQualityFinishedStockScreen() {
                   <View style={styles.topRow}>
                     <View style={styles.idWrap}>
                       <Text style={styles.batchId}>{b.batch_code}</Text>
-                      <Text style={styles.dateText}>Eligible for QC: {b.eligible_date}</Text>
+                      <Text style={styles.dateText}>Produced {b.production_date}</Text>
                     </View>
                     <StatusBadge label={st.replace(/_/g, ' ')} tone={tone as any} />
                   </View>
@@ -227,7 +230,7 @@ export default function NewQualityFinishedStockScreen() {
                   {st === 'MATURING' && (
                     <View style={styles.formSection}>
                       <Text style={styles.meta}>
-                        Preservation status: {preservationByBatch[b.id]?.status === 'MATURATION_COMPLETE' ? 'Maturation complete' : 'Preserving / awaiting the final inspection'}
+                        Preservation Status: PRESERVING — awaiting manufacturer verification
                       </Text>
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                         <Button
@@ -236,28 +239,39 @@ export default function NewQualityFinishedStockScreen() {
                           variant="secondary"
                           onPress={() => router.push('/manufacturer/newPreservationManagement' as any)}
                         />
-                        {matured ? (
-                          <Text style={styles.dateText}>Maturity date reached. Record the final inspection in Preservation & Maturation; quality control opens automatically.</Text>
-                        ) : (
-                          <Text style={styles.dateText}>QC unlocks automatically on {b.eligible_date}, once an inspection is recorded.</Text>
-                        )}
+                        <Text style={styles.dateText}>Enter the actual preservation duration and temperature and confirm completion there; quality control opens once preservation is verified.</Text>
                       </View>
                     </View>
                   )}
 
                   {(st === 'QC_PENDING' || st === 'NEEDS_REVIEW') && (
                     <View style={styles.formSection}>
-                      {preservationByBatch[b.id]?.status !== 'MATURATION_COMPLETE' ? (
+                      {preservationByBatch[b.id]?.status !== 'COMPLETED' ? (
                         <View style={{ backgroundColor: '#F8F9FA', borderWidth: 1, borderColor: '#FF7900', borderRadius: Radii.md, padding: 10, gap: 6 }}>
                           <Text style={{ fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#B84F00' }}>
-                            Preservation sign-off is required before approving stock release.
+                            Preservation has not been manually verified. Enter the actual duration and temperature before approving stock release.
                           </Text>
                           <Button
-                            title="Complete Maturation Record →"
+                            title="Verify Preservation →"
                             compact
                             variant="secondary"
                             onPress={() => router.push('/manufacturer/newPreservationManagement' as any)}
                           />
+                        </View>
+                      ) : (
+                        <Text style={styles.meta} testID={`qc-preservation-${b.id}`}>
+                          Preservation: COMPLETED · {preservationByBatch[b.id]?.actual_duration_days ?? '?'} days · {preservationByBatch[b.id]?.actual_temperature_c ?? '?'}°C · verified by Manufacturer{preservationByBatch[b.id]?.verified_at ? ` at ${new Date(preservationByBatch[b.id]!.verified_at!).toLocaleString()}` : ''}
+                        </Text>
+                      )}
+                      <Text style={styles.meta} testID={`qc-shelf-${b.id}`}>
+                        Validated shelf life: {b.shelf_life_days != null ? `${b.shelf_life_days} days (from the verified recipe)` : 'NOT SET'}
+                      </Text>
+                      {b.shelf_life_days == null ? (
+                        <View style={{ backgroundColor: '#F8F9FA', borderWidth: 1, borderColor: '#FF7900', borderRadius: Radii.md, padding: 10, gap: 6 }} testID={`qc-shelf-blocker-${b.id}`}>
+                          <Text style={{ fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#B84F00' }}>
+                            Release blocked: {b.recipe_id ? 'the recipe linked to this batch has no validated shelf life. Validate it in Recipe Review & Validation.' : 'this batch has no verified recipe, so no validated shelf life exists.'}
+                          </Text>
+                          {!b.recipe_id ? <NewBatchRecipeLinkCard batchId={b.id} onLinked={() => { void loadBatches(); }} /> : null}
                         </View>
                       ) : null}
                       <View style={styles.scoresGrid}>
@@ -322,7 +336,7 @@ export default function NewQualityFinishedStockScreen() {
                         </View>
                       ) : null}
                       <View style={styles.qcButtonsRow}>
-                        <Button title="Approve & Release Finished Stock" compact disabled={busy || confirmApproveId === b.id} onPress={() => setConfirmApproveId(b.id)} />
+                        <Button title="Approve & Release Finished Stock" compact disabled={busy || confirmApproveId === b.id || b.shelf_life_days == null || preservationByBatch[b.id]?.status !== 'COMPLETED'} onPress={() => setConfirmApproveId(b.id)} />
                         <Button title="Needs review" compact variant="secondary" disabled={busy} onPress={() => handleInspect(b, 'NEEDS_REVIEW')} />
                         <Button title="Reject" compact variant="secondary" disabled={busy} onPress={() => handleInspect(b, 'REJECTED')} />
                       </View>

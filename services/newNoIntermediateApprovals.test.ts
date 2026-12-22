@@ -27,22 +27,16 @@ test('a CONFIRMED PO is immediately actionable for the supplier (no NEW/approval
   assert.equal(classifySupplierOrder({ status: 'CONFIRMED' }, [{ stage: 'PREPARING', quantity: 5 }]), 'PREPARING');
 });
 
-test('maturation completes automatically; the manual "Mark maturation complete" step is gone from the UI', () => {
+test('preservation is completed manually (no calendar automation); the final QC and release confirmation stay', () => {
   const panel = read('components/manufacturer/newBatchMaturationPanel.tsx');
-  assert.doesNotMatch(panel, /Mark maturation complete|completeMaturation/);
+  assert.doesNotMatch(panel, /Mark maturation complete|completeMaturation|completes automatically/);
   const qc = read('app/manufacturer/newQualityFinishedStock.tsx');
-  assert.doesNotMatch(qc, /Send to QC|handleReadyForQc|observation sign-off/);
-  // the mandatory final quality check + release confirmation on the QC screen stays
+  assert.doesNotMatch(qc, /Send to QC|handleReadyForQc|observation sign-off|unlocks automatically/);
   assert.match(qc, /Approve & Release Finished Stock/);
-  assert.match(MIGRATION, /new_preservation_try_complete\(p\.batch_id, v_uid/);
-  assert.match(MIGRATION, /new_preservation_autocomplete_due/);
-  assert.match(MIGRATION, /cron\.schedule\('new-preservation-autocomplete'/);
-  // the mandatory evidence stays: at least one inspection and the maturity date
-  assert.match(MIGRATION, /if v_obs < 1 or p_actor is null then return false/);
-  assert.match(MIGRATION, /current_date < b\.eligible_date then return false/);
-  // system-only functions are not callable by users
-  assert.match(MIGRATION, /revoke all on function public\.new_preservation_try_complete\(uuid, uuid, text\) from public, anon, authenticated/);
-  assert.match(MIGRATION, /revoke all on function public\.new_preservation_autocomplete_due\(\) from public, anon, authenticated/);
+  // the calendar sweep added in mfg8 is retired by mfg9 (see newManualPreservation.test.ts)
+  const mfg9 = read('supabase/new_mfg9_manual_preservation_verification.sql');
+  assert.match(mfg9, /cron\.unschedule\('new-preservation-autocomplete'\)/);
+  assert.match(mfg9, /drop function if exists public\.new_preservation_autocomplete_due\(\)/);
 });
 
 test('verified library recipe is selected without submit/review but keeps assignment, lab-evidence and manufacturer checks', () => {

@@ -112,7 +112,8 @@ export interface WorkflowDerivationInput {
   batchesWithoutRecipeCount: number;
   inProductionCount: number; // IN_PRODUCTION
   preservingCount: number; // MATURING
-  preservationReadyCount: number; // MATURING and maturation period is over
+  preservationReadyCount: number; // MATURING batches awaiting the manufacturer's manual verification (no calendar involved)
+  batchesWithoutShelfLifeCount: number; // QC_PENDING / NEEDS_REVIEW batches that have no validated shelf life (cannot be released)
   qcPendingCount: number; // QC_PENDING + NEEDS_REVIEW
   qcApprovedCount: number;
   qcRejectedCount: number;
@@ -185,7 +186,7 @@ export const WORKFLOW_STEP_DEFINITIONS: ReadonlyArray<{
     id: 'preservation-maturation',
     title: 'Preservation & Maturation',
     shortTitle: 'Preservation',
-    description: 'Keep each batch maturing until its minimum preservation period is complete.',
+    description: 'Record the actual duration and temperature of each preserved batch and confirm completion.',
     route: '/manufacturer/newPreservationManagement',
     illustrationKey: 'preservation',
   },
@@ -376,7 +377,7 @@ function deriveStep4(i: WorkflowDerivationInput): StepResult {
       dependencyMet: true,
       blockerReason: null,
       nextActionText:
-        'Production needs a verified recipe (approved ingredient quantities and maturation period). Open Recipe Management, save the recipe and submit it for approval.',
+        'Production needs a lab-verified recipe (validated shelf life and maturation). Open the recipe library, choose a verified recipe assigned to you and select it.',
       actionLabel: 'Open Recipes',
     };
   }
@@ -429,6 +430,17 @@ function deriveStep5(i: WorkflowDerivationInput, s4: StepResult): StepResult {
       actionLabel: 'Open Production',
     };
   }
+  if (i.batchesWithoutRecipeCount > 0) {
+    return {
+      status: 'Action Required',
+      progressPct: 80,
+      metricSummary: `${plural(i.totalBatchesCount, 'batch', 'batches')} produced${flag}`,
+      dependencyMet: true,
+      blockerReason: null,
+      nextActionText: 'A batch was started without a verified recipe, so it has no validated shelf life. Link your verified recipe to that batch before releasing it.',
+      actionLabel: 'Open Quality Control',
+    };
+  }
   if (i.totalBatchesCount > 0) {
     return {
       status: 'Completed',
@@ -477,33 +489,22 @@ function deriveStep6(i: WorkflowDerivationInput): StepResult {
       actionLabel: 'Open Preservation',
     };
   }
-  if (i.preservationReadyCount > 0) {
-    return {
-      status: 'Action Required',
-      progressPct: 85,
-      metricSummary: `${plural(i.preservationReadyCount, 'batch', 'batches')} finished maturing`,
-      dependencyMet: true,
-      blockerReason: null,
-      nextActionText: 'Press Mark Preservation Completed to send the batch to quality check.',
-      actionLabel: 'Complete Preservation',
-    };
-  }
   if (i.preservingCount > 0) {
     return {
-      status: 'In Progress',
+      status: 'Action Required',
       progressPct: 55,
-      metricSummary: `${plural(i.preservingCount, 'batch', 'batches')} maturing`,
+      metricSummary: `${plural(i.preservingCount, 'batch', 'batches')} awaiting preservation verification`,
       dependencyMet: true,
       blockerReason: null,
-      nextActionText: 'Wait until the minimum preservation period is over.',
-      actionLabel: 'Open Preservation',
+      nextActionText: 'Enter the actual preservation duration (days) and temperature, then confirm completion. No calendar wait applies.',
+      actionLabel: 'Verify Preservation',
     };
   }
   if (i.qcPendingCount + i.qcApprovedCount + i.qcRejectedCount > 0) {
     return {
       status: 'Completed',
       progressPct: 100,
-      metricSummary: `${plural(i.qcPendingCount + i.qcApprovedCount + i.qcRejectedCount, 'batch', 'batches')} completed preservation`,
+      metricSummary: `${plural(i.qcPendingCount + i.qcApprovedCount + i.qcRejectedCount, 'batch', 'batches')} with verified preservation`,
       dependencyMet: true,
       blockerReason: null,
       nextActionText: 'Nothing waiting in preservation.',
@@ -530,10 +531,12 @@ function deriveStep7(i: WorkflowDerivationInput): StepResult {
     return {
       status: 'Action Required',
       progressPct: 55,
-      metricSummary: `${plural(i.qcPendingCount, 'batch', 'batches')} waiting for quality check`,
+      metricSummary: `${plural(i.qcPendingCount, 'batch', 'batches')} waiting for quality check${i.batchesWithoutShelfLifeCount > 0 ? ` · ${i.batchesWithoutShelfLifeCount} cannot be released: no validated shelf life` : ''}`,
       dependencyMet: true,
       blockerReason: null,
-      nextActionText: 'Record quantities and quality, then approve to release finished stock.',
+      nextActionText: i.batchesWithoutShelfLifeCount > 0
+        ? 'Record the inspection. A batch without a validated shelf life cannot be released until its verified recipe is linked.'
+        : 'Record quantities and quality, then approve to release finished stock.',
       actionLabel: 'Inspect Batch',
     };
   }
@@ -566,7 +569,7 @@ function deriveStep7(i: WorkflowDerivationInput): StepResult {
     dependencyMet: false,
     blockerReason:
       i.preservingCount > 0
-        ? 'Finish preservation and maturation in Step 6 before quality control.'
+        ? 'Verify preservation (actual duration and temperature) in Step 6 before quality control.'
         : 'Produce a batch (Step 5) and complete its preservation (Step 6) before quality control.',
     nextActionText: 'Complete Step 6 first.',
     actionLabel: 'View Finished Stock',

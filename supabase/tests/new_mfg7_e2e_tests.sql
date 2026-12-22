@@ -304,40 +304,26 @@ begin
   perform public.new_complete_production(bid, 100, 5);
   perform pg_temp.t_ok('S7 produced 100 / wasted 5 recorded; batch moves to MATURING', (select status from public.new_production_batches where id = bid) = 'MATURING');
   begin
-    perform public.new_preservation_complete(bid, 'early');
-    perform pg_temp.t_ok('S6 early preservation completion refused', false, 'allowed');
-  exception when others then perform pg_temp.t_ok('S6 early preservation completion refused', sqlerrm like '%Maturation is not complete%', sqlerrm); end;
-  begin
     perform public.new_batch_ready_for_qc(bid);
-    perform pg_temp.t_ok('S6 early send-to-QC refused', false, 'allowed');
-  exception when others then perform pg_temp.t_ok('S6 early send-to-QC refused', sqlerrm like '%Maturation is not complete%', sqlerrm); end;
+    perform pg_temp.t_ok('S6 send-to-QC before preservation is verified refused', false, 'allowed');
+  exception when others then perform pg_temp.t_ok('S6 send-to-QC before preservation is verified refused', sqlerrm like '%Verify preservation%', sqlerrm); end;
   perform pg_temp.t_as('9');
   begin
-    perform public.new_preservation_complete(bid, 'x');
-    perform pg_temp.t_ok('S6 another manufacturer cannot complete preservation', false, 'allowed');
-  exception when others then perform pg_temp.t_ok('S6 another manufacturer cannot complete preservation', sqlerrm like '%not found%', sqlerrm); end;
-
-  perform pg_temp.t_svc();   -- time travel: pretend the batch started 3 days ago
-  begin
-    update public.new_production_batches set production_date = production_date - 3, eligible_date = eligible_date - 3 where id = bid;
-    perform pg_temp.t_ok('fixture: backdate batch to pass maturation (service role)', true);
-  exception when others then perform pg_temp.t_ok('fixture: backdate batch to pass maturation (service role)', false, sqlerrm); end;
+    perform public.new_preservation_verify_complete(bid, 15, 30);
+    perform pg_temp.t_ok('S6 another manufacturer cannot verify preservation', false, 'allowed');
+  exception when others then perform pg_temp.t_ok('S6 another manufacturer cannot verify preservation', sqlerrm like '%not found%', sqlerrm); end;
   perform pg_temp.t_as('2');
   begin
-    perform public.new_batch_ready_for_qc(bid);
-    perform pg_temp.t_ok('S6 send-to-QC without preservation sign-off refused', false, 'allowed');
-  exception when others then perform pg_temp.t_ok('S6 send-to-QC without preservation sign-off refused', sqlerrm like '%preservation record%', sqlerrm); end;
+    perform public.new_preservation_verify_complete(bid, null, 30);
+    perform pg_temp.t_ok('S6 verification without the actual duration refused', false, 'allowed');
+  exception when others then perform pg_temp.t_ok('S6 verification without the actual duration refused', sqlerrm like '%actual preservation duration%', sqlerrm); end;
+  -- manual verification: no calendar, no sign-off screen (new_mfg9)
+  perform public.new_preservation_verify_complete(bid, 15, 28, null, 'verified');
+  perform pg_temp.t_ok('S6 manual verification (15 days / 28 C) moves batch to QC_PENDING', (select status from public.new_production_batches where id = bid) = 'QC_PENDING');
   begin
-    perform public.new_preservation_complete(bid, 'no obs');
-    perform pg_temp.t_ok('S6 completion without an observation refused', false, 'allowed');
-  exception when others then perform pg_temp.t_ok('S6 completion without an observation refused', sqlerrm like '%observation%', sqlerrm); end;
-  -- no separate sign-off any more: the post-maturity inspection itself completes maturation (new_mfg8 migration)
-  perform public.new_preservation_add_observation(bid, 'Oil layer intact, no mould', current_date, 28, 60, 3.6, true);
-  perform pg_temp.t_ok('S6 completion after duration + observation moves batch to QC_PENDING', (select status from public.new_production_batches where id = bid) = 'QC_PENDING');
-  begin
-    perform public.new_preservation_complete(bid, 'again');
-    perform pg_temp.t_ok('S6 second completion refused', false, 'allowed');
-  exception when others then perform pg_temp.t_ok('S6 second completion refused', sqlerrm like '%already complete%', sqlerrm); end;
+    perform public.new_preservation_verify_complete(bid, 15, 28);
+    perform pg_temp.t_ok('S6 second verification refused', false, 'allowed');
+  exception when others then perform pg_temp.t_ok('S6 second verification refused', sqlerrm like '%already COMPLETED%', sqlerrm); end;
 
   -- ───────── STEP 7: QC + finished goods ─────────
   perform pg_temp.t_as('9');

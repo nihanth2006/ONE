@@ -295,29 +295,23 @@ begin
   perform public.new_complete_production(bid, 10, 1);
   perform pg_temp.t_ok('S17 production recorded; batch is MATURING', (select status from public.new_production_batches where id = bid) = 'MATURING');
   perform public.new_preservation_add_observation(bid, 'Day 1: oil layer intact', current_date, 28, 60, 3.6, true);
-  perform pg_temp.t_ok('S17 an inspection BEFORE the maturity date does not unlock QC', (select status from public.new_production_batches where id = bid) = 'MATURING' and (select status from public.new_batch_preservation where batch_id = bid) = 'PRESERVING');
-  perform pg_temp.t_deny('S17 QC refused before maturity', format($q$select public.new_qc_inspect(%L, 'APPROVED', 4, 4, 4, 4, 3.6, '', '{"1 kg": 5}')$q$, bid));
+  perform pg_temp.t_ok('S17 an inspection observation alone never completes preservation (new_mfg9: manual verification only)', (select status from public.new_production_batches where id = bid) = 'MATURING' and (select status from public.new_batch_preservation where batch_id = bid) = 'PRESERVING');
+  perform pg_temp.t_deny('S17 QC refused until the manufacturer verifies preservation', format($q$select public.new_qc_inspect(%L, 'APPROVED', 4, 4, 4, 4, 3.6, '', '{"1 kg": 5}')$q$, bid));
+  -- the manufacturer enters the ACTUAL duration and temperature; no date, sweep or sign-off screen is involved
+  perform public.new_preservation_verify_complete(bid, 3, 28, null, 'e2e');
+  perform pg_temp.t_ok('NA7 manual verification (actual 3 days / 28 C) moves the batch to QC_PENDING by itself', (select status from public.new_production_batches where id = bid) = 'QC_PENDING' and (select status from public.new_batch_preservation where batch_id = bid) = 'COMPLETED');
   perform pg_temp.t_svc();
-  update public.new_production_batches set production_date = production_date - 3, eligible_date = eligible_date - 3 where id = bid;   -- time travel
-  -- the system sweep (daily cron) completes batches that already hold an inspection once the maturity date arrives
-  n := public.new_preservation_autocomplete_due();
-  perform pg_temp.t_ok('NA7 maturity date reached + inspection on record: sweep moves the batch to QC_PENDING (no sign-off button)', n = 1 and (select status from public.new_production_batches where id = bid) = 'QC_PENDING' and (select status from public.new_batch_preservation where batch_id = bid) = 'MATURATION_COMPLETE', 'swept=' || n);
-  perform pg_temp.t_ok('S17 cron job registered', exists (select 1 from cron.job where jobname = 'new-preservation-autocomplete'));
-
-  -- second batch: the observation itself completes maturation once the maturity date has passed (no sweep, no button)
+  perform pg_temp.t_ok('S17 the retired daily sweep job is gone', not exists (select 1 from cron.job where jobname = 'new-preservation-autocomplete'));
   perform pg_temp.t_as('2');
+
+  -- second batch: verified straight after production
   v := public.new_start_production(prod, 5, 'Bay 4', 'e2e second batch', current_date);
   n2 := 0;
   perform public.new_complete_production((v ->> 'batchId')::uuid, 5, 0);
-  perform public.new_preservation_add_observation((v ->> 'batchId')::uuid, 'Day 1 check', current_date, 27, 58, 3.5, true);
-  perform pg_temp.t_svc();
-  update public.new_production_batches set production_date = production_date - 3, eligible_date = eligible_date - 3 where id = (v ->> 'batchId')::uuid;
-  perform pg_temp.t_as('2');
-  perform public.new_preservation_add_observation((v ->> 'batchId')::uuid, 'Day 3 final check, no mould', current_date, 27, 58, 3.5, true);
-  perform pg_temp.t_ok('NA7b recording the post-maturity inspection moves the batch to QC_PENDING by itself',
+  perform public.new_preservation_verify_complete((v ->> 'batchId')::uuid, 2, 27);
+  perform pg_temp.t_ok('NA7b second batch verified manually -> QC_PENDING, COMPLETED',
     (select status from public.new_production_batches where id = (v ->> 'batchId')::uuid) = 'QC_PENDING'
-    and (select status from public.new_batch_preservation where batch_id = (v ->> 'batchId')::uuid) = 'MATURATION_COMPLETE');
-  perform pg_temp.t_deny('S17 sweep function is not callable by users', 'select public.new_preservation_autocomplete_due()', '%permission denied%');
+    and (select status from public.new_batch_preservation where batch_id = (v ->> 'batchId')::uuid) = 'COMPLETED');
 
   -- ═════════ STAGE 18 · quality and quantity recording ═════════
   perform pg_temp.t_as('9');

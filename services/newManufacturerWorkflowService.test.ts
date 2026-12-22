@@ -29,6 +29,7 @@ function baseInput(overrides: Partial<WorkflowDerivationInput> = {}): WorkflowDe
     inProductionCount: 0,
     preservingCount: 0,
     preservationReadyCount: 0,
+    batchesWithoutShelfLifeCount: 0,
     qcPendingCount: 0,
     qcApprovedCount: 0,
     qcRejectedCount: 0,
@@ -197,20 +198,30 @@ describe('Step completion requires the backend record', () => {
     assert.equal(status(done, 5), 'Completed');
   });
 
+  it('a batch with no recipe never shows Production as Completed next to Recipe/QC Action Required (consistent statuses)', () => {
+    const o = computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, batchesWithoutRecipeCount: 1, qcPendingCount: 1, batchesWithoutShelfLifeCount: 1 }));
+    assert.equal(status(o, 5), 'Action Required');
+    assert.match(o.steps.find((s) => s.stepNumber === 5)!.nextActionText, /Link your verified recipe/);
+    assert.match(o.steps.find((s) => s.stepNumber === 7)!.metricSummary, /no validated shelf life/);
+  });
+
+  it('step 6 asks for manual verification while a batch is preserving, never a date wait', () => {
+    const s6 = computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, preservingCount: 1 })).steps.find((s) => s.stepNumber === 6)!;
+    assert.equal(s6.status, 'Action Required');
+    assert.match(s6.nextActionText, /actual preservation duration/);
+    assert.doesNotMatch(JSON.stringify(s6), /minimum preservation period|Wait until/);
+  });
+
   it('step 5 surfaces batches that were started without a verified recipe instead of hiding them', () => {
     const o = computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, batchesWithoutRecipeCount: 1, qcPendingCount: 1 }));
     const s5 = o.steps.find((s) => s.stepNumber === 5)!;
     assert.match(s5.metricSummary, /without a verified recipe/);
   });
 
-  it('step 6 progression: Blocked → Pending → In Progress → Action Required → Completed', () => {
+  it('step 6 progression: Blocked → Pending → Action Required (manual verification, no calendar) → Completed', () => {
     assert.equal(status(computeManufacturerWorkflowState(baseInput()), 6), 'Blocked');
     assert.equal(status(computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, inProductionCount: 1 })), 6), 'Pending');
-    assert.equal(status(computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, preservingCount: 1 })), 6), 'In Progress');
-    assert.equal(
-      status(computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, preservingCount: 1, preservationReadyCount: 1 })), 6),
-      'Action Required'
-    );
+    assert.equal(status(computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, preservingCount: 1 })), 6), 'Action Required');
     assert.equal(status(computeManufacturerWorkflowState(baseInput({ totalBatchesCount: 1, qcPendingCount: 1 })), 6), 'Completed');
   });
 
@@ -271,9 +282,9 @@ describe('Next action selection', () => {
     );
     assert.deepEqual(
       o.steps.map((s) => s.status),
-      ['Completed', 'Completed', 'Completed', 'Action Required', 'Completed', 'Completed', 'Action Required']
+      ['Completed', 'Completed', 'Completed', 'Action Required', 'Action Required', 'Completed', 'Action Required']
     );
-    assert.equal(o.completedCount, 5);
+    assert.equal(o.completedCount, 4);
     assert.equal(o.currentStepNumber, 4, 'missing verified recipe is the earliest outstanding action');
   });
 

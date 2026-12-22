@@ -244,7 +244,7 @@ export const newPurchaseOrderLifecycleService = {
             ? `Preservation status: ${matchingPres.status}.`
             : 'Awaiting completed production batch transfer to maturation.',
           status: matchingPres
-            ? matchingPres.status === 'MATURATION_COMPLETE'
+            ? matchingPres.status === 'COMPLETED'
               ? 'COMPLETED'
               : 'IN_PROGRESS'
             : 'PENDING',

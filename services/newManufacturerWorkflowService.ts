@@ -61,6 +61,7 @@ export function mapDashboardToWorkflowInput(
     inProductionCount: num(batches.IN_PRODUCTION),
     preservingCount: num(batches.MATURING),
     preservationReadyCount: num(dash.preservationReady),
+    batchesWithoutShelfLifeCount: num(dash.batchesWithoutShelfLife),
     qcPendingCount: num(dash.qcPending),
     qcApprovedCount: num(batches.QC_APPROVED),
     qcRejectedCount: num(batches.QC_REJECTED),

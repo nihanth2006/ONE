@@ -11,7 +11,7 @@ const sources = {
   rawLedger: [{ id: 'l1', material_key: 'sunflower oil', entry_type: 'RECEIVED', quantity: 18, on_hand_after: 18, created_at: '2026-01-04T00:00:01Z' }],
   recipes: [{ id: 'rec1', product_id: 'prod-avakaya', revision: 1, status: 'APPROVED', shelf_life_days: 180, maturation_days: 2, reviewed_at: '2026-01-05T00:00:00Z' }],
   batches: [{ id: 'b1', batch_code: 'PB-1', product_name: 'Avakaya', planned_output_kg: 100, produced_kg: 100, wastage_kg: 5, status: 'QC_APPROVED', created_at: '2026-01-06T00:00:00Z' }],
-  preservation: [{ batch_id: 'b1', status: 'MATURATION_COMPLETE', created_at: '2026-01-06T00:00:01Z', new_production_batches: { batch_code: 'PB-1', product_name: 'Avakaya' } }],
+  preservation: [{ batch_id: 'b1', status: 'COMPLETED', created_at: '2026-01-06T00:00:01Z', new_production_batches: { batch_code: 'PB-1', product_name: 'Avakaya' } }],
   qc: [{ id: 'q1', batch_id: 'b1', result: 'APPROVED', ph_value: 3.6, jar_counts: { '1 kg': 90 }, created_at: '2026-01-09T00:00:00Z', new_production_batches: { batch_code: 'PB-1', product_name: 'Avakaya' } },
        { id: 'q2', batch_id: 'b2', result: 'REJECTED', ph_value: 4.9, created_at: '2026-01-08T00:00:00Z' }],
   finishedStock: [{ id: 'f1', batch_code: 'PB-1', size_label: '1 kg', jars_remaining: 90, jars_total: 90, expiry_date: '2026-07-01', status: 'AVAILABLE', created_at: '2026-01-09T00:00:02Z' }],
