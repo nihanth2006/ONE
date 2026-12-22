@@ -72,6 +72,8 @@ export default function ManufacturerLayout() {
       <Stack.Screen name="newRawMaterialInventory" />
       <Stack.Screen name="newProductionManagement" />
       <Stack.Screen name="newPreservationManagement" />
+      <Stack.Screen name="newJarPackaging" />
+      <Stack.Screen name="newMakeAvailable" />
       <Stack.Screen name="newQualityFinishedStock" />
       <Stack.Screen name="newCustomerExploreStock" />
       <Stack.Screen name="newOutStockManagement" />

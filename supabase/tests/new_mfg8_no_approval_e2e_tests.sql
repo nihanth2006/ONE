@@ -296,7 +296,7 @@ begin
   perform pg_temp.t_ok('S17 production recorded; batch is MATURING', (select status from public.new_production_batches where id = bid) = 'MATURING');
   perform public.new_preservation_add_observation(bid, 'Day 1: oil layer intact', current_date, 28, 60, 3.6, true);
   perform pg_temp.t_ok('S17 an inspection observation alone never completes preservation (new_mfg9: manual verification only)', (select status from public.new_production_batches where id = bid) = 'MATURING' and (select status from public.new_batch_preservation where batch_id = bid) = 'PRESERVING');
-  perform pg_temp.t_deny('S17 QC refused until the manufacturer verifies preservation', format($q$select public.new_qc_inspect(%L, 'APPROVED', 4, 4, 4, 4, 3.6, '', '{"1 kg": 5}')$q$, bid));
+  perform pg_temp.t_deny('S17 QC refused until the manufacturer verifies preservation', format($q$select public.new_qc_inspect(%L, 'APPROVED', 4, 4, 4, 4, 3.6, '')$q$, bid));
   -- the manufacturer enters the ACTUAL duration and temperature; no date, sweep or sign-off screen is involved
   perform public.new_preservation_verify_complete(bid, 3, 28, null, 'e2e');
   perform pg_temp.t_ok('NA7 manual verification (actual 3 days / 28 C) moves the batch to QC_PENDING by itself', (select status from public.new_production_batches where id = bid) = 'QC_PENDING' and (select status from public.new_batch_preservation where batch_id = bid) = 'COMPLETED');
@@ -315,25 +315,27 @@ begin
 
   -- ═════════ STAGE 18 · quality and quantity recording ═════════
   perform pg_temp.t_as('9');
-  perform pg_temp.t_deny('S18 another manufacturer cannot inspect this batch', format($q$select public.new_qc_inspect(%L, 'APPROVED', 4, 4, 4, 4, 3.6, '', '{"1 kg": 5}')$q$, bid), '%not found%');
+  perform pg_temp.t_deny('S18 another manufacturer cannot inspect this batch', format($q$select public.new_qc_inspect(%L, 'APPROVED', 4, 4, 4, 4, 3.6, '')$q$, bid), '%not found%');
   perform pg_temp.t_as('2');
-  perform pg_temp.t_deny('S18 negative jar count refused', format($q$select public.new_qc_inspect(%L, 'APPROVED', 4, 4, 4, 4, 3.6, '', '{"1 kg": -1}')$q$, bid));
-  perform pg_temp.t_deny('S18 jars above finished quantity (9 kg) refused', format($q$select public.new_qc_inspect(%L, 'APPROVED', 4, 4, 4, 4, 3.6, '', '{"1 kg": 10}')$q$, bid), '%finished quantity%');
-  perform pg_temp.t_deny('S18 failing quality score cannot be approved', format($q$select public.new_qc_inspect(%L, 'APPROVED', 2, 4, 4, 4, 3.6, '', '{"1 kg": 5}')$q$, bid), '%below 3%');
+  perform pg_temp.t_deny('S18 failing quality score cannot be approved', format($q$select public.new_qc_inspect(%L, 'APPROVED', 2, 4, 4, 4, 3.6, '')$q$, bid), '%below 3%');
   perform pg_temp.t_svc();
   select count(*) into n from public.new_finished_batch_stock where batch_id = bid;
   perform pg_temp.t_ok('S18 no finished stock exists before the final quality pass', n = 0, 'rows=' || n);
 
   -- ═════════ STAGE 19-21 · final quality gate releases to finished goods, once ═════════
   perform pg_temp.t_as('2');
-  v := public.new_qc_inspect(bid, 'APPROVED', 4, 4, 4, 4, 3.6, 'Passed', '{"1 kg": 8}'::jsonb);
-  perform pg_temp.t_ok('NA8 passing the mandatory final quality check releases the batch and creates finished stock in the same step (no further release approval)',
-    v ->> 'batchStatus' = 'QC_APPROVED' and (v ->> 'stockLines')::int = 1 and (v ->> 'finishedKg')::numeric = 8, v::text);
+  v := public.new_qc_inspect(bid, 'APPROVED', 4, 4, 4, 4, 3.6, 'Passed');
+  perform pg_temp.t_ok('NA8 passing the mandatory final quality check approves the batch; it does NOT publish (new_mfg10b): no finished stock yet',
+    v ->> 'batchStatus' = 'QC_APPROVED' and (select count(*) from public.new_finished_batch_stock where batch_id = bid) = 0, v::text);
+  v := public.new_batch_packing_save(bid, 9, '{"1000":8}'::jsonb);
+  perform pg_temp.t_ok('NA8b jar packaging recorded: 8 x 1 kg = 8.000 kg of 9 kg', (v ->> 'packedKg')::numeric = 8 and (v ->> 'remainingKg')::numeric = 1, v::text);
+  v := public.new_batch_publish(bid);
+  perform pg_temp.t_ok('NA8c the manufacturer alone makes it available (no admin step): finished stock is created in that action', (v ->> 'jarsPublished')::int = 8 and (v ->> 'sizesPublished')::int = 1, v::text);
   perform pg_temp.t_svc();
   select jars_total, jars_remaining into n, n2 from public.new_finished_batch_stock where batch_id = bid and size_label = '1 kg';
   perform pg_temp.t_ok('S20 finished goods receipt: 8 jars linked to the batch', n = 8 and n2 = 8, n || '/' || n2);
   perform pg_temp.t_as('2');
-  perform pg_temp.t_deny('S20 duplicate release refused', format($q$select public.new_qc_inspect(%L, 'APPROVED', 4, 4, 4, 4, 3.6, 'again', '{"1 kg": 8}')$q$, bid), '%QC applies only%');
+  perform pg_temp.t_deny('S20 duplicate release refused', format($q$select public.new_qc_inspect(%L, 'APPROVED', 4, 4, 4, 4, 3.6, 'again')$q$, bid), '%QC applies only%');
   perform pg_temp.t_svc();
   select count(*) into n from public.new_finished_batch_stock where batch_id = bid;
   perform pg_temp.t_ok('S20 no duplicate finished-stock rows', n = 1, 'rows=' || n);

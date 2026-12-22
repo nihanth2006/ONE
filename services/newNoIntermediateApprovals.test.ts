@@ -27,12 +27,17 @@ test('a CONFIRMED PO is immediately actionable for the supplier (no NEW/approval
   assert.equal(classifySupplierOrder({ status: 'CONFIRMED' }, [{ stage: 'PREPARING', quantity: 5 }]), 'PREPARING');
 });
 
-test('preservation is completed manually (no calendar automation); the final QC and release confirmation stay', () => {
+test('preservation is completed manually (no calendar automation); the manufacturer QC approval and final Make Available action stay', () => {
   const panel = read('components/manufacturer/newBatchMaturationPanel.tsx');
   assert.doesNotMatch(panel, /Mark maturation complete|completeMaturation|completes automatically/);
   const qc = read('app/manufacturer/newQualityFinishedStock.tsx');
   assert.doesNotMatch(qc, /Send to QC|handleReadyForQc|observation sign-off|unlocks automatically/);
-  assert.match(qc, /Approve & Release Finished Stock/);
+  assert.match(qc, /Approve quality/);
+  assert.doesNotMatch(qc, /Approve & Release Finished Stock/, 'QC no longer publishes stock');
+  const mk = read('app/manufacturer/newMakeAvailable.tsx');
+  assert.match(mk, /Make Available to Customers/);
+  assert.match(mk, /publishBatch/);
+  assert.doesNotMatch(mk, /requestAdmin|submitForAdmin|new_admin_/);
   // the calendar sweep added in mfg8 is retired by mfg9 (see newManualPreservation.test.ts)
   const mfg9 = read('supabase/new_mfg9_manual_preservation_verification.sql');
   assert.match(mfg9, /cron\.unschedule\('new-preservation-autocomplete'\)/);

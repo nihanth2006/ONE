@@ -150,12 +150,14 @@ begin
   perform pg_temp.t_ok('TEST 4 QC screen data: batch QC_PENDING and preservation COMPLETED for the same batch id; dashboard counts it as awaiting QC and no longer as preserving',
     (select status from public.new_production_batches where id = bid) = 'QC_PENDING' and (select status from public.new_batch_preservation where batch_id = bid) = 'COMPLETED'
     and (dash ->> 'qcPending')::int >= 1 and (dash ->> 'preservationReady')::int = 0, dash::text);
-  perform pg_temp.t_deny('T4 QC still needs the real inspection fields (no automatic pass): approving without scores is refused', format($q$select public.new_qc_inspect(%L, 'APPROVED', null, null, null, null, null, '', '{"1 kg": 8}')$q$, bid), '%required to approve%');
-  perform pg_temp.t_deny('T4 a failing score cannot be approved', format($q$select public.new_qc_inspect(%L, 'APPROVED', 2, 4, 4, 4, 3.6, '', '{"1 kg": 8}')$q$, bid), '%below 3%');
+  perform pg_temp.t_deny('T4 QC still needs the real inspection fields (no automatic pass): approving without scores is refused', format($q$select public.new_qc_inspect(%L, 'APPROVED', null, null, null, null, null, '')$q$, bid), '%required to approve%');
+  perform pg_temp.t_deny('T4 a failing score cannot be approved', format($q$select public.new_qc_inspect(%L, 'APPROVED', 2, 4, 4, 4, 3.6, '')$q$, bid), '%below 3%');
 
   -- ═════════ TEST 7 (recipe path): validated shelf life + successful QC -> release ═════════
-  v := public.new_qc_inspect(bid, 'APPROVED', 4, 4, 4, 4, 3.6, 'Passed', '{"1 kg": 8}'::jsonb);
-  perform pg_temp.t_ok('TEST 7 verified recipe + validated shelf life + passed QC -> Approve & Release works (QC_APPROVED, finished stock created)', v ->> 'batchStatus' = 'QC_APPROVED' and (v ->> 'stockLines')::int = 1, v::text);
+  v := public.new_qc_inspect(bid, 'APPROVED', 4, 4, 4, 4, 3.6, 'Passed');
+  perform pg_temp.t_ok('TEST 7 verified recipe + validated shelf life + passed QC -> QC_APPROVED (stock is created only by Make Available, new_mfg10b)', v ->> 'batchStatus' = 'QC_APPROVED' and (select count(*) from public.new_finished_batch_stock where batch_id = bid) = 0, v::text);
+  perform public.new_batch_packing_save(bid, 9, '{"1000":8}'::jsonb);
+  perform public.new_batch_publish(bid);
   perform pg_temp.t_svc();
   select expiry_date - manufactured_on into n from public.new_finished_batch_stock where batch_id = bid and size_label = '1 kg';
   perform pg_temp.t_ok('TEST 7 jar expiry = production date + the VALIDATED shelf life (180 days), not the 15 recorded preservation days', n = 180, 'days=' || coalesce(n::text, 'null'));
@@ -167,17 +169,17 @@ begin
   perform pg_temp.t_ok('T5 legacy batch starts PRESERVING with ONE preservation record (trigger), no shelf life, no recipe', (select count(*) from public.new_batch_preservation where batch_id = l1) = 1
     and (select shelf_life_days from public.new_production_batches where id = l1) is null);
   perform pg_temp.t_as('2');
-  perform pg_temp.t_deny('T5 QC is not available while preservation is not verified (batch is still MATURING)', format($q$select public.new_qc_inspect(%L, 'APPROVED', 4, 4, 4, 4, 3.6, '', '{"1 kg": 40}')$q$, l1), '%preservation has been verified%');
+  perform pg_temp.t_deny('T5 QC is not available while preservation is not verified (batch is still MATURING)', format($q$select public.new_qc_inspect(%L, 'APPROVED', 4, 4, 4, 4, 3.6, '')$q$, l1), '%preservation has been verified%');
   perform public.new_preservation_verify_complete(l1, 15, 33, null, 'legacy Amla batch');
   perform pg_temp.t_ok('T5 legacy batch: preservation verified -> COMPLETED and batch QC_PENDING (same record everywhere)',
     (select status from public.new_batch_preservation where batch_id = l1) = 'COMPLETED' and (select status from public.new_production_batches where id = l1) = 'QC_PENDING');
-  perform pg_temp.t_deny('TEST 5 missing recipe verification: release is blocked and the message names the missing verified recipe',
-    format($q$select public.new_qc_inspect(%L, 'APPROVED', 4, 4, 4, 4, 3.6, '', '{"1 kg": 40}')$q$, l1), '%no verified recipe%');
   perform pg_temp.t_deny('TEST 5 linking is refused while the manufacturer has no verified recipe for the product, and says so',
     format($q$select public.new_batch_link_verified_recipe(%L, 'This batch was produced to the verified recipe')$q$, l1), '%No verified recipe exists for this product%');
   perform pg_temp.t_ok('T5 the batch is still unreleased (QC_PENDING), nothing was defaulted', (select status from public.new_production_batches where id = l1) = 'QC_PENDING' and (select shelf_life_days from public.new_production_batches where id = l1) is null);
   perform pg_temp.t_ok('TEST 5 dashboard flags the batch: batchesWithoutShelfLife >= 1', (public.new_manufacturer_dashboard() ->> 'batchesWithoutShelfLife')::int >= 1);
-  perform pg_temp.t_ok('T5 an inspection that is NOT an approval can still be recorded (REJECTED needs notes only)', (public.new_qc_inspect(l1, 'NEEDS_REVIEW', 3, 3, 3, 3, 3.6, 'Waiting for recipe validation', null) ->> 'batchStatus') = 'NEEDS_REVIEW');
+  perform pg_temp.t_ok('T5 an inspection that is NOT an approval can still be recorded (REJECTED needs notes only)', (public.new_qc_inspect(l1, 'NEEDS_REVIEW', 3, 3, 3, 3, 3.6, 'Waiting for recipe validation') ->> 'batchStatus') = 'NEEDS_REVIEW');
+  perform pg_temp.t_ok('TEST 5 missing recipe verification: Make Available is blocked and names the missing verified recipe and the missing validated shelf life',
+    (public.new_batch_publish_check(l1) ->> 'blockers') ilike '%No approved recipe is linked%' and (public.new_batch_publish_check(l1) ->> 'blockers') ilike '%No validated shelf life: this batch has no verified recipe%');
 
   -- recipe linked but without validated shelf life (cannot normally exist: approved recipes are validated; simulated by the service role)
   perform pg_temp.t_svc();
@@ -185,8 +187,9 @@ begin
     values (mA, prod, 'Avakaya', 6, 6, 0, 'MATURING', current_date, 0, current_date, mA, rid, snap) returning id into l2;
   perform pg_temp.t_as('2');
   perform public.new_preservation_verify_complete(l2, 10, 30);
-  perform pg_temp.t_deny('TEST 6 recipe linked but its shelf life is missing on the batch -> release blocked with a specific shelf-life message',
-    format($q$select public.new_qc_inspect(%L, 'APPROVED', 4, 4, 4, 4, 3.6, '', '{"1 kg": 5}')$q$, l2), '%No validated shelf life: the recipe linked to this batch%');
+  perform public.new_qc_inspect(l2, 'APPROVED', 4, 4, 4, 4, 3.6, '');
+  perform pg_temp.t_ok('TEST 6 recipe linked but its shelf life is missing on the batch -> Make Available blocked with a specific shelf-life message',
+    (public.new_batch_publish_check(l2) ->> 'blockers') ilike '%No validated shelf life: the linked recipe has no validated shelf life%', (public.new_batch_publish_check(l2) ->> 'blockers'));
 
   -- ═════════ TEST 7 (link path): a batch started without a recipe is linked to the VERIFIED recipe; shelf life comes from it ═════════
   perform pg_temp.t_svc();
@@ -204,8 +207,9 @@ begin
     b.recipe_id = rid and b.recipe_snapshot_id = snap and b.shelf_life_days = 180 and b.maturation_days = 0, v::text);
   perform pg_temp.t_ok('T7 the link is audited with the confirmation text', exists (select 1 from public.new_batch_preservation_audit a where a.batch_id = l3 and a.event = 'RECIPE_LINKED' and a.detail ->> 'confirmation' like 'This batch was produced%'));
   perform pg_temp.t_deny('T7 linking twice is refused', format($q$select public.new_batch_link_verified_recipe(%L, 'This batch was produced to the verified Avakaya recipe')$q$, l3), '%already linked%');
-  v := public.new_qc_inspect(l3, 'APPROVED', 5, 4, 4, 4, 3.5, 'Passed after recipe link', '{"1 kg": 4}'::jsonb);
-  perform pg_temp.t_ok('TEST 7 after the link: Approve & Release works for the formerly blocked batch', v ->> 'batchStatus' = 'QC_APPROVED' and (v ->> 'stockLines')::int = 1, v::text);
+  v := public.new_qc_inspect(l3, 'APPROVED', 5, 4, 4, 4, 3.5, 'Passed after recipe link');
+  perform pg_temp.t_ok('TEST 7 after the link: QC approves the formerly blocked batch and Make Available no longer reports a recipe or shelf-life blocker',
+    v ->> 'batchStatus' = 'QC_APPROVED' and (public.new_batch_publish_check(l3) ->> 'blockers') not ilike '%recipe%' and (public.new_batch_publish_check(l3) ->> 'blockers') not ilike '%shelf life%', v::text);
   perform pg_temp.t_deny('T7 a released batch can no longer be re-linked', format($q$select public.new_batch_link_verified_recipe(%L, 'This batch was produced to the verified recipe')$q$, l3), '%already linked%');
 
   -- ═════════ TEST 8: no contradictory statuses anywhere (all rows, all manufacturers) ═════════

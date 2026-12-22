@@ -35,8 +35,15 @@ export const newMfgBackend = {
   completeProduction: (batchId: string, producedKg: number, wastageKg = 0) =>
     rpc<any>('new_complete_production', { p_batch_id: batchId, p_produced_kg: producedKg, p_wastage_kg: wastageKg }),
   batchReadyForQc: (batchId: string) => rpc<any>('new_batch_ready_for_qc', { p_batch_id: batchId }),
-  qcInspect: (batchId: string, result: 'APPROVED' | 'REJECTED' | 'NEEDS_REVIEW', scores: { taste: number; aroma: number; texture: number; color: number; ph: number }, notes = '', jarCounts?: Record<string, number>) =>
-    rpc<any>('new_qc_inspect', { p_batch_id: batchId, p_result: result, p_taste: scores.taste, p_aroma: scores.aroma, p_texture: scores.texture, p_color: scores.color, p_ph: scores.ph, p_notes: notes, p_jar_counts: jarCounts ?? null }),
+  /** QC records the quality result only. Packaging and "Make Available" are separate server-validated actions below. */
+  qcInspect: (batchId: string, result: 'APPROVED' | 'REJECTED' | 'NEEDS_REVIEW', scores: { taste: number; aroma: number; texture: number; color: number; ph: number }, notes = '') =>
+    rpc<any>('new_qc_inspect', { p_batch_id: batchId, p_result: result, p_taste: scores.taste, p_aroma: scores.aroma, p_texture: scores.texture, p_color: scores.color, p_ph: scores.ph, p_notes: notes }),
+  /** jars = { "100": n, "250": n, "500": n, "1000": n } (key = grams). Server re-validates with exact numeric arithmetic. */
+  packingSave: (batchId: string, finishedKg: string, jars: Record<string, number>) =>
+    rpc<{ batchId: string; finishedKg: number; packedKg: number; remainingKg: number; jars: Record<string, number> }>('new_batch_packing_save', { p_batch_id: batchId, p_finished_kg: finishedKg, p_jars: jars }),
+  publishCheck: (batchId: string) => rpc<{ ready: boolean; alreadyPublished: boolean; blockers: string[]; packedKg?: number | null; jars?: Record<string, number> | null }>('new_batch_publish_check', { p_batch_id: batchId }),
+  /** The manufacturer's explicit final action. No admin approval, no auto-publish. */
+  publishBatch: (batchId: string) => rpc<{ batchId: string; batchCode: string; productId: string; sizesPublished: number; jarsPublished: number; publishedAt: string }>('new_batch_publish', { p_batch_id: batchId }),
 
   // Raw stock (adjust / waste / return need a reason; stock can never go negative)
   rawStockAction: (lotId: string, action: 'ADJUST' | 'WASTE' | 'RETURN', quantity: number, reason: string) =>

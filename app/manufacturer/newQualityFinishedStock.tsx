@@ -25,17 +25,16 @@ interface QcForm {
   color: string;
   ph: string;
   notes: string;
-  jars: Record<string, string>;
   producedKg: string;
   wastageKg: string;
 }
 
-const EMPTY_FORM: QcForm = { taste: '', aroma: '', texture: '', color: '', ph: '', notes: '', jars: {}, producedKg: '', wastageKg: '0' };
+const EMPTY_FORM: QcForm = { taste: '', aroma: '', texture: '', color: '', ph: '', notes: '', producedKg: '', wastageKg: '0' };
 
 /**
  * Step 7 — Quality check & finished stock.
- * Stock becomes sellable ONLY through new_qc_inspect(APPROVED): the server validates maturation, scores, pH and jar counts,
- * derives expiry from the batch's shelf life (never invented), and creates QC-approved finished stock + customer inventory.
+ * QC records the quality result only. Finished stock is created later, by the manufacturer's explicit Make Available action
+ * (new_batch_publish), after jar packaging is recorded and every release check passes.
  */
 export default function NewQualityFinishedStockScreen() {
   const router = useRouter();
@@ -126,19 +125,16 @@ export default function NewQualityFinishedStockScreen() {
 
   const handleInspect = (b: any, result: 'APPROVED' | 'REJECTED' | 'NEEDS_REVIEW') => {
     const f = formOf(b.id);
-    const jarCounts: Record<string, number> = {};
-    for (const [label, v] of Object.entries(f.jars)) if (v !== '' && Number(v) >= 0) jarCounts[label] = Math.floor(Number(v));
     return run(b.id, async () => {
-      const res = await newMfgBackend.qcInspect(
+      await newMfgBackend.qcInspect(
         b.id,
         result,
         { taste: Number(f.taste), aroma: Number(f.aroma), texture: Number(f.texture), color: Number(f.color), ph: Number(f.ph) },
-        f.notes,
-        result === 'APPROVED' ? jarCounts : undefined
+        f.notes
       );
       return result === 'APPROVED'
-        ? `Batch ${b.batch_code} approved. ${res?.stockLines ?? 0} size line(s) released as QC-approved stock.`
-        : `Batch ${b.batch_code} marked ${result === 'REJECTED' ? 'rejected' : 'needs review'}. No stock released.`;
+        ? `Batch ${b.batch_code} quality approved. Next: record jar packaging, then Make Available to Customers.`
+        : `Batch ${b.batch_code} marked ${result === 'REJECTED' ? 'rejected' : 'needs review'}. Nothing was released.`;
     });
   };
 
@@ -166,7 +162,7 @@ export default function NewQualityFinishedStockScreen() {
           <Text style={styles.heroKicker}>FINAL STEP · STEP 7 OF 7</Text>
           <Text style={styles.heroTitle}>Quality Control & Finished Goods</Text>
           <Text style={styles.heroSub}>
-            Check matured batches and enter real jar counts. Once approved, jars are automatically synced to the customer shop.
+            Record the quality result for each batch. Jar packaging and Make Available to Customers are separate steps after approval.
           </Text>
           <View style={{ marginTop: 4, alignSelf: 'flex-start' }}>
             <Button
@@ -281,52 +277,21 @@ export default function NewQualityFinishedStockScreen() {
                         {scoreInput(b, 'color', 'Colour (1-5)')}
                         {scoreInput(b, 'ph', 'pH')}
                       </View>
-                      {sizes.length > 0 ? (
-                        <View style={styles.scoresGrid}>
-                          {sizes.map((sz) => (
-                            <View style={styles.scoreCell} key={sz.label}>
-                              <Text style={styles.inputLabel}>Jars — {sz.label}</Text>
-                              <TextInput
-                                style={styles.input}
-                                keyboardType="numeric"
-                                placeholder="0"
-                                placeholderTextColor="#64748B"
-                                value={f.jars[sz.label] ?? ''}
-                                onChangeText={(v) => patchForm(b.id, { jars: { ...f.jars, [sz.label]: v } })}
-                              />
-                            </View>
-                          ))}
-                        </View>
-                      ) : null}
                       <View style={{ gap: 4 }}>
                         <Text style={styles.inputLabel}>Notes (required unless approving)</Text>
                         <TextInput style={styles.input} value={f.notes} onChangeText={(v) => patchForm(b.id, { notes: v })} />
                       </View>
-                      {(() => {
-                        const produced = Number(b.produced_kg ?? 0);
-                        const wasted = Number(b.wastage_kg ?? 0);
-                        const finished = Math.max(produced - wasted, 0);
-                        const jarKg = sizes.reduce((acc, sz) => acc + (Number(f.jars[sz.label] || 0) * Number((sz as any).grams || 0)) / 1000, 0);
-                        const over = jarKg > finished;
-                        return (
-                          <View style={{ gap: 2 }} testID={`qc-qty-summary-${b.id}`}>
-                            <Text style={styles.meta}>
-                              Produced {produced} kg − wasted {wasted} kg = finished {finished} kg
-                            </Text>
-                            <Text style={[styles.meta, over && { color: '#B84F00' }]}>
-                              Jars filled: {Math.round(jarKg * 1000) / 1000} kg of {finished} kg{over ? ' — more than the finished quantity' : ''}
-                            </Text>
-                          </View>
-                        );
-                      })()}
+                      <Text style={styles.meta} testID={`qc-qty-summary-${b.id}`}>
+                        Produced {Number(b.produced_kg ?? 0)} kg − wasted {Number(b.wastage_kg ?? 0)} kg = finished {Math.max(Number(b.produced_kg ?? 0) - Number(b.wastage_kg ?? 0), 0)} kg. Jar sizes are recorded in Jar Packaging after quality is approved.
+                      </Text>
                       {confirmApproveId === b.id ? (
                         <View style={{ gap: 8 }} testID={`approve-confirm-${b.id}`}>
                           <Text style={styles.meta}>
-                            This releases the jars as QC-approved finished stock and makes them visible to customers. It cannot be repeated for this batch.
+                            This records the quality approval. Nothing becomes visible to customers until you record jar packaging and choose Make Available to Customers.
                           </Text>
                           <View style={styles.qcButtonsRow}>
                             <Button
-                              title={busy ? 'Releasing…' : 'Confirm release'}
+                              title={busy ? 'Saving…' : 'Confirm quality approval'}
                               compact
                               disabled={busy}
                               onPress={async () => { await handleInspect(b, 'APPROVED'); setConfirmApproveId(null); }}
@@ -336,7 +301,7 @@ export default function NewQualityFinishedStockScreen() {
                         </View>
                       ) : null}
                       <View style={styles.qcButtonsRow}>
-                        <Button title="Approve & Release Finished Stock" compact disabled={busy || confirmApproveId === b.id || b.shelf_life_days == null || preservationByBatch[b.id]?.status !== 'COMPLETED'} onPress={() => setConfirmApproveId(b.id)} />
+                        <Button title="Approve quality" compact disabled={busy || confirmApproveId === b.id || b.shelf_life_days == null || preservationByBatch[b.id]?.status !== 'COMPLETED'} onPress={() => setConfirmApproveId(b.id)} />
                         <Button title="Needs review" compact variant="secondary" disabled={busy} onPress={() => handleInspect(b, 'NEEDS_REVIEW')} />
                         <Button title="Reject" compact variant="secondary" disabled={busy} onPress={() => handleInspect(b, 'REJECTED')} />
                       </View>
@@ -345,11 +310,11 @@ export default function NewQualityFinishedStockScreen() {
 
                   {st === 'QC_APPROVED' && (
                     <View style={styles.footerRow}>
-                      <Text style={styles.releasedText}>Approved — QC-approved stock is visible to customers.</Text>
-                      <Button title="View Customer Shop →" compact onPress={() => router.push('/manufacturer/newCustomerExploreStock')} />
+                      <Text style={styles.releasedText}>Quality approved — not yet visible to customers.</Text>
+                      <Button title="Jar Packaging →" compact onPress={() => router.push('/manufacturer/newJarPackaging' as any)} />
                     </View>
                   )}
-                  {st === 'QC_REJECTED' && <Text style={styles.meta}>Rejected — no stock was released.</Text>}
+                  {st === 'QC_REJECTED' && <Text style={styles.meta}>Rejected — nothing was released.</Text>}
                 </View>
               );
             })}
