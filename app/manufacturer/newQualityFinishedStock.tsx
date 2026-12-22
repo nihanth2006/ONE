@@ -120,12 +120,6 @@ export default function NewQualityFinishedStockScreen() {
     });
   };
 
-  const handleReadyForQc = (b: any) =>
-    run(b.id, async () => {
-      await newMfgBackend.batchReadyForQc(b.id);
-      return 'Batch moved to quality inspection.';
-    });
-
   const handleInspect = (b: any, result: 'APPROVED' | 'REJECTED' | 'NEEDS_REVIEW') => {
     const f = formOf(b.id);
     const jarCounts: Record<string, number> = {};
@@ -233,7 +227,7 @@ export default function NewQualityFinishedStockScreen() {
                   {st === 'MATURING' && (
                     <View style={styles.formSection}>
                       <Text style={styles.meta}>
-                        Preservation status: {preservationByBatch[b.id]?.status === 'MATURATION_COMPLETE' ? 'Maturation complete' : 'Preserving / awaiting observation sign-off'}
+                        Preservation status: {preservationByBatch[b.id]?.status === 'MATURATION_COMPLETE' ? 'Maturation complete' : 'Preserving / awaiting the final inspection'}
                       </Text>
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                         <Button
@@ -243,9 +237,9 @@ export default function NewQualityFinishedStockScreen() {
                           onPress={() => router.push('/manufacturer/newPreservationManagement' as any)}
                         />
                         {matured ? (
-                          <Button title={busy ? 'Moving…' : 'Send to QC'} compact disabled={busy} onPress={() => handleReadyForQc(b)} />
+                          <Text style={styles.dateText}>Maturity date reached. Record the final inspection in Preservation & Maturation; quality control opens automatically.</Text>
                         ) : (
-                          <Text style={styles.dateText}>QC unlocks on {b.eligible_date}.</Text>
+                          <Text style={styles.dateText}>QC unlocks automatically on {b.eligible_date}, once an inspection is recorded.</Text>
                         )}
                       </View>
                     </View>

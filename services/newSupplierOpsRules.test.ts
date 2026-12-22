@@ -52,7 +52,7 @@ describe('shipment stages', () => {
 describe('supplier order buckets', () => {
   it('maps lifecycle to NEW / CONFIRMED / PREPARING / COMPLETED', () => {
     assert.equal(classifySupplierOrder({ status: 'AWAITING_PAYMENT' }), 'NEW');
-    assert.equal(classifySupplierOrder({ status: 'CONFIRMED' }), 'NEW');
+    assert.equal(classifySupplierOrder({ status: 'CONFIRMED' }), 'CONFIRMED');
     assert.equal(classifySupplierOrder({ status: 'CONFIRMED', supplierConfirmedAt: '2026-01-01' }), 'CONFIRMED');
     assert.equal(classifySupplierOrder({ status: 'CONFIRMED', supplierConfirmedAt: 'x' }, [{ stage: 'PREPARING', quantity: 5 }]), 'PREPARING');
     assert.equal(classifySupplierOrder({ status: 'DISPATCHED', supplierConfirmedAt: 'x' }), 'PREPARING');

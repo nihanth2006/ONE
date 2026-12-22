@@ -4,18 +4,18 @@ import { Burgundy, Fonts, Radii } from '@/constants/theme';
 import { Button } from '@/components/common/Button';
 import { useAppStore } from '@/store/useAppStore';
 import {
-  addObservation, completeMaturation, loadPreservation, parseOptionalNumber,
+  addObservation, loadPreservation, parseOptionalNumber,
   type NewPreservationObservation, type NewPreservationRecord,
 } from '@/services/newPreservationRecordService';
 
-/** Maturation record for one batch: recipe-captured requirements, inspection observations, completion. Finished stock cannot be released until it is complete. */
+/** Maturation record for one batch: recipe-captured requirements, inspection observations, automatic completion. Finished stock cannot be released until it is complete. */
 export default function NewBatchMaturationPanel({ batchId, onChanged }: { batchId: string; onChanged?: () => void }) {
   const showToast = useAppStore((s) => s.showToast);
   const [record, setRecord] = useState<NewPreservationRecord | null>(null);
   const [obs, setObs] = useState<NewPreservationObservation[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [text, setText] = useState(''); const [temp, setTemp] = useState(''); const [ph, setPh] = useState(''); const [hum, setHum] = useState('');
-  const [notes, setNotes] = useState(''); const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     const r = await loadPreservation(batchId);
@@ -32,12 +32,6 @@ export default function NewBatchMaturationPanel({ batchId, onChanged }: { batchI
     if (res.error) { showToast(res.error); return; }
     setText(''); setTemp(''); setPh(''); setHum(''); await load(); onChanged?.();
   };
-  const finish = async () => {
-    setBusy(true); const res = await completeMaturation(batchId, notes.trim()); setBusy(false);
-    if (res.error) { showToast(res.error); return; }
-    showToast('Maturation completed. The batch can now go through QC.'); setNotes(''); await load(); onChanged?.();
-  };
-
   if (loadError) return <Text style={styles.warn}>Maturation record unavailable: {loadError}</Text>;
   if (!record) return <Text style={styles.muted}>No maturation record for this batch.</Text>;
   const req = record.requirements;
@@ -63,8 +57,7 @@ export default function NewBatchMaturationPanel({ batchId, onChanged }: { batchI
             <TextInput value={hum} onChangeText={setHum} placeholder="RH % (optional)" keyboardType="decimal-pad" placeholderTextColor={Burgundy.creamMuted} style={[styles.input, { flex: 1 }]} />
           </View>
           <Button title="Add observation" compact loading={busy} onPress={submit} />
-          <TextInput value={notes} onChangeText={setNotes} placeholder="Completion notes (optional)" placeholderTextColor={Burgundy.creamMuted} style={styles.input} />
-          <Button title="Mark maturation complete" compact variant="secondary" loading={busy} onPress={finish} />
+          <Text style={styles.muted}>No separate sign-off: maturation completes automatically once the maturity date is reached and an inspection observation is recorded, and the batch then moves to quality control.</Text>
         </View>
       )}
     </View>

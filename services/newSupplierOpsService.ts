@@ -144,13 +144,6 @@ export const newSupplierOpsService = {
     return { ok: true, data: { po: mapPo(data), history: (hist ?? []).map((h: any) => ({ toStatus: h.to_status, note: h.note ?? '', createdAt: h.created_at })) } };
   },
 
-  async confirmPurchaseOrder(id: string): Promise<Result<SupplierPo>> {
-    if (!supabase) return fail('Backend is not configured.');
-    const { data, error } = await supabase.rpc('new_supplier_confirm_po', { p_purchase_order_id: id });
-    if (error) return fail(error.message);
-    return { ok: true, data: mapPo(data) };
-  },
-
   /** Credit terms reuse the existing PO RPC (supplier grants credit while awaiting payment). This is not payment processing. */
   async grantCredit(id: string, days: number, note = ''): Promise<Result<SupplierPo>> {
     if (!supabase) return fail('Backend is not configured.');
@@ -482,8 +475,8 @@ export const newSupplierOpsService = {
         availableKg: ingRows.filter((r) => r.is_active).reduce((a, r) => a + n(r.available_quantity_kg), 0),
         reservedKg: ingRows.reduce((a, r) => a + n(r.reserved_quantity_kg), 0),
         openRequests: req.count ?? 0, inquiries: inq.count ?? 0, pendingQuotations: quo.count ?? 0,
-        newOrders: poRows.filter((r) => ['AWAITING_PAYMENT'].includes(r.status) || (r.status === 'CONFIRMED' && !r.supplier_confirmed_at)).length,
-        confirmedOrders: poRows.filter((r) => ['CONFIRMED', 'DISPATCHED', 'PARTIALLY_RECEIVED'].includes(r.status) && r.supplier_confirmed_at).length,
+        newOrders: poRows.filter((r) => r.status === 'AWAITING_PAYMENT').length,
+        confirmedOrders: poRows.filter((r) => ['CONFIRMED', 'DISPATCHED', 'PARTIALLY_RECEIVED'].includes(r.status)).length,
         pendingDeliveries: (sh.data ?? []).filter((r: any) => !['DELIVERED', 'CANCELLED'].includes(r.stage)).length,
         completedOrders: poRows.filter((r) => ['RECEIVED', 'CLOSED'].includes(r.status)).length,
         invoiced: recRows.reduce((a, r) => a + n(r.total_amount), 0),

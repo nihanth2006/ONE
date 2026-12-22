@@ -331,8 +331,8 @@ begin
     perform public.new_preservation_complete(bid, 'no obs');
     perform pg_temp.t_ok('S6 completion without an observation refused', false, 'allowed');
   exception when others then perform pg_temp.t_ok('S6 completion without an observation refused', sqlerrm like '%observation%', sqlerrm); end;
+  -- no separate sign-off any more: the post-maturity inspection itself completes maturation (new_mfg8 migration)
   perform public.new_preservation_add_observation(bid, 'Oil layer intact, no mould', current_date, 28, 60, 3.6, true);
-  perform public.new_preservation_complete(bid, 'Maturation complete');
   perform pg_temp.t_ok('S6 completion after duration + observation moves batch to QC_PENDING', (select status from public.new_production_batches where id = bid) = 'QC_PENDING');
   begin
     perform public.new_preservation_complete(bid, 'again');

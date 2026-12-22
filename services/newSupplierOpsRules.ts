@@ -74,13 +74,12 @@ export interface ShipmentLike {
   quantity: number;
 }
 
-/** Supplier order tab for a purchase order: NEW -> CONFIRMED -> PREPARING -> COMPLETED. */
+/** Supplier order tab for a purchase order: NEW (awaiting payment) -> CONFIRMED (payment verified, no separate acceptance step) -> PREPARING -> COMPLETED. */
 export function classifySupplierOrder(po: OrderLike, shipments: ShipmentLike[] = []): SupplierOrderBucket {
   const status = String(po.status).toUpperCase();
   if (status === 'CANCELLED') return 'CANCELLED';
   if (status === 'RECEIVED' || status === 'CLOSED') return 'COMPLETED';
   if (status === 'AWAITING_PAYMENT') return 'NEW';
-  if (!po.supplierConfirmedAt) return 'NEW';
   const active = shipments.filter((s) => s.stage !== 'CANCELLED');
   if (active.length === 0 && status === 'CONFIRMED') return 'CONFIRMED';
   return 'PREPARING';

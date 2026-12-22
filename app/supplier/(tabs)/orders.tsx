@@ -53,13 +53,6 @@ export default function SupplierOrdersScreen() {
     return map;
   }, [pos, shipments]);
 
-  const accept = async (po: SupplierPo) => {
-    setBusyId(po.id);
-    const r = await newSupplierOpsService.confirmPurchaseOrder(po.id);
-    setBusyId(null);
-    if (!r.ok) showToast(r.error); else { showToast(`${po.poNumber} accepted.`); await load(); }
-  };
-
   const list = bucketed[tab];
   const tabs: { key: Tab; label: string }[] = (['NEW', 'CONFIRMED', 'PREPARING', 'COMPLETED'] as Tab[]).map((k) => ({ key: k, label: `${k[0]}${k.slice(1).toLowerCase()} (${bucketed[k].length})` }));
 
@@ -88,9 +81,7 @@ export default function SupplierOrdersScreen() {
             <OpsRow label="Payment" value={`${po.paymentStatus}${po.paymentTerms === 'CREDIT' ? ' (credit terms)' : ''}`} />
             <OpsRow label="Delivery date" value={dateOnly(po.expectedDeliveryDate)} />
             {ships.length > 0 ? <OpsMuted>{ships.length} shipment(s): {ships.map((x) => x.stage.replace(/_/g, ' ').toLowerCase()).join(', ')}</OpsMuted> : null}
-            {tab === 'NEW' && po.status === 'CONFIRMED' ? (
-              <Button title="Accept order" compact loading={busyId === po.id} onPress={() => accept(po)} />
-            ) : null}
+            {tab === 'CONFIRMED' ? <OpsMuted>Payment verified. Open the order to start preparing the shipment.</OpsMuted> : null}
             {tab === 'NEW' && awaiting ? <OpsMuted>Waiting for the manufacturer to pay, or open the order to offer credit terms.</OpsMuted> : null}
           </OpsCard>
         );

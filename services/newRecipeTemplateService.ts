@@ -1,7 +1,8 @@
 // Recipe template library backed by Supabase (new_recipe_templates / new_recipe_template_ingredients).
 // Templates are manufacturer-independent, read-only reference data. Every value is PENDING food-technologist
 // validation until an admin marks the template VERIFIED. Copying a template creates the caller's own DRAFT recipe
-// through new_recipe_from_template; nothing is ever auto-approved. No mock data.
+// through new_recipe_from_template (custom draft, admin review) or new_recipe_use_verified_template (lab-verified
+// library recipe, usable immediately; the server checks assignment and validation evidence). No mock data.
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
@@ -142,6 +143,17 @@ export async function copyTemplateToDraft(templateId: string, reason?: string): 
     p_template_id: templateId,
     p_revision_reason: reason ?? null,
   });
+  if (error) throw new Error(error.message);
+  return data as string;
+}
+
+/**
+ * Selects a lab-VERIFIED library recipe for production. No submit/approve queue: the server verifies the manufacturer,
+ * the product assignment and the template's lab-validation evidence, then creates the approved recipe + snapshot.
+ */
+export async function selectVerifiedTemplate(templateId: string): Promise<string> {
+  if (!supabase) throw new Error('Backend is not configured.');
+  const { data, error } = await supabase.rpc('new_recipe_use_verified_template', { p_template_id: templateId });
   if (error) throw new Error(error.message);
   return data as string;
 }

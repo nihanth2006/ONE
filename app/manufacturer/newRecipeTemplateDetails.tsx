@@ -9,7 +9,7 @@ import { TopBar } from '@/components/common/TopBar';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { SectionTitle } from '@/components/common/SectionTitle';
 import { Button } from '@/components/common/Button';
-import { copyTemplateToDraft, useRecipeTemplate } from '@/services/newRecipeTemplateService';
+import { copyTemplateToDraft, selectVerifiedTemplate, useRecipeTemplate } from '@/services/newRecipeTemplateService';
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
@@ -58,6 +58,19 @@ export default function NewRecipeTemplateDetailsScreen() {
     }
   };
 
+  const doUseVerified = async () => {
+    setBusy(true);
+    setCopyError(null);
+    try {
+      await selectVerifiedTemplate(t.id);
+      router.replace('/manufacturer/newRecipeManagement' as any);
+    } catch (e: any) {
+      setCopyError(e?.message ?? 'Could not select this recipe.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const allergens = t.foodSafety?.allergens ?? {};
   const totals = t.yieldInfo?.totals ?? {};
 
@@ -86,12 +99,25 @@ export default function NewRecipeTemplateDetailsScreen() {
           </Text>
         </Card>
 
+        {t.status === 'VERIFIED' ? (
+          <Card>
+            <Text style={styles.cardTitle}>Use this verified recipe</Text>
+            <Text style={styles.body}>
+              This recipe is lab-verified. Selecting it makes it your active recipe for {t.name} straight away, with no extra approval step. Production still checks that the pickle is assigned to you and that every ingredient is in stock.
+            </Text>
+            {copyError ? <Text style={[styles.body, { color: '#B84F00' }]}>{copyError}</Text> : null}
+            <Button title={busy ? 'Selecting…' : 'Use this verified recipe'} onPress={doUseVerified} disabled={busy} />
+          </Card>
+        ) : null}
+
         <Card>
-          <Text style={styles.cardTitle}>Copy to my recipes</Text>
+          <Text style={styles.cardTitle}>{t.status === 'VERIFIED' ? 'Customise as my own recipe' : 'Copy to my recipes'}</Text>
           <Text style={styles.body}>
-            Creates your own DRAFT recipe from this template. It is not approved and cannot start production until you submit it and an admin approves it. Your existing approved recipes are never overwritten.
+            {t.status === 'VERIFIED'
+              ? 'Only if you change the formula: creates your own DRAFT copy. A changed formula is not lab-verified, so it needs an administrator review before production.'
+              : 'This library recipe is not lab-verified yet. You can copy it to a DRAFT; it needs an administrator review before it can start production. Your existing approved recipes are never overwritten.'}
           </Text>
-          {copyError ? <Text style={[styles.body, { color: '#B84F00' }]}>{copyError}</Text> : null}
+          {t.status !== 'VERIFIED' && copyError ? <Text style={[styles.body, { color: '#B84F00' }]}>{copyError}</Text> : null}
           {confirming ? (
             <View style={{ gap: 8 }}>
               <Text style={[styles.body, { fontFamily: Fonts.sansBold }]}>Create a draft recipe for {t.name}?</Text>
@@ -99,7 +125,7 @@ export default function NewRecipeTemplateDetailsScreen() {
               <Button title="Cancel" variant="secondary" onPress={() => setConfirming(false)} disabled={busy} />
             </View>
           ) : (
-            <Button title="Copy template to my draft" onPress={() => setConfirming(true)} />
+            <Button title="Copy template to my draft" variant={t.status === 'VERIFIED' ? 'secondary' : 'primary'} onPress={() => setConfirming(true)} />
           )}
         </Card>
 

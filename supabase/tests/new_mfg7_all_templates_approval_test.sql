@@ -1,9 +1,9 @@
 -- PicklePro · Manufacturer 7-step · ALL-TEMPLATES approval + assignment pipeline test
 -- SAFE: runs in one transaction rolled back by a final exception that carries the result. Nothing persists.
 -- It proves the admin pipeline works for every recipe template (56 live): record validated shelf-life/maturation
--- (with a TEST evidence string, never kept) -> verify template -> manufacturer copies it into a recipe -> evidence ->
--- submit -> super admin approves -> super admin assigns the product -> production check no longer reports a
--- recipe/assignment blocker. It does NOT validate real food-safety values: real lab evidence must be entered by a person.
+-- (with a TEST evidence string, never kept) -> verify template -> super admin assigns the product -> the manufacturer
+-- selects the verified recipe (new_recipe_use_verified_template: NO submit / NO per-recipe admin review queue) ->
+-- production check no longer reports a recipe/assignment blocker. It does NOT validate real food-safety values: real lab evidence must be entered by a person.
 -- Fixtures already live: 2 = approved manufacturer, 7 = super admin.
 create function pg_temp.t_as(p text) returns void language plpgsql as $$
 begin
@@ -26,18 +26,13 @@ begin
       perform public.new_admin_template_set_validation(t.id, 180, 7, 'TEST evidence (rolled back) ' || t.template_code, 'Test Laboratory');
       step := 'verify';
       perform public.new_recipe_template_verify(t.id);
-      step := 'copy';
-      perform pg_temp.t_as('2');
-      rid := public.new_recipe_from_template(t.id, 'e2e');
-      step := 'evidence';
-      perform public.new_recipe_set_evidence(rid, 'TEST evidence (rolled back) ' || t.template_code);
-      step := 'submit';
-      perform public.new_recipe_submit(rid);
-      step := 'approve';
-      perform pg_temp.t_as('7');
-      perform public.new_recipe_review(rid, true, null);
       step := 'assign';
       perform public.new_admin_assign_product(t.product_id, mA, 'e2e', 'e2e');
+      step := 'select-verified';
+      perform pg_temp.t_as('2');
+      rid := public.new_recipe_use_verified_template(t.id);
+      if (select status from public.new_recipes where id = rid) <> 'APPROVED' then raise exception 'recipe not APPROVED'; end if;
+      if not exists (select 1 from public.new_recipe_snapshots where recipe_id = rid) then raise exception 'no snapshot'; end if;
       step := 'check';
       perform pg_temp.t_as('2');
       chk := public.new_production_check(t.product_id, 1);

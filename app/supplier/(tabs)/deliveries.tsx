@@ -46,7 +46,7 @@ export default function SupplierDeliveriesScreen() {
   const preparing = ships.filter((s) => ['PREPARING', 'ORDER_PREPARED', 'PACKAGING_COMPLETED', 'READY_FOR_DISPATCH'].includes(s.stage));
   const transit = ships.filter((s) => ['DISPATCHED', 'IN_TRANSIT', 'REACHED_DESTINATION'].includes(s.stage));
   const delivered = ships.filter((s) => s.stage === 'DELIVERED');
-  const needShipment = pos.filter((p) => p.supplierConfirmedAt && ['CONFIRMED', 'PARTIALLY_RECEIVED', 'DISPATCHED'].includes(p.status)
+  const needShipment = pos.filter((p) => ['CONFIRMED', 'PARTIALLY_RECEIVED', 'DISPATCHED'].includes(p.status)
     && remainingToShip(p.quantity, ships.filter((s) => s.purchaseOrderId === p.id)) > 0);
 
   const card = (s: SupplierShipment) => {
