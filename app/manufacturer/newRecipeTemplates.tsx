@@ -31,7 +31,7 @@ export default function NewRecipeTemplatesScreen() {
 
   return (
     <BurgundyCanvas style={styles.root}>
-      <TopBar title="Recipe Template Library" showBack />
+      <TopBar title="6. Recipe Library" showBack />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={[styles.notice, WebGlassStyle.elevated(24)]}>
           <FrostedBackdrop intensity={26} variant="elevated" highlightOpacity={0.24} />
@@ -76,7 +76,7 @@ export default function NewRecipeTemplatesScreen() {
           ))}
         </ScrollView>
 
-        <SectionTitle title={`Templates (${filtered.length} of ${templates.length})`} />
+        <SectionTitle title={`Recipe Library — ${templates.length} pickles (showing ${filtered.length})`} />
 
         {loading ? <Text style={styles.stateText}>Loading templates…</Text> : null}
         {error ? (

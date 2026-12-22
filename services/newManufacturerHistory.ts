@@ -19,6 +19,8 @@ export type HistoryCategory =
   | 'PRESERVATION'
   | 'QC'
   | 'APPROVALS'
+  | 'PACKAGING'
+  | 'AVAILABILITY'
   | 'FINISHED';
 
 export const HISTORY_CATEGORIES: { key: 'ALL' | HistoryCategory; label: string }[] = [
@@ -34,7 +36,9 @@ export const HISTORY_CATEGORIES: { key: 'ALL' | HistoryCategory; label: string }
   { key: 'PRODUCTION', label: 'Production' },
   { key: 'PRESERVATION', label: 'Preservation' },
   { key: 'QC', label: 'Quality Checks' },
-  { key: 'APPROVALS', label: 'Finished Approvals' },
+  { key: 'APPROVALS', label: 'Quality Approvals' },
+  { key: 'PACKAGING', label: 'Jar Packaging' },
+  { key: 'AVAILABILITY', label: 'Made Available to Customers' },
   { key: 'FINISHED', label: 'Finished Receipts' },
 ];
 
@@ -50,6 +54,8 @@ export interface HistorySources {
   preservation?: any[];
   qc?: any[];
   finishedStock?: any[];
+  packing?: any[];
+  publications?: any[];
 }
 
 export interface HistoryItem {
@@ -159,8 +165,8 @@ export function buildManufacturerHistory(src: HistorySources): HistoryItem[] {
     });
     if (q.result === 'APPROVED') {
       push({
-        id: `appr-${q.id}`, category: 'APPROVALS', title: `${name} approved for release`,
-        subtitle: `Batch ${batch} · Jars: ${q.jar_counts ? Object.entries(q.jar_counts).map(([k, v]) => `${v}×${k}`).join(', ') : '—'}`,
+        id: `appr-${q.id}`, category: 'APPROVALS', title: `${name} quality approved`,
+        subtitle: `Batch ${batch} · quality approved (packaging and availability are recorded separately)${q.jar_counts ? ` · Jars recorded at the time: ${Object.entries(q.jar_counts).map(([k, v]) => `${v}×${k}`).join(', ')}` : ''}`,
         date: day(q.created_at), status: 'APPROVED', raw: q,
       });
     }
@@ -171,6 +177,23 @@ export function buildManufacturerHistory(src: HistorySources): HistoryItem[] {
       id: `fin-${f.id}`, category: 'FINISHED', title: `${f.batch_code} · ${f.size_label}`,
       subtitle: `Jars ${f.jars_remaining}/${f.jars_total} remaining · Expires ${f.expiry_date}`,
       date: day(f.created_at || f.manufactured_on), status: f.status, raw: f,
+    });
+  }
+
+  for (const p of src.packing ?? []) {
+    const jars = Object.entries(p.jars ?? {}).map(([g, n]) => `${n}×${g === '1000' ? '1 kg' : `${g} g`}`).join(', ');
+    push({
+      id: `pack-${p.id}`, category: 'PACKAGING', title: `${p.new_production_batches?.batch_code ?? 'Batch'} packaged`,
+      subtitle: `${jars || 'no jars'} · packed ${p.packed_kg} of ${p.finished_kg} kg · remaining ${p.remaining_kg} kg`,
+      date: day(p.created_at || p.packed_at), status: 'PACKED', raw: p,
+    });
+  }
+
+  for (const b of src.publications ?? []) {
+    push({
+      id: `pub-${b.id}`, category: 'AVAILABILITY', title: `${b.new_production_batches?.batch_code ?? 'Batch'} · ${b.size_label}`,
+      subtitle: `${b.jars} jars made available to customers`,
+      date: day(b.published_at), status: 'AVAILABLE', raw: b,
     });
   }
 

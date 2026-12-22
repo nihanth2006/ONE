@@ -14,19 +14,21 @@ const sources = {
   preservation: [{ batch_id: 'b1', status: 'COMPLETED', created_at: '2026-01-06T00:00:01Z', new_production_batches: { batch_code: 'PB-1', product_name: 'Avakaya' } }],
   qc: [{ id: 'q1', batch_id: 'b1', result: 'APPROVED', ph_value: 3.6, jar_counts: { '1 kg': 90 }, created_at: '2026-01-09T00:00:00Z', new_production_batches: { batch_code: 'PB-1', product_name: 'Avakaya' } },
        { id: 'q2', batch_id: 'b2', result: 'REJECTED', ph_value: 4.9, created_at: '2026-01-08T00:00:00Z' }],
+  packing: [{ id: 'pk1', batch_id: 'b1', jars: { '1000': 8, '250': 4 }, finished_kg: 9, packed_kg: 9, remaining_kg: 0, created_at: '2026-01-09T00:00:03Z', new_production_batches: { batch_code: 'PB-1' } }],
+  publications: [{ id: 'pb1', batch_id: 'b1', size_label: '1 kg', jars: 8, published_at: '2026-01-09T00:00:04Z', new_production_batches: { batch_code: 'PB-1' } }],
   finishedStock: [{ id: 'f1', batch_code: 'PB-1', size_label: '1 kg', jars_remaining: 90, jars_total: 90, expiry_date: '2026-07-01', status: 'AVAILABLE', created_at: '2026-01-09T00:00:02Z' }],
 };
 
 describe('manufacturer history', () => {
-  it('exposes exactly 13 categories plus ALL', () => {
-    assert.equal(HISTORY_CATEGORIES.length, 14);
+  it('exposes exactly 15 categories plus ALL', () => {
+    assert.equal(HISTORY_CATEGORIES.length, 16);
     assert.equal(HISTORY_CATEGORIES[0].key, 'ALL');
   });
 
   it('builds every category from real rows and sorts newest first', () => {
     const items = buildManufacturerHistory(sources);
     const cats = new Set(items.map((i) => i.category));
-    assert.equal(cats.size, 13);
+    assert.equal(cats.size, 15);
     for (let i = 1; i < items.length; i++) {
       assert.ok(new Date(items[i - 1].date).getTime() >= new Date(items[i].date).getTime());
     }

@@ -200,3 +200,15 @@ export function useRecipeTemplate(id: string | undefined) {
   }, [id]);
   return { template, loading, error };
 }
+
+
+export interface TemplateStockLine { materialKey: string; materialName: string; unit: string; required: number; available: number; shortfall: number; status: 'AVAILABLE' | 'INSUFFICIENT' }
+export interface TemplateStockCheck { templateId: string; plannedKg: number; lines: TemplateStockLine[]; ingredientCount: number; shortCount: number; allAvailable: boolean }
+
+/** Compares the recipe's ingredients for a planned output with the manufacturer's own usable raw-material stock (server-side, real lots only). */
+export async function checkTemplateStock(templateId: string, plannedKg: number): Promise<TemplateStockCheck> {
+  if (!supabase) throw new Error('Backend is not configured.');
+  const { data, error } = await supabase.rpc('new_recipe_template_stock_check', { p_template_id: templateId, p_planned_kg: plannedKg });
+  if (error) throw new Error(error.message);
+  return data as TemplateStockCheck;
+}

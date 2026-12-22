@@ -44,6 +44,8 @@ export default function NewManufacturerReportsScreen() {
   const [payments, setPayments] = useState<any[]>([]);
   const [receipts, setReceipts] = useState<any[]>([]);
   const [recipes, setRecipes] = useState<any[]>([]);
+  const [packing, setPacking] = useState<any[]>([]);
+  const [publications, setPublications] = useState<any[]>([]);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [selectedRecord, setSelectedRecord] = useState<{ category: string; item: any } | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(true);
@@ -62,7 +64,7 @@ export default function NewManufacturerReportsScreen() {
     }
     setLoadingHistory(true);
     try {
-      const [reqRes, poRes, ledRes, batRes, presRes, qcRes, finRes, payReqRes, payRes, rcptRes, recRes] = await Promise.all([
+      const [reqRes, poRes, ledRes, batRes, presRes, qcRes, finRes, payReqRes, payRes, rcptRes, recRes, packRes, pubRes] = await Promise.all([
         supabase.from('new_manufacturer_requirements').select('*').order('created_at', { ascending: false }),
         supabase.from('new_purchase_orders').select('*').order('created_at', { ascending: false }),
         supabase.from('new_raw_material_ledger').select('*').order('created_at', { ascending: false }).limit(100),
@@ -74,8 +76,10 @@ export default function NewManufacturerReportsScreen() {
         supabase.from('new_supplier_payment_history').select('*').order('created_at', { ascending: false }),
         supabase.from('new_material_receipts').select('*').order('received_at', { ascending: false }),
         supabase.from('new_recipes').select('*').order('created_at', { ascending: false }),
+        supabase.from('new_batch_packing_history').select('*, new_production_batches(batch_code, product_name)').order('created_at', { ascending: false }),
+        supabase.from('new_batch_publications').select('*, new_production_batches(batch_code, product_name)').order('published_at', { ascending: false }),
       ]);
-      const failed = [reqRes, poRes, ledRes, batRes, presRes, qcRes, finRes, payReqRes, payRes, rcptRes, recRes].find((r) => r.error);
+      const failed = [reqRes, poRes, ledRes, batRes, presRes, qcRes, finRes, payReqRes, payRes, rcptRes, recRes, packRes, pubRes].find((r) => r.error);
       setHistoryError(failed?.error ? `Some history could not be loaded: ${failed.error.message}` : null);
       setRequirements(reqRes.data ?? []);
       setPurchaseOrders(poRes.data ?? []);
@@ -88,6 +92,8 @@ export default function NewManufacturerReportsScreen() {
       setPayments(payRes.data ?? []);
       setReceipts(rcptRes.data ?? []);
       setRecipes(recRes.data ?? []);
+      setPacking(packRes.data ?? []);
+      setPublications(pubRes.data ?? []);
     } catch (e: any) {
       showToast(e?.message ?? 'Could not load history records.');
     } finally {
@@ -115,8 +121,8 @@ export default function NewManufacturerReportsScreen() {
   );
 
   const unifiedHistory = useMemo(
-    () => buildManufacturerHistory({ requirements, purchaseOrders, paymentRequests, payments, receipts, rawLedger, recipes, batches, preservation, qc, finishedStock }),
-    [requirements, purchaseOrders, paymentRequests, payments, receipts, rawLedger, recipes, batches, preservation, qc, finishedStock]
+    () => buildManufacturerHistory({ requirements, purchaseOrders, paymentRequests, payments, receipts, rawLedger, recipes, batches, preservation, qc, finishedStock, packing, publications }),
+    [requirements, purchaseOrders, paymentRequests, payments, receipts, rawLedger, recipes, batches, preservation, qc, finishedStock, packing, publications]
   );
 
   const filteredHistory = useMemo(() => filterHistory(unifiedHistory, categoryFilter), [unifiedHistory, categoryFilter]);
