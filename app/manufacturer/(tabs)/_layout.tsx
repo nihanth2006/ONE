@@ -9,7 +9,7 @@ export default function ManufacturerTabsLayout() {
       tabBar={(props) => <NewManufacturerTabBar {...props} />}
     >
       <Tabs.Screen name="index" options={{ title: 'Home' }} />
-      <Tabs.Screen name="newWorkflow" options={{ title: 'Workflow' }} />
+      <Tabs.Screen name="newManufacturerSections" options={{ title: 'Workflow' }} />
       <Tabs.Screen name="newInventory" options={{ title: 'Inventory' }} />
       <Tabs.Screen name="newBusinessChat" options={{ title: 'Chat' }} />
       <Tabs.Screen name="more" options={{ title: 'More' }} />

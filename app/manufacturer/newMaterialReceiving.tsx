@@ -17,10 +17,6 @@ import { FrostedBackdrop } from '@/components/common/FrostedBackdrop';
 import { TopBar } from '@/components/common/TopBar';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/common/Button';
-import {
-  NewWorkflowStepFooter,
-  NewWorkflowStepTopBanner,
-} from '@/components/manufacturer/newWorkflowStepChrome';
 import { useAppStore } from '@/store/useAppStore';
 import {
   newPhase1InventoryService,
@@ -51,7 +47,6 @@ export default function NewMaterialReceivingScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
   const [attemptNonce, setAttemptNonce] = useState<string>(() => `rcpt-${Date.now()}`);
-  const [workflowTick, setWorkflowTick] = useState(0);
 
   const loadQueue = useCallback(
     async (preferredId?: string, opts?: { silent?: boolean }) => {
@@ -286,7 +281,6 @@ export default function NewMaterialReceivingScreen() {
           : `Material receipt recorded! Accepted ${acc} ${activePo.unit} entered Raw Material Inventory.`
       );
       await loadQueue(activePo.id);
-      setWorkflowTick((t) => t + 1);
       if (acc > 0 && rem <= 0) {
         router.replace('/manufacturer/newRawMaterialInventory');
       }
@@ -305,7 +299,7 @@ export default function NewMaterialReceivingScreen() {
 
   return (
     <BurgundyCanvas style={styles.root}>
-      <TopBar title="2. Material Receiving" showBack />
+      <TopBar title="4. Material Receiving" showBack />
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -318,7 +312,6 @@ export default function NewMaterialReceivingScreen() {
           />
         }
       >
-        <NewWorkflowStepTopBanner stepNumber={2} refreshKey={workflowTick} />
         <View style={[styles.heroCard, WebGlassStyle.elevated(24)]}>
           <FrostedBackdrop intensity={28} variant="elevated" highlightOpacity={0.24} />
           <Text style={styles.heroKicker}>PURCHASE ORDER RECEIVING · PHASE 1</Text>
@@ -590,7 +583,6 @@ export default function NewMaterialReceivingScreen() {
             )}
           </View>
         )}
-        <NewWorkflowStepFooter stepNumber={2} continueLabel="Next: Raw Material Stock" />
       </ScrollView>
     </BurgundyCanvas>
   );

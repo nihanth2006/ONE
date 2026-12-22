@@ -61,7 +61,7 @@ export default function NewJarPackagingScreen() {
 
   return (
     <BurgundyCanvas style={styles.root}>
-      <TopBar title="Jar Packaging" showBack />
+      <TopBar title="10. Jar Packaging" showBack />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={[styles.hero, WebGlassStyle.elevated(24)]}>
           <FrostedBackdrop intensity={28} variant="elevated" highlightOpacity={0.24} />

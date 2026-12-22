@@ -14,14 +14,12 @@ import { BrandPalette, Fonts, Radii } from '@/constants/theme';
 import { TopBar } from '@/components/common/TopBar';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { NewManufacturerAnalyticsDashboard } from '@/components/manufacturer/newManufacturerAnalyticsDashboard';
+import { ManufacturerDesignTokens } from '@/components/manufacturer/newManufacturerThemeTokens';
 import {
-  ManufacturerDesignTokens,
-  getWorkflowStatusStyle,
-} from '@/components/manufacturer/newManufacturerThemeTokens';
-import {
-  ManufacturerWorkflowOverview,
-  fetchManufacturerWorkflowOverview,
-} from '@/services/newManufacturerWorkflowService';
+  ManufacturerSectionsOverview,
+  fetchManufacturerSections,
+} from '@/services/newManufacturerSectionsService';
+import { nextActionSection } from '@/services/newManufacturerSectionsRules';
 import { newPurchaseOrderWorkflow, SupplierConfirmedRequirement } from '@/services/newPurchaseOrderWorkflow';
 import { useAppStore } from '@/store/useAppStore';
 import { newMfgBackend } from '@/services/newMfgBackendService';
@@ -30,8 +28,8 @@ import { useRootBackProtection } from '@/services/newAuthSecurityGuard';
 export default function ManufacturerDashboardScreen() {
   const router = useRouter();
   const [focusTick, setFocusTick] = useState(0);
-  const [workflowOverview, setWorkflowOverview] =
-    useState<ManufacturerWorkflowOverview | null>(null);
+  const [sectionsOverview, setSectionsOverview] =
+    useState<ManufacturerSectionsOverview | null>(null);
   const [fulfilledReqs, setFulfilledReqs] = useState<SupplierConfirmedRequirement[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [dash, setDash] = useState<Record<string, any> | null>(null);
@@ -45,12 +43,12 @@ export default function ManufacturerDashboardScreen() {
     if (isRefresh) setRefreshing(true);
     try {
       const [overview, reqs] = await Promise.all([
-        fetchManufacturerWorkflowOverview(),
+        fetchManufacturerSections(),
         newPurchaseOrderWorkflow.getManufacturerFulfilledRequirements().catch(() => []),
       ]);
-      setWorkflowOverview(overview);
+      setSectionsOverview(overview);
       setFulfilledReqs(reqs);
-      setDash(await newMfgBackend.dashboard().catch(() => null));
+      setDash(overview.dash);
     } finally {
       setRefreshing(false);
     }
@@ -71,8 +69,8 @@ export default function ManufacturerDashboardScreen() {
     manufacturerProfile?.fullName ||
     customerUser?.fullName ||
     'Production Manager';
-  const orgCity = manufacturerProfile?.city || 'Jeedimetla Plant';
-  const orgFssai = manufacturerProfile?.fssaiNumber || '13624012000481';
+  const orgCity = manufacturerProfile?.city || 'City not set';
+  const orgFssai = manufacturerProfile?.fssaiNumber || 'not set';
   const verificationStatus = isAdmin
     ? 'ADMIN'
     : manufacturerProfile?.status?.toUpperCase() || 'APPROVED';
@@ -90,11 +88,8 @@ export default function ManufacturerDashboardScreen() {
       .map((w) => w[0]?.toUpperCase() ?? '')
       .join('') || 'SL';
 
-  const currentStep = workflowOverview?.currentStep;
-  const currentStatusMeta = currentStep
-    ? getWorkflowStatusStyle(currentStep.status)
-    : getWorkflowStatusStyle('In Progress');
-  const m = workflowOverview?.metrics;
+  const sections = sectionsOverview?.sections ?? [];
+  const nextSection = nextActionSection(sections);
 
   return (
     <View style={styles.root} testID="manufacturer-home-screen">
@@ -165,107 +160,40 @@ export default function ManufacturerDashboardScreen() {
           </Pressable>
         )}
 
-        {/* Prominent Card: Continue Your Production Workflow */}
-        <View
-          style={styles.continueCard}
-          testID="continue-production-workflow-card"
-        >
+        {/* Entry to the 12-section manufacturer workflow */}
+        <View style={styles.continueCard} testID="continue-production-workflow-card">
           <View style={styles.continueHeadRow}>
             <View style={styles.continueIconCircle}>
-              <Ionicons
-                name="play"
-                size={16}
-                color={ManufacturerDesignTokens.goldBright}
-              />
+              <Ionicons name="git-network-outline" size={16} color={ManufacturerDesignTokens.goldBright} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.continueKicker}>ACTIVE WORKFLOW STAGE</Text>
-              <Text style={styles.continueTitle}>
-                Continue Your Production Workflow
-              </Text>
-            </View>
-            <View style={styles.stepPill}>
-              <Text style={styles.stepPillText}>
-                Step {workflowOverview?.currentStepNumber ?? 1} / {workflowOverview?.totalSteps ?? 7}
-              </Text>
+              <Text style={styles.continueKicker}>MANUFACTURER WORKFLOW</Text>
+              <Text style={styles.continueTitle}>12 sections, from supplier request to customers</Text>
             </View>
           </View>
-
-          <View style={styles.activeStepInner}>
-            <View style={styles.activeStepTop}>
-              <Text style={styles.activeStepName} numberOfLines={1}>
-                {currentStep
-                  ? `${currentStep.stepNumber}. ${currentStep.title}`
-                  : '1. Supplier Hub & Procurement'}
-              </Text>
-              <View
-                style={[
-                  styles.inlineStatusBadge,
-                  {
-                    backgroundColor: currentStatusMeta.bg,
-                    borderColor: currentStatusMeta.border,
-                  },
-                ]}
-              >
-                <Ionicons
-                  name={currentStatusMeta.icon}
-                  size={11}
-                  color={currentStatusMeta.text}
-                />
-                <Text
-                  style={[styles.inlineStatusText, { color: currentStatusMeta.text }]}
-                >
-                  {currentStep?.status ?? 'Not Started'}
-                </Text>
-              </View>
-            </View>
-
-            <Text style={styles.activeStepDesc} numberOfLines={2}>
-              {currentStep?.blockerReason ||
-                currentStep?.description ||
-                'Browse verified suppliers and initiate raw material procurement.'}
-            </Text>
-
-            <View style={styles.progressRow}>
-              <View style={styles.progressTrack}>
-                <View
-                  style={[
-                    styles.progressFill,
-                    { width: `${Math.max(6, workflowOverview?.overallProgressPct ?? 10)}%` },
-                  ]}
-                />
-              </View>
-              <Text style={styles.progressPctText}>
-                {workflowOverview?.overallProgressPct ?? 0}% Overall
-              </Text>
-            </View>
-          </View>
-
+          <Text style={styles.activeStepDesc}>
+            {nextSection
+              ? `Waiting for you: ${nextSection.number}. ${nextSection.title} (${nextSection.count} ${nextSection.countLabel}).`
+              : sectionsOverview?.source === 'unavailable'
+              ? 'Live figures are unavailable right now.'
+              : 'Nothing is waiting for you right now.'}
+          </Text>
           <View style={styles.continueActions}>
             <Pressable
-              onPress={() =>
-                router.push((currentStep?.route || '/manufacturer/newSupplierHub') as any)
-              }
+              onPress={() => router.push((nextSection?.route || '/manufacturer/(tabs)/newManufacturerSections') as any)}
               testID="resume-workflow-btn"
               style={({ pressed }) => [styles.resumeBtn, pressed && styles.pressed]}
             >
-              <Text style={styles.resumeBtnText}>
-                Resume Step {workflowOverview?.currentStepNumber ?? 1}
-              </Text>
+              <Text style={styles.resumeBtnText}>{nextSection ? 'Go to this section' : 'Open workflow'}</Text>
               <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
             </Pressable>
-
             <Pressable
-              onPress={() => router.push('/manufacturer/(tabs)/newWorkflow')}
+              onPress={() => router.push('/manufacturer/(tabs)/newManufacturerSections')}
               testID="open-full-workflow-btn"
               style={({ pressed }) => [styles.allStepsBtn, pressed && styles.pressed]}
             >
-              <Ionicons
-                name="git-network-outline"
-                size={15}
-                color={ManufacturerDesignTokens.deepGreen}
-              />
-              <Text style={styles.allStepsBtnText}>7-Step Map</Text>
+              <Ionicons name="git-network-outline" size={15} color={ManufacturerDesignTokens.deepGreen} />
+              <Text style={styles.allStepsBtnText}>All 12</Text>
             </Pressable>
           </View>
         </View>
@@ -299,174 +227,22 @@ export default function ManufacturerDashboardScreen() {
           </View>
         )}
 
-        {/* Business Overview Grid (Raw Stock, Active Batches, Pending Requests, Finished Stock, Production Progress) */}
-        <View style={styles.overviewSection}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionHeading}>Plant Operations Overview</Text>
-            <Pressable
-              onPress={() => router.push('/manufacturer/(tabs)/newWorkflow')}
-              style={styles.sectionLinkBtn}
-            >
-              <Text style={styles.sectionLinkText}>Workflow →</Text>
-            </Pressable>
-          </View>
-
-          <View style={styles.overviewGrid}>
-            <Pressable
-              onPress={() => router.push('/manufacturer/newRawMaterialInventory')}
-              style={({ pressed }) => [styles.overviewCard, pressed && styles.pressed]}
-            >
-              <View style={styles.ovTopRow}>
-                <Ionicons
-                  name="layers-outline"
-                  size={17}
-                  color={ManufacturerDesignTokens.forestGreen}
-                />
-                <Text style={styles.ovStepTag}>STEP 3</Text>
-              </View>
-              <Text style={styles.ovValue}>
-                {(m?.rawAvailableKg ?? 0).toFixed(1)} kg
-              </Text>
-              <Text style={styles.ovTitle}>Raw Material Stock</Text>
-              <Text style={styles.ovSub}>
-                {m?.rawLotsCount ?? 0} lot(s) · {(m?.rawReservedKg ?? 0).toFixed(1)} kg reserved
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => router.push('/manufacturer/newProductionManagement')}
-              style={({ pressed }) => [styles.overviewCard, pressed && styles.pressed]}
-            >
-              <View style={styles.ovTopRow}>
-                <Ionicons
-                  name="flame-outline"
-                  size={17}
-                  color={ManufacturerDesignTokens.forestGreen}
-                />
-                <Text style={styles.ovStepTag}>STEP 5</Text>
-              </View>
-              <Text style={styles.ovValue}>
-                {m?.activeProductionBatchesCount ?? 0} Active
-              </Text>
-              <Text style={styles.ovTitle}>Production Batches</Text>
-              <Text style={styles.ovSub}>
-                {m?.completedProductionBatchesCount ?? 0} completed ·{' '}
-                {m?.preservingBatchesCount ?? 0} curing
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => router.push('/manufacturer/newSupplierHub')}
-              style={({ pressed }) => [styles.overviewCard, pressed && styles.pressed]}
-            >
-              <View style={styles.ovTopRow}>
-                <Ionicons
-                  name="clipboard-outline"
-                  size={17}
-                  color={ManufacturerDesignTokens.forestGreen}
-                />
-                <Text style={styles.ovStepTag}>STEPS 1–2</Text>
-              </View>
-              <Text style={styles.ovValue}>
-                {m?.pendingMaterialRequestsCount ?? 0} Pending
-              </Text>
-              <Text style={styles.ovTitle}>Material Requests</Text>
-              <Text style={styles.ovSub}>
-                {m?.openPurchaseOrdersCount ?? 0} POs · {m?.readyToReceiveCount ?? 0} to receive
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => router.push('/manufacturer/newQualityFinishedStock')}
-              style={({ pressed }) => [styles.overviewCard, pressed && styles.pressed]}
-            >
-              <View style={styles.ovTopRow}>
-                <Ionicons
-                  name="cube-outline"
-                  size={17}
-                  color={ManufacturerDesignTokens.forestGreen}
-                />
-                <Text style={styles.ovStepTag}>STEP 7</Text>
-              </View>
-              <Text style={styles.ovValue}>
-                {m?.finishedSaleableJars ?? 0} Jars
-              </Text>
-              <Text style={styles.ovTitle}>Finished Pickle Stock</Text>
-              <Text style={styles.ovSub}>
-                {(m?.finishedSaleableKg ?? 0).toFixed(1)} kg QA approved
-              </Text>
-            </Pressable>
-          </View>
-
-          {/* Production Progress Strip */}
-          <Pressable
-            onPress={() => router.push('/manufacturer/(tabs)/newWorkflow')}
-            style={({ pressed }) => [styles.progressCard, pressed && styles.pressed]}
-          >
-            <View style={styles.progressCardTop}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.ovTitle}>Production & Workflow Progress</Text>
-                <Text style={styles.ovSub}>
-                  {workflowOverview?.completedCount ?? 0} of {workflowOverview?.totalSteps ?? 7} steps completed ·{' '}
-                  {m?.verifiedRecipesCount ?? 0} batch recipes verified
-                </Text>
-              </View>
-              <Text style={styles.progressBigPct}>
-                {m?.productionProgressPct ?? workflowOverview?.overallProgressPct ?? 0}%
-              </Text>
-            </View>
-            <View style={styles.progressTrack}>
-              <View
-                style={[
-                  styles.progressFill,
-                  {
-                    width: `${Math.max(
-                      5,
-                      m?.productionProgressPct ?? workflowOverview?.overallProgressPct ?? 0
-                    )}%`,
-                  },
-                ]}
-              />
-            </View>
-          </Pressable>
-        </View>
-
-        {/* Quick Step Jump Strip for 7-Step Workflow */}
+        {/* Quick access to the 12 sections (counts are live from Supabase) */}
         <View style={styles.quickStepsCard}>
           <View style={styles.sectionHeaderRow}>
-            <Text style={styles.quickStepsTitle}>Quick Access · 7 Workflow Stages</Text>
-            <Pressable onPress={() => router.push('/manufacturer/(tabs)/newWorkflow')}>
-              <Text style={styles.sectionLinkText}>Open All 7 →</Text>
+            <Text style={styles.quickStepsTitle}>Quick Access · 12 Sections</Text>
+            <Pressable onPress={() => router.push('/manufacturer/(tabs)/newManufacturerSections')}>
+              <Text style={styles.sectionLinkText}>Open all →</Text>
             </Pressable>
           </View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.quickStepsScroll}
-          >
-            {(workflowOverview?.steps ?? []).map((step) => {
-              const st = getWorkflowStatusStyle(step.status);
-              return (
-                <Pressable
-                  key={step.id}
-                  onPress={() => router.push(step.route as any)}
-                  style={({ pressed }) => [
-                    styles.quickStepChip,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <View style={styles.quickStepNumBadge}>
-                    <Text style={styles.quickStepNumText}>{step.stepNumber}</Text>
-                  </View>
-                  <Text style={styles.quickStepTitle} numberOfLines={1}>
-                    {step.shortTitle}
-                  </Text>
-                  <Text style={[styles.quickStepStatus, { color: st.text }]} numberOfLines={1}>
-                    {step.status}
-                  </Text>
-                </Pressable>
-              );
-            })}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickStepsScroll}>
+            {sections.map((sec) => (
+              <Pressable key={sec.id} onPress={() => router.push(sec.route as any)} style={({ pressed }) => [styles.quickStepChip, pressed && styles.pressed]}>
+                <View style={styles.quickStepNumBadge}><Text style={styles.quickStepNumText}>{sec.number}</Text></View>
+                <Text style={styles.quickStepTitle} numberOfLines={1}>{sec.short}</Text>
+                <Text style={[styles.quickStepStatus, { color: sec.needsAction ? '#9A4100' : '#64748B' }]} numberOfLines={1}>{sec.count} · {sec.needsAction ? 'action' : 'ok'}</Text>
+              </Pressable>
+            ))}
           </ScrollView>
         </View>
 

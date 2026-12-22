@@ -8,10 +8,6 @@ import { TopBar } from '@/components/common/TopBar';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/common/Button';
 import { EmptyState } from '@/components/common/EmptyState';
-import {
-  NewWorkflowStepFooter,
-  NewWorkflowStepTopBanner,
-} from '@/components/manufacturer/newWorkflowStepChrome';
 import { useAppStore } from '@/store/useAppStore';
 import { formatWeight } from '@/utils/format';
 import { supabase } from '@/lib/supabase';
@@ -45,7 +41,6 @@ export default function NewQualityFinishedStockScreen() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmApproveId, setConfirmApproveId] = useState<string | null>(null);
   const [forms, setForms] = useState<Record<string, QcForm>>({});
-  const [workflowTick, setWorkflowTick] = useState(0);
   const showToast = useAppStore((s) => s.showToast);
 
   const formOf = (id: string): QcForm => forms[id] ?? EMPTY_FORM;
@@ -102,7 +97,6 @@ export default function NewQualityFinishedStockScreen() {
     setBusyId(id);
     try {
       showToast(await fn(), 'success');
-      setWorkflowTick((t) => t + 1);
       await loadBatches();
     } catch (e: any) {
       showToast(e?.message || 'Action failed.', 'error');
@@ -154,13 +148,12 @@ export default function NewQualityFinishedStockScreen() {
 
   return (
     <BurgundyCanvas style={styles.root}>
-      <TopBar title="7. Quality Control & Finished Goods" showBack />
+      <TopBar title="9. Quality & Quantity Recording" showBack />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <NewWorkflowStepTopBanner stepNumber={7} refreshKey={workflowTick} />
         <View style={[styles.heroCard, WebGlassStyle.elevated(24)]}>
           <FrostedBackdrop intensity={28} variant="elevated" highlightOpacity={0.24} />
-          <Text style={styles.heroKicker}>FINAL STEP · STEP 7 OF 7</Text>
-          <Text style={styles.heroTitle}>Quality Control & Finished Goods</Text>
+          <Text style={styles.heroKicker}>SECTION 9 · QUALITY & QUANTITY RECORDING</Text>
+          <Text style={styles.heroTitle}>Quality & Quantity Recording</Text>
           <Text style={styles.heroSub}>
             Record the quality result for each batch. Jar packaging and Make Available to Customers are separate steps after approval.
           </Text>
@@ -320,7 +313,6 @@ export default function NewQualityFinishedStockScreen() {
             })}
           </View>
         )}
-        <NewWorkflowStepFooter stepNumber={7} continueLabel="Finish & Return Home" />
       </ScrollView>
     </BurgundyCanvas>
   );

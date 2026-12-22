@@ -15,7 +15,7 @@ interface ManufacturerTabConfig {
 
 const MANUFACTURER_TABS_ORDER = [
   'index',
-  'newWorkflow',
+  'newManufacturerSections',
   'newInventory',
   'newBusinessChat',
   'more',
@@ -27,7 +27,7 @@ const TAB_CONFIG: Record<string, ManufacturerTabConfig> = {
     icon: 'home-outline',
     activeIcon: 'home',
   },
-  newWorkflow: {
+  newManufacturerSections: {
     label: 'Workflow',
     icon: 'git-network-outline',
     activeIcon: 'git-network',

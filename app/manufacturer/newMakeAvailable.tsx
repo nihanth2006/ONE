@@ -56,7 +56,7 @@ export default function NewMakeAvailableScreen() {
 
   return (
     <BurgundyCanvas style={styles.root}>
-      <TopBar title="Make Available to Customers" showBack />
+      <TopBar title="12. Finished Goods Availability" showBack />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={[styles.hero, WebGlassStyle.elevated(24)]}>
           <FrostedBackdrop intensity={28} variant="elevated" highlightOpacity={0.24} />

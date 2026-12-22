@@ -176,7 +176,7 @@ export function TopBar({
     role === 'manufacturer'
       ? [
           { icon: 'home-outline' as const, label: 'Manufacturer Home', route: '/manufacturer/(tabs)' },
-          { icon: 'git-network-outline' as const, label: '7-Step Workflow', route: '/manufacturer/(tabs)/newWorkflow' },
+          { icon: 'git-network-outline' as const, label: 'Manufacturer Workflow (12 sections)', route: '/manufacturer/(tabs)/newManufacturerSections' },
           { icon: 'cube-outline' as const, label: 'Inventory & Ledger', route: '/manufacturer/(tabs)/newInventory' },
           { icon: 'storefront-outline' as const, label: 'Supplier Hub', route: '/manufacturer/newSupplierHub' },
           { icon: 'cart-outline' as const, label: 'Purchase Orders', route: '/manufacturer/newPurchaseOrders' },

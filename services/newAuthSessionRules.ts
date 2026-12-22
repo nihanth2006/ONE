@@ -167,11 +167,11 @@ export function resolveRoleBackAction(input: {
       '/supplier/more',
     ],
     manufacturer: [
-      '/manufacturer/(tabs)/newWorkflow',
+      '/manufacturer/(tabs)/newManufacturerSections',
       '/manufacturer/(tabs)/newInventory',
       '/manufacturer/(tabs)/newBusinessChat',
       '/manufacturer/(tabs)/more',
-      '/manufacturer/newWorkflow',
+      '/manufacturer/newManufacturerSections',
       '/manufacturer/newInventory',
       '/manufacturer/newBusinessChat',
       '/manufacturer/more',
