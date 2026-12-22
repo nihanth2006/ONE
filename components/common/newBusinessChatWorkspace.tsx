@@ -1018,6 +1018,25 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                 }
               }
 
+              if (msg.messageType === 'system' && msg.metadata?.cardType === 'material_request') {
+                const md: any = msg.metadata;
+                return (
+                  <View key={msg.id} style={styles.requestCard} testID={`material-request-card-${msg.id}`}>
+                    <View style={styles.requestCardHead}>
+                      <Ionicons name="cube-outline" size={16} color="#0B7A5A" />
+                      <Text style={styles.requestCardTitle}>Material request</Text>
+                    </View>
+                    <Text style={styles.requestCardMain}>{md.ingredientName}</Text>
+                    <Text style={styles.requestCardLine}>Quantity: {md.quantity} {md.unit || 'kg'}</Text>
+                    {md.minOrderQuantityKg != null ? <Text style={styles.requestCardLine}>Minimum order: {md.minOrderQuantityKg} kg</Text> : null}
+                    {md.listedPricePerKg != null ? <Text style={styles.requestCardLine}>Listed price: ₹{md.listedPricePerKg}/kg (final price is agreed in this chat)</Text> : <Text style={styles.requestCardLine}>Price: to be agreed in this chat</Text>}
+                    {md.desiredPurchaseDate ? <Text style={styles.requestCardLine}>Purchase by: {md.desiredPurchaseDate}</Text> : null}
+                    {md.desiredDeliveryDate ? <Text style={styles.requestCardLine}>Deliver by: {md.desiredDeliveryDate}</Text> : null}
+                    <Text style={styles.quoteTimestamp}>{msg.timestamp}</Text>
+                  </View>
+                );
+              }
+
               if (msg.messageType === 'system') {
                 return (
                   <View key={msg.id} style={styles.systemPill}>
@@ -1561,6 +1580,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 18,
   },
+  requestCard: { alignSelf: 'center', width: '92%', backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#0B7A5A', padding: 12, gap: 3 },
+  requestCardHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  requestCardTitle: { fontSize: 11, fontWeight: '700', color: '#0B7A5A', letterSpacing: 0.6 },
+  requestCardMain: { fontSize: 16, fontWeight: '700', color: '#17232D' },
+  requestCardLine: { fontSize: 12.5, color: '#17232D' },
   systemPill: {
     alignSelf: 'center',
     flexDirection: 'row',

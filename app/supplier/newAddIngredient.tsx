@@ -1,3 +1,4 @@
+import { fetchListingMoq, parseMoqInput, setListingMoq } from '@/services/newMarketplaceMoqService';
 import { newSupplierOpsService } from '@/services/newSupplierOpsService';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -64,6 +65,7 @@ export default function NewAddIngredientScreen() {
   const [qualityGrade, setQualityGrade] = useState<string>(QUALITY_GRADE_OPTIONS[0]);
   const [customQualitySpecs, setCustomQualitySpecs] = useState('');
   const [pricePerKg, setPricePerKg] = useState('');
+  const [minOrderKg, setMinOrderKg] = useState('');
   const [availableFromDate, setAvailableFromDate] = useState(todayIsoDate());
   const [godownName, setGodownName] = useState('');
   const [godownAddress, setGodownAddress] = useState('');
@@ -134,6 +136,7 @@ export default function NewAddIngredientScreen() {
           setQualityGrade(item.qualityGrade);
           setCustomQualitySpecs(item.customQualitySpecs);
           setPricePerKg(item.pricePerKg != null ? String(item.pricePerKg) : '');
+          void fetchListingMoq(item.id).then((m) => setMinOrderKg(m != null ? String(m) : ''));
           setAvailableFromDate(item.availableFromDate);
           setSelectedGodownId(item.godownId || '');
           setGodownName(item.godownName);
@@ -192,6 +195,8 @@ export default function NewAddIngredientScreen() {
 
   const handleSubmit = async () => {
     setFormError(null);
+    const moq = parseMoqInput(minOrderKg);
+    if (!moq.ok) { setFormError(moq.error); showToast(moq.error); return; }
     const check = validateIngredientInput({
       ingredientName,
       ingredientCategory,
@@ -221,6 +226,13 @@ export default function NewAddIngredientScreen() {
     const res = editIngredientId
       ? await newSupplierHubService.updateIngredient(editIngredientId, check.data)
       : await newSupplierHubService.createIngredient(check.data);
+    if (res.ok) {
+      const savedId = editIngredientId || (res as any).ingredient?.id;
+      if (savedId) {
+        const m = await setListingMoq(String(savedId), moq.value);
+        if (!m.ok) showToast(`Saved, but the minimum order quantity was not stored: ${m.error}`);
+      }
+    }
     setSaving(false);
 
     if (!res.ok) {
@@ -314,6 +326,13 @@ export default function NewAddIngredientScreen() {
                   />
                 </View>
               </View>
+              <Input
+                label="Minimum order quantity (kg, optional)"
+                value={minOrderKg}
+                onChangeText={setMinOrderKg}
+                keyboardType="decimal-pad"
+                placeholder="Leave blank for no minimum"
+              />
 
               <Text style={styles.fieldLabel}>Quality Grade *</Text>
               <FilterChips

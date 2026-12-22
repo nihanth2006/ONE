@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { fetchListingMoq } from '@/services/newMarketplaceMoqService';
+import { checkMoq } from '@/services/newMarketplaceMoqRules';
 import {
   Image,
   ScrollView,
@@ -61,6 +63,8 @@ export default function NewSupplierIngredientDetailsScreen() {
   );
   const [additionalRequirements, setAdditionalRequirements] = useState('');
 
+  const [moqKg, setMoqKg] = useState<number | null>(null);
+
   const loadListing = useCallback(async () => {
     if (!listingId) {
       setErrorMsg('Missing ingredient listing ID.');
@@ -74,6 +78,7 @@ export default function NewSupplierIngredientDetailsScreen() {
       return;
     }
     setListing(res.listing);
+    void fetchListingMoq(res.listing.id).then(setMoqKg);
     setRequiredQualityGrade((prev) => prev || res.listing!.qualityGrade);
     setLoading(false);
   }, [listingId]);
@@ -108,6 +113,13 @@ export default function NewSupplierIngredientDetailsScreen() {
     if (!check.ok) {
       setErrorMsg(check.error);
       showToast(check.error);
+      return;
+    }
+
+    const moqError = checkMoq(Number(requiredQuantityKg), moqKg, listing.ingredientName);
+    if (moqError) {
+      setErrorMsg(moqError);
+      showToast(moqError);
       return;
     }
 
@@ -192,6 +204,10 @@ export default function NewSupplierIngredientDetailsScreen() {
                   <Text style={styles.metricVal}>
                     {stockLeft.toLocaleString('en-IN')} {unitMeta.shortUnit}
                   </Text>
+                </View>
+                <View style={styles.metricBox}>
+                  <Text style={styles.metricLabel}>MIN ORDER</Text>
+                  <Text style={styles.metricVal}>{moqKg != null ? `${moqKg.toLocaleString('en-IN')} kg` : 'None'}</Text>
                 </View>
                 <View style={styles.metricBox}>
                   <Text style={styles.metricLabel}>PRICE</Text>
