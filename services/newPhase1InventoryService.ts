@@ -9,6 +9,8 @@ export interface MaterialReceiptInput {
   receivedQuantity: number;
   acceptedQuantity: number;
   rejectedQuantity: number;
+  damagedQuantity?: number;
+  receiptDate?: string;
   unit: string;
   purchasePrice: number;
   supplierLotNumber?: string;
@@ -236,10 +238,12 @@ export const newPhase1InventoryService = {
     purchaseOrder?: ReceivingQueueOrder;
   }> {
     if (!supabase) return { ok: false, error: 'Backend is not configured.' };
-    const { data, error } = await supabase.rpc('new_receive_material', {
+    const { data, error } = await supabase.rpc('new_receive_material_v2', {
       p_purchase_order_id: input.purchaseOrderId,
       p_accepted_quantity: input.acceptedQuantity,
       p_rejected_quantity: input.rejectedQuantity,
+      p_damaged_quantity: input.damagedQuantity ?? 0,
+      p_receipt_date: input.receiptDate || null,
       p_rejection_reason: input.rejectionReason || null,
       p_quality_grade: '',
       p_supplier_batch_ref: input.supplierLotNumber || null,

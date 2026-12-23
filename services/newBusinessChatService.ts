@@ -121,6 +121,9 @@ export interface CreateQuotationInput {
 export interface RespondQuotationInput {
   quotedPricePerUnit: number;
   availableQuantity: number;
+  deliveryCharge?: number;
+  otherCharge?: number;
+  validityDays?: number;
   quotedGrade?: string;
   deliveryCommitment?: string;
   additionalTerms?: string;
@@ -256,6 +259,10 @@ function mapRealtimeQuotationRow(row: any): BusinessChatQuotation {
     quotePdfName: row.quote_pdf_name ? String(row.quote_pdf_name) : null,
     quotePdfMimeType: row.quote_pdf_mime_type ? String(row.quote_pdf_mime_type) : null,
     quotePdfSize: row.quote_pdf_size != null ? Number(row.quote_pdf_size) : null,
+    deliveryCharge: row.delivery_charge != null ? Number(row.delivery_charge) : 0,
+    otherCharge: row.other_charge != null ? Number(row.other_charge) : 0,
+    validityDays: row.validity_days != null ? Number(row.validity_days) : 15,
+    revisionNote: row.revision_note ? String(row.revision_note) : null,
     status: normalizeQuotationStatus(row.status),
     linkedPurchaseOrderId: row.linked_purchase_order_id ? String(row.linked_purchase_order_id) : null,
     expiresAt: row.expires_at ? String(row.expires_at) : null,
@@ -1368,6 +1375,9 @@ class NewBusinessChatService {
         .update({
           quoted_price_per_unit: Number(input.quotedPricePerUnit),
           available_quantity: Number(input.availableQuantity),
+          delivery_charge: Math.max(0, Number(input.deliveryCharge ?? 0)),
+          other_charge: Math.max(0, Number(input.otherCharge ?? 0)),
+          validity_days: Math.min(90, Math.max(1, Math.floor(Number(input.validityDays ?? 15)))),
           quoted_grade: input.quotedGrade ?? existing.required_grade,
           delivery_commitment: input.deliveryCommitment ?? null,
           additional_terms: input.additionalTerms ?? null,

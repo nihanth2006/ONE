@@ -1,125 +1,55 @@
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
-import { Ionicons } from '@expo/vector-icons';
-import { Burgundy, BurgundyCanvas, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
-import { TopBar } from '@/components/common/TopBar';
-import { FrostedBackdrop } from '@/components/common/FrostedBackdrop';
+import React, { useEffect, useState } from 'react';
+import { Text, View } from '@/theme/newThemedReactNative';
 import { Button } from '@/components/common/Button';
+import { Card, ErrorBox, Field, Hero, Loading, MfgPage, Pill, useAsyncData } from '@/components/manufacturer/newMfgUi';
+import { fetchMyShopProfile, saveShopProfile } from '@/services/newMfgRedesignService';
 import { useAppStore } from '@/store/useAppStore';
 
+/** Shop registration / profile. Saving registers the signed-in user as a shop owner (shop number and contact details are required). */
 export default function ShopOwnerMyShopScreen() {
-  const shopProfile = useAppStore((s) => s.shopProfile);
-  const saveShopProfile = useAppStore((s) => s.saveShopProfile);
   const showToast = useAppStore((s) => s.showToast);
+  const prof = useAsyncData(fetchMyShopProfile);
+  const [f, setF] = useState({ shopName: '', shopNumber: '', ownerName: '', phone: '', address: '', city: '', state: '', pincode: '', gst: '' });
+  const [busy, setBusy] = useState(false); const [touched, setTouched] = useState(false);
+  const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
+  useEffect(() => { const p = prof.data; if (p) setF({ shopName: p.shopName, shopNumber: p.shopNumber, ownerName: p.ownerName, phone: p.phone, address: p.address, city: p.city, state: p.state ?? '', pincode: p.pincode ?? '', gst: p.gstNumber ?? '' }); }, [prof.data]);
 
-  const [shopName, setShopName] = useState(shopProfile?.shopName || 'Sri Balaji General Stores');
-  const [ownerName, setOwnerName] = useState(shopProfile?.ownerName || 'K. Suresh');
-  const [mobile, setMobile] = useState(shopProfile?.mobile || '9848012345');
-  const [email, setEmail] = useState(shopProfile?.email || 'suresh.store@retail.test');
-  const [shopType, setShopType] = useState(shopProfile?.shopType || 'General Retail & Provisions');
-  const [address, setAddress] = useState(shopProfile?.address || 'Shop #14, Main Bazaar Road');
-  const [city, setCity] = useState(shopProfile?.city || 'Hyderabad');
-  const [state, setState] = useState(shopProfile?.state || 'Telangana');
-  const [pinCode, setPinCode] = useState(shopProfile?.pinCode || '500001');
-
-  const handleSave = () => {
-    saveShopProfile({
-      id: shopProfile?.id || `shop-${Date.now()}`,
-      userId: shopProfile?.userId || 'usr-shop',
-      shopName,
-      ownerName,
-      mobile,
-      email,
-      shopType,
-      address,
-      city,
-      state,
-      pinCode,
-      createdAt: shopProfile?.createdAt || new Date().toISOString(),
-    });
-    showToast('Shop profile updated successfully');
+  const errs = {
+    shopName: f.shopName.trim().length < 2 ? 'Enter the shop name.' : null,
+    shopNumber: !f.shopNumber.trim() ? 'Enter the shop number.' : null,
+    ownerName: f.ownerName.trim().length < 2 ? 'Enter the owner name.' : null,
+    phone: !/^[0-9+ -]{7,15}$/.test(f.phone.trim()) ? 'Enter a valid phone number.' : null,
+    address: f.address.trim().length < 5 ? 'Enter the shop address.' : null,
+    city: f.city.trim().length < 2 ? 'Enter the city.' : null,
+    pincode: f.pincode && !/^[0-9]{6}$/.test(f.pincode.trim()) ? 'Pincode must be 6 digits.' : null,
+    gst: f.gst && (f.gst.trim().length < 10 || f.gst.trim().length > 20) ? 'Check the GST number.' : null,
   };
-
+  const hasErr = Object.values(errs).some(Boolean);
+  const save = async () => {
+    setTouched(true); if (hasErr) return; setBusy(true);
+    try { const r = await saveShopProfile(f); showToast(r?.created ? 'Shop registered. You can now browse stock.' : 'Shop details saved.', 'success'); await prof.reload(false); }
+    catch (e: any) { showToast(e?.message ?? 'Could not save the shop.', 'error'); } finally { setBusy(false); }
+  };
+  const e = (k: keyof typeof errs) => (touched ? errs[k] : null);
   return (
-    <BurgundyCanvas>
-      <TopBar title="My Shop Profile" showBack avatarText="MS" />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.card}>
-          <FrostedBackdrop />
-          <Text style={styles.heading}>Store Information</Text>
-
-          <Text style={styles.label}>Shop Name *</Text>
-          <TextInput value={shopName} onChangeText={setShopName} style={styles.input} placeholderTextColor={Burgundy.creamMuted} />
-
-          <Text style={styles.label}>Owner Name *</Text>
-          <TextInput value={ownerName} onChangeText={setOwnerName} style={styles.input} placeholderTextColor={Burgundy.creamMuted} />
-
-          <Text style={styles.label}>Mobile Number *</Text>
-          <TextInput value={mobile} onChangeText={setMobile} keyboardType="phone-pad" style={styles.input} placeholderTextColor={Burgundy.creamMuted} />
-
-          <Text style={styles.label}>Email Address *</Text>
-          <TextInput value={email} onChangeText={setEmail} keyboardType="email-address" style={styles.input} placeholderTextColor={Burgundy.creamMuted} />
-
-          <Text style={styles.label}>Shop Type *</Text>
-          <TextInput value={shopType} onChangeText={setShopType} style={styles.input} placeholderTextColor={Burgundy.creamMuted} />
-
-          <Text style={styles.label}>Address *</Text>
-          <TextInput value={address} onChangeText={setAddress} style={styles.input} placeholderTextColor={Burgundy.creamMuted} />
-
-          <View style={styles.row}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.label}>City *</Text>
-              <TextInput value={city} onChangeText={setCity} style={styles.input} placeholderTextColor={Burgundy.creamMuted} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.label}>State *</Text>
-              <TextInput value={state} onChangeText={setState} style={styles.input} placeholderTextColor={Burgundy.creamMuted} />
-            </View>
-          </View>
-
-          <Text style={styles.label}>PIN Code *</Text>
-          <TextInput value={pinCode} onChangeText={setPinCode} keyboardType="numeric" style={styles.input} placeholderTextColor={Burgundy.creamMuted} />
-
-          <Button
-            title="Save Shop Details"
-            fullWidth
-            onPress={handleSave}
-            style={{ marginTop: 12 }}
-            leftIcon={<Ionicons name="checkmark-circle-outline" size={17} color={Burgundy.creamBtnText} />}
-          />
-        </View>
-      </ScrollView>
-    </BurgundyCanvas>
+    <MfgPage title="My Shop" showBack={false} state={prof} testID="shop-my-shop-screen">
+      <Hero kicker="SHOP OWNER" title={prof.data ? prof.data.shopName : 'Register your shop'} sub={prof.data ? `Shop ${prof.data.shopNumber} · ${prof.data.city}` : 'Add your shop details to browse stock and send requests to manufacturers.'} />
+      {prof.error ? <ErrorBox message={prof.error} onRetry={() => prof.reload(true)} /> : null}
+      {prof.loading && !prof.data ? <Loading /> : null}
+      {prof.data ? <View style={{ flexDirection: 'row' }}><Pill label={prof.data.status} /></View> : null}
+      <Card>
+        <Field label="Shop name" value={f.shopName} onChange={set('shopName')} error={e('shopName')} />
+        <Field label="Shop number" value={f.shopNumber} onChange={set('shopNumber')} error={e('shopNumber')} />
+        <Field label="Owner name" value={f.ownerName} onChange={set('ownerName')} error={e('ownerName')} />
+        <Field label="Phone" value={f.phone} onChange={set('phone')} keyboardType="phone-pad" error={e('phone')} />
+        <Field label="Address" value={f.address} onChange={set('address')} multiline error={e('address')} />
+        <Field label="City" value={f.city} onChange={set('city')} error={e('city')} />
+        <Field label="State" value={f.state} onChange={set('state')} />
+        <Field label="Pincode" value={f.pincode} onChange={set('pincode')} keyboardType="numeric" error={e('pincode')} />
+        <Field label="GST number (optional)" value={f.gst} onChange={set('gst')} error={e('gst')} />
+        <Button title={prof.data ? 'Save changes' : 'Register shop'} loading={busy} disabled={busy} onPress={save} testID="shop-save-btn" />
+      </Card>
+      <Text style={{ fontSize: 11 }}>Other shop owners can never see your details or requests.</Text>
+    </MfgPage>
   );
 }
-
-const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 16, paddingBottom: 100 },
-  card: {
-    marginTop: 14,
-    backgroundColor: Burgundy.glass,
-    borderWidth: 1,
-    borderColor: Burgundy.glassBorder,
-    borderRadius: Radii.xl,
-    padding: 16,
-    gap: 8,
-    position: 'relative',
-    overflow: 'hidden',
-    ...WebGlassStyle.card(20),
-  },
-  heading: { fontFamily: Fonts.serif, fontSize: 18, color: Burgundy.cream, marginBottom: 4 },
-  label: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: Burgundy.creamSoft, marginTop: 4 },
-  input: {
-    minHeight: 44,
-    borderWidth: 1,
-    borderColor: Burgundy.glassBorder,
-    borderRadius: Radii.md,
-    backgroundColor: Burgundy.glassInput,
-    paddingHorizontal: 12,
-    fontFamily: Fonts.sans,
-    fontSize: 13,
-    color: Burgundy.cream,
-    ...WebGlassStyle.input(14),
-  },
-  row: { flexDirection: 'row', gap: 10 },
-});

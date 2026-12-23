@@ -16,7 +16,7 @@ import NewBatchRecipeLinkCard from '@/components/manufacturer/newBatchRecipeLink
 type Check = { ready: boolean; alreadyPublished: boolean; blockers: string[] };
 
 /**
- * Make Available to Customers: the manufacturer's explicit final action. The server re-runs every check and names each reason it refuses.
+ * Push to Customer Stock: the manufacturer's explicit final action. The server re-runs every check and names each reason it refuses.
  * There is no admin approval step and nothing is published automatically.
  */
 export default function NewMakeAvailableScreen() {
@@ -45,7 +45,7 @@ export default function NewMakeAvailableScreen() {
     setBusy(b.id);
     try {
       const r = await newMfgBackend.publishBatch(b.id);
-      showToast(`${r.batchCode} is now available to customers: ${r.jarsPublished} jars across ${r.sizesPublished} size(s).`, 'success');
+      showToast(`${r.batchCode} pushed to customer stock: ${r.jarsPublished} jars across ${r.sizesPublished} size(s).`, 'success');
       setConfirm(null);
     } catch (e: any) { showToast(e?.message ?? 'Could not make this batch available.', 'error'); } finally { setBusy(null); await load(); }
   };
@@ -76,7 +76,7 @@ export default function NewMakeAvailableScreen() {
               <Text style={styles.meta}>Validated shelf life: {b.shelfLifeDays != null ? `${b.shelfLifeDays} days` : 'not set'}</Text>
               {c && !c.ready ? (
                 <View style={styles.block} testID={`publish-blockers-${b.id}`}>
-                  <Text style={styles.blockTitle}>Cannot be made available yet:</Text>
+                  <Text style={styles.blockTitle}>Cannot be pushed to customer stock yet:</Text>
                   {c.blockers.map((m, i) => <Text key={i} style={styles.blockItem}>• {m}</Text>)}
                   {!b.recipeId ? <NewBatchRecipeLinkCard batchId={b.id} onLinked={() => { void load(); }} /> : null}
                   {!b.packing ? <Button title="Record jar packaging →" compact variant="secondary" onPress={() => router.push('/manufacturer/newJarPackaging' as any)} /> : null}
@@ -86,12 +86,12 @@ export default function NewMakeAvailableScreen() {
                 <View style={{ gap: 8 }}>
                   <Text style={styles.meta}>This makes {b.packing ? jarLine(b.packing.jars) : 'the packed jars'} visible and purchasable by customers and records you as the publisher. It cannot be repeated for this batch.</Text>
                   <View style={styles.row}>
-                    <Button title={busy === b.id ? 'Publishing…' : 'Confirm — Make Available'} compact disabled={busy === b.id} onPress={() => publish(b)} />
+                    <Button title={busy === b.id ? 'Publishing…' : 'Confirm — Push to Customer Stock'} compact disabled={busy === b.id} onPress={() => publish(b)} />
                     <Button title="Cancel" compact variant="secondary" disabled={busy === b.id} onPress={() => setConfirm(null)} />
                   </View>
                 </View>
               ) : (
-                <Button title="Make Available to Customers" compact disabled={!c?.ready || busy === b.id} onPress={() => setConfirm(b.id)} />
+                <Button title="Push to Customer Stock" compact disabled={!c?.ready || busy === b.id} onPress={() => setConfirm(b.id)} />
               )}
             </View>
           );

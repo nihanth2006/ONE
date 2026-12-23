@@ -1,194 +1,97 @@
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
-import { Ionicons } from '@expo/vector-icons';
-import { Burgundy, BurgundyCanvas, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
-import { TopBar } from '@/components/common/TopBar';
-import { FrostedBackdrop } from '@/components/common/FrostedBackdrop';
+import React, { useMemo, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { Image, Pressable, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
+import { Fonts } from '@/constants/theme';
 import { Button } from '@/components/common/Button';
+import { ManufacturerDesignTokens as T } from '@/components/manufacturer/newManufacturerThemeTokens';
+import { Card, Chips, Empty, ErrorBox, Hero, Loading, MfgPage, Row, SearchBox, SectionTitle, Field, fmtDate, fmtQty, money, useAsyncData } from '@/components/manufacturer/newMfgUi';
+import { browseShopListings, submitShopRequest, type BrowseListing } from '@/services/newMfgRedesignService';
+import { PACKET_GRAMS, lineAmount, packetLabel } from '@/services/newPacketConversion';
 import { useAppStore } from '@/store/useAppStore';
 
-const PACKET_SIZES = ['20 g', '30 g', '40 g', '50 g', '60 g', '70 g', '100 g', '500 g', '1 kg'];
+interface Line { listing: BrowseListing; grams: number; packets: number }
 
+/** Browse stock a manufacturer has made available to shop owners, choose packet sizes and quantities, and submit one request. */
 export default function ShopOwnerRequestPicklesScreen() {
-  const shopProfile = useAppStore((s) => s.shopProfile);
-  const customerProducts = useAppStore((s) => s.customerProducts || []);
-  const createOutletRequest = useAppStore((s) => s.createOutletRequest);
+  const router = useRouter();
   const showToast = useAppStore((s) => s.showToast);
+  const stock = useAsyncData(browseShopListings);
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState<string | null>(null);
+  const [grams, setGrams] = useState<number>(250); const [packets, setPackets] = useState('');
+  const [lines, setLines] = useState<Line[]>([]); const [notes, setNotes] = useState(''); const [busy, setBusy] = useState(false);
 
-  const [selectedProduct, setSelectedProduct] = useState(customerProducts[0]?.name || 'Avakaya Mango Pickle');
-  const [packetSize, setPacketSize] = useState('100 g');
-  const [packetCount, setPacketCount] = useState('20');
-  const [deliveryDate, setDeliveryDate] = useState('2026-12-25');
-  const [message, setMessage] = useState('Please include GST tax invoice with delivery.');
+  const list = useMemo(() => (stock.data ?? []).filter((l) => !q || `${l.productName} ${l.manufacturerName}`.toLowerCase().includes(q.toLowerCase())), [stock.data, q]);
+  const usedKg = (id: string) => lines.filter((l) => l.listing.listingId === id).reduce((s, l) => s + (l.packets * l.grams) / 1000, 0);
+  const total = lines.reduce((s, l) => s + lineAmount(l.packets, l.grams, l.listing.pricePerKg), 0);
+  const mfgIds = new Set(lines.map((l) => l.listing.manufacturerName));
 
-  const unitPrice = 120; // estimated unit price per packet
-  const parsedCount = parseInt(packetCount, 10) || 0;
-  const estimatedAmount = parsedCount * unitPrice;
-
-  const handleSubmit = () => {
-    if (parsedCount <= 0) {
-      showToast('Enter a valid packet quantity');
-      return;
-    }
-    const prod = customerProducts.find((p) => p.name === selectedProduct) || customerProducts[0];
-    createOutletRequest({
-      id: `req-${Date.now()}`,
-      shopId: shopProfile?.id || 'shop-1',
-      shopName: shopProfile?.shopName || 'Sri Balaji General Stores',
-      ownerName: shopProfile?.ownerName || 'K. Suresh',
-      manufacturerId: 'mfg-1',
-      productId: prod?.id || 'prod-1',
-      productName: selectedProduct,
-      packetSize,
-      packetCount: parsedCount,
-      preferredDeliveryDate: deliveryDate,
-      estimatedAmountInr: estimatedAmount,
-      message,
-      status: 'NEW',
-      createdAt: new Date().toISOString(),
-    });
-    showToast('Pickle stock request sent to manufacturer');
+  const add = (l: BrowseListing) => {
+    const p = Math.floor(Number(packets));
+    if (!(p > 0)) { showToast('Enter how many packets you need.', 'error'); return; }
+    if (usedKg(l.listingId) + (p * grams) / 1000 > l.remainingKg) { showToast(`Only ${fmtQty(l.remainingKg, 'kg')} of ${l.productName} is available.`, 'error'); return; }
+    if (lines.length && !mfgIds.has(l.manufacturerName)) { showToast('One request can only contain stock from a single manufacturer.', 'error'); return; }
+    setLines((cur) => [...cur, { listing: l, grams, packets: p }]); setPackets(''); setOpen(null);
+  };
+  const submit = async () => {
+    setBusy(true);
+    try {
+      const r = await submitShopRequest(lines.map((l) => ({ listingId: l.listing.listingId, packetGrams: l.grams, packets: l.packets })), undefined, notes);
+      showToast(`Request ${r.requestNo} sent. Total ${money(r.total)}.`, 'success'); setLines([]); setNotes(''); await stock.reload(false); router.push('/shop-owner/(tabs)/newIncomingRequests' as any);
+    } catch (e: any) { showToast(e?.message ?? 'Could not send the request.', 'error'); } finally { setBusy(false); }
   };
 
   return (
-    <BurgundyCanvas>
-      <TopBar title="Request Pickle Stock" showBack avatarText="RP" />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.card}>
-          <FrostedBackdrop />
-          <Text style={styles.heading}>New Stock Request Form</Text>
-
-          <Text style={styles.label}>Select Pickle Variety *</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
-            {customerProducts.slice(0, 10).map((p) => {
-              const active = p.name === selectedProduct;
-              return (
-                <View
-                  key={p.id}
-                  style={[styles.chip, active && styles.chipActive]}
-                >
-                  <Text
-                    style={[styles.chipText, active && styles.chipTextActive]}
-                    onPress={() => setSelectedProduct(p.name)}
-                  >
-                    {p.name}
-                  </Text>
-                </View>
-              );
-            })}
-          </ScrollView>
-
-          <Text style={styles.label}>Packet Size *</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
-            {PACKET_SIZES.map((sz) => {
-              const active = sz === packetSize;
-              return (
-                <View
-                  key={sz}
-                  style={[styles.chip, active && styles.chipActive]}
-                >
-                  <Text
-                    style={[styles.chipText, active && styles.chipTextActive]}
-                    onPress={() => setPacketSize(sz)}
-                  >
-                    {sz}
-                  </Text>
-                </View>
-              );
-            })}
-          </ScrollView>
-
-          <Text style={styles.label}>Number of Packets *</Text>
-          <TextInput
-            value={packetCount}
-            onChangeText={setPacketCount}
-            keyboardType="numeric"
-            style={styles.input}
-            placeholderTextColor={Burgundy.creamMuted}
-          />
-
-          <Text style={styles.label}>Preferred Delivery Date (YYYY-MM-DD) *</Text>
-          <TextInput
-            value={deliveryDate}
-            onChangeText={setDeliveryDate}
-            style={styles.input}
-            placeholderTextColor={Burgundy.creamMuted}
-          />
-
-          <Text style={styles.label}>Optional Note to Manufacturer</Text>
-          <TextInput
-            value={message}
-            onChangeText={setMessage}
-            multiline
-            style={[styles.input, { minHeight: 64, paddingTop: 10, textAlignVertical: 'top' }]}
-            placeholderTextColor={Burgundy.creamMuted}
-          />
-
-          <View style={styles.summaryBox}>
-            <Text style={styles.summaryText}>Estimated Total: ₹{estimatedAmount.toLocaleString('en-IN')}</Text>
+    <MfgPage title="Request Pickles" showBack={false} state={stock} testID="shop-request-pickles-screen">
+      <Hero kicker="SHOP OWNER" title="Stock available to you" sub="Pick a pickle, choose a packet size and quantity, then send one request to the manufacturer." />
+      <SearchBox value={q} onChange={setQ} placeholder="Search pickles or manufacturers" />
+      {stock.error ? <ErrorBox message={stock.error} onRetry={() => stock.reload(true)} />  : null}
+      {stock.loading && !stock.data ? <Loading /> : null}
+      {!stock.loading && !stock.error && list.length === 0 ? <Empty icon="cube-outline" title="No stock available right now" text="Manufacturers list stock here when they have saleable pickles for shops." /> : null}
+      {list.map((l) => (
+        <Card key={l.listingId} onPress={() => setOpen(open === l.listingId ? null : l.listingId)} testID={`browse-${l.listingNo}`}>
+          <View style={st.row}>
+            {l.image ? <Image source={{ uri: l.image }} style={st.img} /> : null}
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={st.title}>{l.productName}</Text>
+              <Text style={st.muted}>{l.manufacturerName}{l.manufacturerCity ? ` · ${l.manufacturerCity}` : ''}</Text>
+              <Text style={st.muted}>{fmtQty(l.remainingKg - usedKg(l.listingId), 'kg')} left · {money(l.pricePerKg)}/kg · best before {fmtDate(l.expiryDate)}</Text>
+            </View>
           </View>
+          {open === l.listingId ? (
+            <View style={{ gap: 8 }}>
+              <Chips value={String(grams)} onChange={(v) => setGrams(Number(v))} options={PACKET_GRAMS.map((g) => ({ value: String(g), label: packetLabel(g) }))} />
+              <Field label="Number of packets" value={packets} onChange={(v) => setPackets(v.replace(/[^0-9]/g, ''))} keyboardType="numeric" />
+              {Number(packets) > 0 ? <Text style={st.muted}>{fmtQty((Number(packets) * grams) / 1000, 'kg')} · {money(lineAmount(Number(packets), grams, l.pricePerKg))}</Text> : null}
+              <Button title="Add to request" compact onPress={() => add(l)} />
+            </View>
+          ) : null}
+        </Card>
+      ))}
 
-          <Button
-            title="Submit Stock Request"
-            fullWidth
-            onPress={handleSubmit}
-            leftIcon={<Ionicons name="send-outline" size={17} color={Burgundy.creamBtnText} />}
-          />
-        </View>
-      </ScrollView>
-    </BurgundyCanvas>
+      {lines.length ? (
+        <>
+          <SectionTitle>Your request</SectionTitle>
+          <Card>
+            {lines.map((l, i) => (
+              <View key={i} style={st.row}>
+                <View style={{ flex: 1 }}><Text style={st.title}>{l.listing.productName}</Text><Text style={st.muted}>{l.packets} × {packetLabel(l.grams)} · {money(lineAmount(l.packets, l.grams, l.listing.pricePerKg))}</Text></View>
+                <Pressable onPress={() => setLines((cur) => cur.filter((_, j) => j !== i))} hitSlop={8}><Text style={st.remove}>Remove</Text></Pressable>
+              </View>
+            ))}
+            <Row label="Total" value={money(total)} bold />
+            <Field label="Note for the manufacturer (optional)" value={notes} onChange={setNotes} />
+            <Button title="Send request" loading={busy} disabled={busy} onPress={submit} testID="shop-submit-request-btn" />
+          </Card>
+        </>
+      ) : null}
+    </MfgPage>
   );
 }
-
-const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 16, paddingBottom: 100 },
-  card: {
-    marginTop: 14,
-    backgroundColor: Burgundy.glass,
-    borderWidth: 1,
-    borderColor: Burgundy.glassBorder,
-    borderRadius: Radii.xl,
-    padding: 16,
-    gap: 10,
-    position: 'relative',
-    overflow: 'hidden',
-    ...WebGlassStyle.card(20),
-  },
-  heading: { fontFamily: Fonts.serif, fontSize: 18, color: Burgundy.cream, marginBottom: 2 },
-  label: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: Burgundy.creamSoft, marginTop: 4 },
-  chipScroll: { flexDirection: 'row', marginVertical: 4 },
-  chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: Radii.pill,
-    backgroundColor: Burgundy.glassDark,
-    borderWidth: 1,
-    borderColor: Burgundy.glassBorder,
-    marginRight: 6,
-  },
-  chipActive: { backgroundColor: Burgundy.gold, borderColor: Burgundy.goldLight },
-  chipText: { fontFamily: Fonts.sansMedium, fontSize: 12, color: Burgundy.creamSoft },
-  chipTextActive: { fontFamily: Fonts.sansBold, color: Burgundy.creamBtnText },
-  input: {
-    minHeight: 44,
-    borderWidth: 1,
-    borderColor: Burgundy.glassBorder,
-    borderRadius: Radii.md,
-    backgroundColor: Burgundy.glassInput,
-    paddingHorizontal: 12,
-    fontFamily: Fonts.sans,
-    fontSize: 13,
-    color: Burgundy.cream,
-    ...WebGlassStyle.input(14),
-  },
-  summaryBox: {
-    backgroundColor: Burgundy.glassDark,
-    padding: 12,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: Burgundy.glassBorder,
-    alignItems: 'center',
-    marginVertical: 4,
-  },
-  summaryText: { fontFamily: Fonts.serif, fontSize: 16, color: Burgundy.goldLight },
+const st = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  img: { width: 56, height: 56, borderRadius: 12, backgroundColor: '#ECEFEA' },
+  title: { fontFamily: Fonts.sansBold, fontSize: 14, color: T.deepGreen },
+  muted: { fontFamily: Fonts.sans, fontSize: 11.5, color: T.mutedText, lineHeight: 16 },
+  remove: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#9A2A12' },
 });

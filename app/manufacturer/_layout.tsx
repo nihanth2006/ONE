@@ -52,6 +52,14 @@ export default function ManufacturerLayout() {
     >
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="newSupplierHub" />
+      <Stack.Screen name="newCustomerHomeManagement" />
+      <Stack.Screen name="newPricePublish" />
+      <Stack.Screen name="newShopOutletStock" />
+      <Stack.Screen name="newShopRequests" />
+      <Stack.Screen name="newPacketCalculator" />
+      <Stack.Screen name="newOutletSalesHistory" />
+      <Stack.Screen name="newSupplierPayments" />
+      <Stack.Screen name="newProcurementRecords" />
       <Stack.Screen name="newSupplierIngredientDetails" />
       <Stack.Screen name="newMyIngredientRequests" />
       <Stack.Screen name="newManufacturerChatInbox" />

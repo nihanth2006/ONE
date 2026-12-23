@@ -17,6 +17,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Fonts, Radii } from '@/constants/theme';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { ReasonDialog } from '@/components/manufacturer/newMfgUi';
+import { requestQuotationRevision } from '@/services/newMfgRedesignService';
 import {
   BusinessChatMessage,
   BusinessChatQuotation,
@@ -131,6 +133,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
   const [quoteRespondTarget, setQuoteRespondTarget] = useState<BusinessChatQuotation | null>(null);
   const [acceptConfirmQuote, setAcceptConfirmQuote] = useState<BusinessChatQuotation | null>(null);
   const [rejectConfirmQuote, setRejectConfirmQuote] = useState<BusinessChatQuotation | null>(null);
+  const [revisionQuote, setRevisionQuote] = useState<BusinessChatQuotation | null>(null);
   const [paymentRequestModalOpen, setPaymentRequestModalOpen] = useState(false);
   const [paymentPreselectOrderId, setPaymentPreselectOrderId] = useState<string | null>(null);
   const [cancelPaymentTarget, setCancelPaymentTarget] =
@@ -1059,7 +1062,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                       busy={actionBusy}
                       onSupplierRespond={(q) => setQuoteRespondTarget(q)}
                       onManufacturerAccept={(q) => setAcceptConfirmQuote(q)}
-                      onManufacturerNegotiate={(q) => handleQuotationAction(q, 'Negotiating')}
+                      onManufacturerNegotiate={(q) => setRevisionQuote(q)}
                       onManufacturerReject={(q) => setRejectConfirmQuote(q)}
                       purchaseOrder={
                         poStates.find(
@@ -1287,6 +1290,23 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
           if (acceptConfirmQuote && !actionBusy) {
             handleQuotationAction(acceptConfirmQuote, 'Accepted', true);
           }
+        }}
+      />
+
+      <ReasonDialog
+        visible={Boolean(revisionQuote)}
+        title="Request a revised quotation"
+        message="Tell the supplier what to change (price, quantity, charges, delivery). The supplier will send a new version."
+        confirmLabel="Send request"
+        onCancel={() => setRevisionQuote(null)}
+        onConfirm={async (note) => {
+          const q = revisionQuote; setRevisionQuote(null);
+          if (!q) return;
+          try {
+            await requestQuotationRevision(q.id, note);
+            showToast('Revision requested. The supplier has been notified.');
+            if (q.conversationId) newBusinessChatService.getQuotations(q.conversationId).then(upsertQuotationsList);
+          } catch (e: any) { showToast(e?.message || 'Could not request a revision.'); }
         }}
       />
 

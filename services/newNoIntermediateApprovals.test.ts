@@ -35,7 +35,7 @@ test('preservation is completed manually (no calendar automation); the manufactu
   assert.match(qc, /Approve quality/);
   assert.doesNotMatch(qc, /Approve & Release Finished Stock/, 'QC no longer publishes stock');
   const mk = read('app/manufacturer/newMakeAvailable.tsx');
-  assert.match(mk, /Make Available to Customers/);
+  assert.match(mk, /Push to Customer Stock/);
   assert.match(mk, /publishBatch/);
   assert.doesNotMatch(mk, /requestAdmin|submitForAdmin|new_admin_/);
   // the calendar sweep added in mfg8 is retired by mfg9 (see newManualPreservation.test.ts)

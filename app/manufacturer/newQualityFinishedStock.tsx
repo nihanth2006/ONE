@@ -127,7 +127,7 @@ export default function NewQualityFinishedStockScreen() {
         f.notes
       );
       return result === 'APPROVED'
-        ? `Batch ${b.batch_code} quality approved. Next: record jar packaging, then Make Available to Customers.`
+        ? `Batch ${b.batch_code} quality approved. Next: record jar packaging, then Push to Customer Stock.`
         : `Batch ${b.batch_code} marked ${result === 'REJECTED' ? 'rejected' : 'needs review'}. Nothing was released.`;
     });
   };
@@ -155,7 +155,7 @@ export default function NewQualityFinishedStockScreen() {
           <Text style={styles.heroKicker}>SECTION 9 · QUALITY & QUANTITY RECORDING</Text>
           <Text style={styles.heroTitle}>Quality & Quantity Recording</Text>
           <Text style={styles.heroSub}>
-            Record the quality result for each batch. Jar packaging and Make Available to Customers are separate steps after approval.
+            Record the quality result for each batch. Jar packaging and Push to Customer Stock are separate steps after approval.
           </Text>
           <View style={{ marginTop: 4, alignSelf: 'flex-start' }}>
             <Button
@@ -280,7 +280,7 @@ export default function NewQualityFinishedStockScreen() {
                       {confirmApproveId === b.id ? (
                         <View style={{ gap: 8 }} testID={`approve-confirm-${b.id}`}>
                           <Text style={styles.meta}>
-                            This records the quality approval. Nothing becomes visible to customers until you record jar packaging and choose Make Available to Customers.
+                            This records the quality approval. Nothing becomes visible to customers until you record jar packaging and choose Push to Customer Stock.
                           </Text>
                           <View style={styles.qcButtonsRow}>
                             <Button

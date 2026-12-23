@@ -1,20 +1,19 @@
 import NewJarShowcaseStrip from '@/components/brand/newJarShowcaseStrip';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from '@/theme/newThemedReactNative';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Fonts } from '@/constants/theme';
 import { TopBar } from '@/components/common/TopBar';
 import { ManufacturerDesignTokens as T } from '@/components/manufacturer/newManufacturerThemeTokens';
 import { fetchManufacturerSections, type ManufacturerSectionsOverview } from '@/services/newManufacturerSectionsService';
-import { nextActionSection } from '@/services/newManufacturerSectionsRules';
+import { buildStages, firstStageWithWork } from '@/services/newMfgStages';
 import { supabase } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
 
-/** The 12-section manufacturer workflow. Every number is read from Supabase; the screen refreshes itself when the underlying tables change. */
+/** The four-stage manufacturer workflow (Procurement, Production, QC & Packaging, Finished Goods). Every number is read from Supabase; the screen refreshes itself when the underlying tables change. */
 export default function NewManufacturerSectionsScreen() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
   const manufacturerProfile = useAppStore((s) => s.manufacturerProfile);
   const [overview, setOverview] = useState<ManufacturerSectionsOverview | null>(null);
   const [loading, setLoading] = useState(true);
@@ -42,8 +41,9 @@ export default function NewManufacturerSectionsScreen() {
   }, [load]);
 
   const sections = overview?.sections ?? [];
-  const next = nextActionSection(sections);
-  const twoCol = width >= 720;
+  const stages = buildStages(sections);
+  const next = firstStageWithWork(stages);
+  const [open, setOpen] = useState<Record<string, boolean>>({ procurement: true });
   const orgTitle = manufacturerProfile?.companyName || 'Your business';
   const initials = orgTitle.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || 'M';
 
@@ -55,45 +55,61 @@ export default function NewManufacturerSectionsScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={EMERALD} colors={[EMERALD]} />}
       >
-        <NewJarShowcaseStrip caption="Twelve sections, six signature pickles" />
+        <NewJarShowcaseStrip caption="Four stages, one flow" />
         <View style={styles.hero}>
-          <Text style={styles.kicker}>MANUFACTURER WORKFLOW</Text>
-          <Text style={styles.title}>Twelve sections, one flow</Text>
-          <Text style={styles.sub}>From supplier request to finished goods on sale. You make the final decision to publish; no other approval is needed.</Text>
+          <Text style={styles.kicker}>WORKFLOW</Text>
+          <Text style={styles.title}>Procurement to customer stock</Text>
+          <Text style={styles.sub}>Each stage is connected by real data: accepted goods become raw stock, batches consume stock, approved quantity is packed, and you push packed jars to customers.</Text>
         </View>
 
         {overview?.source === 'unavailable' ? (
-          <View style={styles.warn}><Ionicons name="cloud-offline-outline" size={18} color="#075B25" /><Text style={styles.warnText}>Live figures are unavailable right now. Pull down to retry; the counts below are not real data.</Text></View>
+          <View style={styles.warn}><Ionicons name="cloud-offline-outline" size={18} color="#075B25" /><Text style={styles.warnText}>Live figures are unavailable right now. Pull down to retry; no counts are shown until they load.</Text></View>
         ) : null}
 
         {next ? (
-          <Pressable onPress={() => router.push(next.route as any)} style={({ pressed }) => [styles.nextCard, pressed && styles.pressed]} testID="next-action-card">
+          <Pressable onPress={() => setOpen((o) => ({ ...o, [next.id]: true }))} style={({ pressed }) => [styles.nextCard, pressed && styles.pressed]} testID="next-action-card">
             <Ionicons name="arrow-forward-circle" size={26} color="#FFFFFF" />
             <View style={{ flex: 1 }}>
               <Text style={styles.nextKicker}>WAITING FOR YOU</Text>
-              <Text style={styles.nextTitle}>{next.number}. {next.title}</Text>
-              <Text style={styles.nextSub}>{next.count} {next.countLabel}</Text>
+              <Text style={styles.nextTitle}>Stage {next.number}: {next.title}</Text>
+              <Text style={styles.nextSub}>{next.steps.filter((x) => x.needsAction).map((x) => `${x.count} ${x.countLabel}`).join(' · ')}</Text>
             </View>
           </Pressable>
         ) : null}
 
         {loading ? <ActivityIndicator color={EMERALD} style={{ marginTop: 24 }} /> : (
-          <View style={[styles.grid, twoCol && styles.gridTwo]}>
-            {sections.map((s) => (
-              <Pressable key={s.id} onPress={() => router.push(s.route as any)} testID={`section-${s.id}`} accessibilityRole="button" accessibilityLabel={`${s.number}. ${s.title}`}
-                style={({ pressed }) => [styles.card, twoCol && styles.cardTwo, s.needsAction && styles.cardAction, pressed && styles.pressed]}>
-                <View style={styles.numWrap}><Text style={styles.num}>{s.number}</Text></View>
-                <View style={{ flex: 1, gap: 3 }}>
-                  <View style={styles.titleRow}>
-                    <Ionicons name={s.icon as any} size={16} color={EMERALD} />
-                    <Text style={styles.cardTitle} numberOfLines={2}>{s.title}</Text>
-                  </View>
-                  <Text style={styles.cardDesc} numberOfLines={2}>{s.description}</Text>
-                  <Text style={[styles.cardCount, s.needsAction && styles.cardCountAction]}>{s.count} {s.countLabel}</Text>
+          <View style={styles.grid}>
+            {stages.map((st) => {
+              const isOpen = !!open[st.id];
+              return (
+                <View key={st.id} style={[styles.stage, st.needsAction && styles.cardAction]} testID={`stage-${st.id}`}>
+                  <Pressable onPress={() => setOpen((o) => ({ ...o, [st.id]: !isOpen }))} style={styles.stageHead} accessibilityRole="button" accessibilityState={{ expanded: isOpen }} accessibilityLabel={`Stage ${st.number}: ${st.title}`}>
+                    <View style={styles.numWrap}><Text style={styles.num}>{st.number}</Text></View>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <View style={styles.titleRow}><Ionicons name={st.icon as any} size={16} color={EMERALD} /><Text style={styles.cardTitle} numberOfLines={2}>{st.title}</Text></View>
+                      <Text style={styles.cardDesc}>{st.blurb}</Text>
+                      {st.pending > 0 ? <Text style={[styles.cardCount, styles.cardCountAction]}>{st.pending} waiting for you</Text> : null}
+                    </View>
+                    <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={T.mutedText} />
+                  </Pressable>
+                  {isOpen ? (
+                    <View style={styles.steps}>
+                      {st.steps.map((step) => (
+                        <Pressable key={step.key} onPress={() => router.push(step.route as any)} testID={`step-${st.id}-${step.key}`} style={({ pressed }) => [styles.step, pressed && styles.pressed]}>
+                          <Ionicons name={step.icon as any} size={17} color={EMERALD} />
+                          <View style={{ flex: 1 }}>
+                            <Text style={styles.stepTitle}>{step.title}</Text>
+                            <Text style={styles.cardDesc}>{step.hint}</Text>
+                            {step.count != null ? <Text style={[styles.cardCount, step.needsAction && styles.cardCountAction]}>{step.count} {step.countLabel}</Text> : null}
+                          </View>
+                          <Ionicons name="chevron-forward" size={16} color={T.mutedText} />
+                        </Pressable>
+                      ))}
+                    </View>
+                  ) : null}
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={T.mutedText} />
-              </Pressable>
-            ))}
+              );
+            })}
           </View>
         )}
       </ScrollView>
@@ -129,5 +145,10 @@ const styles = StyleSheet.create({
   cardDesc: { fontFamily: Fonts.sans, fontSize: 11.5, color: T.mutedText, lineHeight: 16 },
   cardCount: { fontFamily: Fonts.sansMedium, fontSize: 12, color: T.mutedText },
   cardCountAction: { color: EMERALD, fontFamily: Fonts.sansBold },
+  stage: { backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#E7E1D2', overflow: 'hidden' },
+  stageHead: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  steps: { borderTopWidth: 1, borderTopColor: '#E7E1D2', paddingHorizontal: 10, paddingVertical: 6 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 4 },
+  stepTitle: { fontFamily: Fonts.sansBold, fontSize: 13.5, color: T.deepGreen },
   pressed: { opacity: 0.82 },
 });

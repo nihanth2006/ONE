@@ -31,6 +31,7 @@ import {
   revokePickedPreviewUrl,
 } from '@/services/newChatFilePicker';
 import { NewChatImageBubble, NewChatPdfCard } from './newChatAttachmentCard';
+import { fetchQuotationVersions, type QuotationVersion } from '@/services/newMfgRedesignService';
 
 function getQuotationTone(
   status: QuotationStatus
@@ -75,6 +76,32 @@ const PAY_TONES: Record<string, { bg: string; fg: string; icon: keyof typeof Ion
   cancelled: { bg: '#F1FBEA', fg: '#087B2E', icon: 'close-circle-outline' },
   neutral: { bg: '#F1FBEA', fg: '#173B22', icon: 'information-circle-outline' },
 };
+
+/** Append-only history of every quotation version (quoted, revision requested, accepted, rejected). Read-only. */
+function NewQuotationVersionHistory({ quotationId }: { quotationId: string }) {
+  const [open, setOpen] = useState(false);
+  const [rows, setRows] = useState<QuotationVersion[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    let alive = true;
+    fetchQuotationVersions(quotationId).then((r) => { if (alive) setRows(r); }).catch((e) => { if (alive) setErr(e?.message ?? 'Could not load the history.'); });
+    return () => { alive = false; };
+  }, [open, quotationId]);
+  return (
+    <View style={{ marginTop: 4 }}>
+      <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+        <Text style={styles.notesText}>{open ? 'Hide version history' : 'Show version history'}</Text>
+      </Pressable>
+      {open ? (err ? <Text style={styles.notesText}>{err}</Text> : rows == null ? <Text style={styles.notesText}>Loading…</Text> : rows.length === 0 ? <Text style={styles.notesText}>No versions recorded.</Text> :
+        rows.map((v) => (
+          <Text key={v.id} style={styles.notesText}>
+            v{v.versionNo} · {v.event.replace(/_/g, ' ').toLowerCase()} · ₹{(v.finalPayable ?? 0).toLocaleString('en-IN')} · {new Date(v.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+          </Text>
+        ))) : null}
+    </View>
+  );
+}
 
 export function NewChatQuotationCard({
   quotation,
@@ -222,9 +249,21 @@ export function NewChatQuotationCard({
             )}
           </View>
 
+          <View style={styles.specGrid}>
+            <View style={styles.specCell}><Text style={styles.specLabel}>Material total</Text><Text style={styles.specValue}>₹{(estTotal ?? 0).toLocaleString('en-IN')}</Text></View>
+            <View style={styles.specCell}><Text style={styles.specLabel}>Delivery charges</Text><Text style={styles.specValue}>₹{(quotation.deliveryCharge ?? 0).toLocaleString('en-IN')}</Text></View>
+            <View style={styles.specCell}><Text style={styles.specLabel}>Other charges</Text><Text style={styles.specValue}>₹{(quotation.otherCharge ?? 0).toLocaleString('en-IN')}</Text></View>
+            <View style={styles.specCell}><Text style={styles.specLabel}>Final payable</Text><Text style={styles.offerPriceValue}>₹{((estTotal ?? 0) + (quotation.deliveryCharge ?? 0) + (quotation.otherCharge ?? 0)).toLocaleString('en-IN')}</Text></View>
+            <View style={styles.specCell}><Text style={styles.specLabel}>Valid until</Text><Text style={styles.specValue}>{quotation.expiresAt ? new Date(quotation.expiresAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : `${quotation.validityDays ?? 15} days`}</Text></View>
+          </View>
+
           {quotation.additionalTerms && (
             <Text style={styles.notesText}>Supplier Terms: {quotation.additionalTerms}</Text>
           )}
+          {quotation.status === 'Negotiating' && quotation.revisionNote ? (
+            <Text style={styles.notesText}>Revision requested: {quotation.revisionNote}</Text>
+          ) : null}
+          <NewQuotationVersionHistory quotationId={quotation.id} />
 
           {quotation.quotePdfPath && (
             <View style={{ marginTop: 4 }}>
@@ -321,7 +360,7 @@ export function NewChatQuotationCard({
             style={({ pressed }) => [styles.negotiateBtn, pressed && styles.pressed]}
             accessibilityRole="button"
           >
-            <Text style={styles.negotiateBtnText}>Negotiate</Text>
+            <Text style={styles.negotiateBtnText}>Request revision</Text>
           </Pressable>
           <Pressable
             onPress={() => onManufacturerReject?.(quotation)}
@@ -644,6 +683,9 @@ export function NewQuotationResponseModal({
   const [quotedGrade, setQuotedGrade] = useState('');
   const [deliveryCommitment, setDeliveryCommitment] = useState('');
   const [additionalTerms, setAdditionalTerms] = useState('');
+  const [deliveryCharge, setDeliveryCharge] = useState('0');
+  const [otherCharge, setOtherCharge] = useState('0');
+  const [validityDays, setValidityDays] = useState('15');
   const [pdfFile, setPdfFile] = useState<PickedChatFile | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -663,6 +705,9 @@ export function NewQuotationResponseModal({
       setQuotedGrade(quotation.quotedGrade || quotation.requiredGrade || 'Premium');
       setDeliveryCommitment(quotation.deliveryCommitment || 'Within 3-5 business days');
       setAdditionalTerms(quotation.additionalTerms || '');
+      setDeliveryCharge(String(quotation.deliveryCharge ?? 0));
+      setOtherCharge(String(quotation.otherCharge ?? 0));
+      setValidityDays(String(quotation.validityDays ?? 15));
       setPdfFile(null);
       setError(null);
     }
@@ -693,6 +738,10 @@ export function NewQuotationResponseModal({
       return;
     }
 
+    const dc = Number(deliveryCharge || 0); const oc = Number(otherCharge || 0); const vd = Number(validityDays || 15);
+    if (!Number.isFinite(dc) || dc < 0 || !Number.isFinite(oc) || oc < 0) { setError('Delivery and other charges cannot be negative.'); return; }
+    if (!Number.isInteger(vd) || vd < 1 || vd > 90) { setError('Validity must be a whole number of days between 1 and 90.'); return; }
+
     setSubmitting(true);
     try {
       let pdfMeta: Partial<RespondQuotationInput> = {};
@@ -719,6 +768,7 @@ export function NewQuotationResponseModal({
         quotedPricePerUnit: priceNum,
         availableQuantity: qtyNum,
         quotedGrade: quotedGrade.trim() || quotation.requiredGrade,
+        deliveryCharge: dc, otherCharge: oc, validityDays: vd,
         deliveryCommitment: deliveryCommitment.trim() || 'As scheduled',
         additionalTerms: additionalTerms.trim() || undefined,
         ...pdfMeta,
@@ -802,6 +852,15 @@ export function NewQuotationResponseModal({
               placeholderTextColor="#4F6A57"
               style={styles.fieldInput}
             />
+
+            <Text style={styles.fieldLabel}>Delivery charges (₹)</Text>
+            <TextInput value={deliveryCharge} onChangeText={setDeliveryCharge} keyboardType="decimal-pad" placeholder="0" placeholderTextColor="#4F6A57" style={styles.fieldInput} />
+
+            <Text style={styles.fieldLabel}>Other charges (₹)</Text>
+            <TextInput value={otherCharge} onChangeText={setOtherCharge} keyboardType="decimal-pad" placeholder="0" placeholderTextColor="#4F6A57" style={styles.fieldInput} />
+
+            <Text style={styles.fieldLabel}>Quotation valid for (days, 1–90)</Text>
+            <TextInput value={validityDays} onChangeText={setValidityDays} keyboardType="number-pad" placeholder="15" placeholderTextColor="#4F6A57" style={styles.fieldInput} />
 
             <Text style={styles.fieldLabel}>Delivery Commitment</Text>
             <TextInput

@@ -69,7 +69,7 @@ export default function NewJarPackagingScreen() {
           <Text style={styles.title}>Pack the finished pickle into jars</Text>
           <Text style={styles.sub}>
             Enter the finished quantity and the number of jars per size. All sizes you fill in are packed together. Packed weight is calculated exactly; it can never exceed the finished quantity.
-            Nothing is visible to customers until you choose Make Available to Customers.
+            Nothing is visible to customers until you choose Push to Customer Stock.
           </Text>
         </View>
         {!loading && batches.length === 0 ? (
@@ -114,7 +114,7 @@ export default function NewJarPackagingScreen() {
                   {!plan.ok && (Object.values(f.counts).some((v) => (v ?? '') !== '') || f.finishedKg.trim() !== '') ? <Text style={styles.bad}>{plan.errors[0]}</Text> : null}
                   <View style={styles.row}>
                     <Button title={busy === b.id ? 'Saving…' : b.packing ? 'Update packaging' : 'Save packaging'} compact disabled={busy === b.id || !plan.ok} onPress={() => save(b)} />
-                    {b.packing ? <Button title="Make Available →" compact variant="secondary" onPress={() => router.push('/manufacturer/newMakeAvailable' as any)} /> : null}
+                    {b.packing ? <Button title="Push to Customer Stock →" compact variant="secondary" onPress={() => router.push('/manufacturer/newMakeAvailable' as any)} /> : null}
                   </View>
                   {b.packing ? <Text style={styles.meta}>Saved {new Date(b.packing.packedAt).toLocaleString()} · packed {b.packing.packedKg} kg · remaining {b.packing.remainingKg} kg</Text> : null}
                 </>

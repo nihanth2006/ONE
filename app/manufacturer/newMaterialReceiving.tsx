@@ -40,10 +40,12 @@ export default function NewMaterialReceivingScreen() {
   const [receivedQty, setReceivedQty] = useState<string>('');
   const [acceptedQty, setAcceptedQty] = useState<string>('');
   const [rejectedQty, setRejectedQty] = useState<string>('0');
+  const [damagedQty, setDamagedQty] = useState<string>('0');
+  const [receiptDate, setReceiptDate] = useState<string>('');
   const [rejectionReason, setRejectionReason] = useState<string>('');
-  const [storageLoc, setStorageLoc] = useState<string>('Jeedimetla Dry Store · Godown 1');
-  const [supplierLot, setSupplierLot] = useState<string>('LOT-2026-X');
-  const [expiryDate, setExpiryDate] = useState<string>('2027-06-30');
+  const [storageLoc, setStorageLoc] = useState<string>('');
+  const [supplierLot, setSupplierLot] = useState<string>('');
+  const [expiryDate, setExpiryDate] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
   const [attemptNonce, setAttemptNonce] = useState<string>(() => `rcpt-${Date.now()}`);
@@ -127,6 +129,7 @@ export default function NewMaterialReceivingScreen() {
     setReceivedQty(String(pending));
     setAcceptedQty(String(pending));
     setRejectedQty('0');
+    setDamagedQty('0');
     setRejectionReason('');
     if (order.storageLocation) setStorageLoc(order.storageLocation);
     setAttemptNonce(`rcpt-${Date.now()}`);
@@ -149,7 +152,19 @@ export default function NewMaterialReceivingScreen() {
     const rec = Number(receivedQty);
     const acc = Number(val);
     if (Number.isFinite(rec) && Number.isFinite(acc) && acc >= 0 && acc <= rec) {
-      setRejectedQty(String(Math.max(0, Number((rec - acc).toFixed(3)))));
+      const dam = Number(damagedQty) || 0;
+      setRejectedQty(String(Math.max(0, Number((rec - acc - dam).toFixed(3)))));
+    }
+    setAttemptNonce(`rcpt-${Date.now()}`);
+  };
+
+  const handleDamagedQtyChange = (val: string) => {
+    setDamagedQty(val);
+    const rec = Number(receivedQty);
+    const acc = Number(acceptedQty);
+    const dam = Number(val);
+    if (Number.isFinite(rec) && Number.isFinite(acc) && Number.isFinite(dam) && dam >= 0 && acc + dam <= rec) {
+      setRejectedQty(String(Math.max(0, Number((rec - acc - dam).toFixed(3)))));
     }
     setAttemptNonce(`rcpt-${Date.now()}`);
   };
@@ -207,6 +222,7 @@ export default function NewMaterialReceivingScreen() {
     const rec = Number(receivedQty);
     const acc = Number(acceptedQty);
     const rej = Number(rejectedQty);
+    const dam = Number(damagedQty || 0);
 
     if (Number.isNaN(rec) || rec <= 0) {
       showToast('Enter valid received quantity.');
@@ -218,17 +234,29 @@ export default function NewMaterialReceivingScreen() {
       );
       return;
     }
-    if (Number.isNaN(acc) || acc < 0 || Number.isNaN(rej) || rej < 0) {
-      showToast('Accepted and rejected quantities cannot be negative.');
+    if (Number.isNaN(acc) || acc < 0 || Number.isNaN(rej) || rej < 0 || Number.isNaN(dam) || dam < 0) {
+      showToast('Accepted, rejected and damaged quantities cannot be negative.');
       return;
     }
-    if (Math.abs(acc + rej - rec) > 0.001) {
-      showToast('Accepted quantity + Rejected quantity must equal Received quantity.');
+    if (Math.abs(acc + rej + dam - rec) > 0.001) {
+      showToast('Accepted + Rejected + Damaged must equal the delivered quantity.');
       return;
     }
 
+    if ((rej + dam) > 0 && rejectionReason.trim().length < 3) {
+      showToast('Give a reason for the rejected or damaged quantity.');
+      return;
+    }
+    if (receiptDate && !/^\d{4}-\d{2}-\d{2}$/.test(receiptDate.trim())) {
+      showToast('Receipt date must be YYYY-MM-DD.');
+      return;
+    }
+    if (expiryDate && !/^\d{4}-\d{2}-\d{2}$/.test(expiryDate.trim())) {
+      showToast('Expiry date must be YYYY-MM-DD, or left empty.');
+      return;
+    }
     const derivedStatus: 'Accepted' | 'Partially Accepted' | 'Rejected' =
-      acc === 0 ? 'Rejected' : rej > 0 ? 'Partially Accepted' : 'Accepted';
+      acc === 0 ? 'Rejected' : (rej + dam) > 0 ? 'Partially Accepted' : 'Accepted';
 
     setSubmitting(true);
     let targetPoId = activePo.id;
@@ -247,7 +275,7 @@ export default function NewMaterialReceivingScreen() {
       alreadyReceivedQuantity: activePo.receivedQuantity ?? 0,
       deliveredNowQuantity: rec,
       acceptedNowQuantity: acc,
-      rejectedNowQuantity: rej,
+      rejectedNowQuantity: rej + dam,
       submissionNonce: attemptNonce,
     });
 
@@ -259,6 +287,8 @@ export default function NewMaterialReceivingScreen() {
       receivedQuantity: rec,
       acceptedQuantity: acc,
       rejectedQuantity: rej,
+      damagedQuantity: dam,
+      receiptDate: receiptDate.trim() || undefined,
       unit: activePo.unit || 'kg',
       purchasePrice: activePo.pricePerKg,
       supplierLotNumber: supplierLot,
@@ -516,7 +546,17 @@ export default function NewMaterialReceivingScreen() {
                   placeholderTextColor={Burgundy.creamMuted}
                 />
 
-                {Number(rejectedQty) > 0 && (
+                <Text style={styles.inputLabel}>Damaged Quantity ({activePo.unit})</Text>
+                <TextInput
+                  style={styles.input}
+                  value={damagedQty}
+                  onChangeText={handleDamagedQtyChange}
+                  keyboardType="numeric"
+                  placeholderTextColor={Burgundy.creamMuted}
+                />
+                <Text style={styles.inputLabel}>Only the accepted quantity enters raw stock. Rejected and damaged goods never do.</Text>
+
+                {(Number(rejectedQty) > 0 || Number(damagedQty) > 0) && (
                   <>
                     <Text style={styles.inputLabel}>Rejection Reason (Damaged / Moisture / Grade)</Text>
                     <TextInput
@@ -545,7 +585,16 @@ export default function NewMaterialReceivingScreen() {
                   placeholderTextColor={Burgundy.creamMuted}
                 />
 
-                <Text style={styles.inputLabel}>Expiry Date (YYYY-MM-DD)</Text>
+                <Text style={styles.inputLabel}>Receipt Date (YYYY-MM-DD, empty = today)</Text>
+                <TextInput
+                  style={styles.input}
+                  value={receiptDate}
+                  onChangeText={setReceiptDate}
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor={Burgundy.creamMuted}
+                />
+
+                <Text style={styles.inputLabel}>Expiry Date (YYYY-MM-DD, only if the supplier states one)</Text>
                 <TextInput
                   style={styles.input}
                   value={expiryDate}

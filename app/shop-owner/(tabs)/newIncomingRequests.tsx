@@ -1,134 +1,43 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
-import { Ionicons } from '@expo/vector-icons';
-import { Burgundy, BurgundyCanvas, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
-import { TopBar } from '@/components/common/TopBar';
-import { FrostedBackdrop } from '@/components/common/FrostedBackdrop';
-import { StatusBadge } from '@/components/common/StatusBadge';
+import React, { useState } from 'react';
+import { StyleSheet, Text, View } from '@/theme/newThemedReactNative';
+import { Fonts } from '@/constants/theme';
 import { Button } from '@/components/common/Button';
+import { ManufacturerDesignTokens as T } from '@/components/manufacturer/newManufacturerThemeTokens';
+import { Card, Empty, ErrorBox, Hero, Loading, MfgPage, Pill, ReasonDialog, Row, fmtDate, money, useAsyncData } from '@/components/manufacturer/newMfgUi';
+import { cancelShopRequest, fetchShopRequests } from '@/services/newMfgRedesignService';
+import { packetLabel } from '@/services/newPacketConversion';
 import { useAppStore } from '@/store/useAppStore';
-import { formatINR } from '@/utils/format';
 
-export default function ShopOwnerIncomingRequestsScreen() {
-  const outletRequests = useAppStore((s) => s.outletRequests || []);
-  const respondOutletRequest = useAppStore((s) => s.respondOutletRequest);
+/** My requests that are still waiting for the manufacturer, plus rejected / cancelled ones with the reason. */
+export default function ShopOwnerRequestsScreen() {
   const showToast = useAppStore((s) => s.showToast);
-
+  const reqs = useAsyncData(fetchShopRequests);
+  const [cancel, setCancel] = useState<string | null>(null);
+  const list = (reqs.data ?? []).filter((r) => ['SUBMITTED', 'REJECTED', 'CANCELLED'].includes(r.status));
+  const doCancel = async () => { const id = cancel!; setCancel(null); try { await cancelShopRequest(id); showToast('Request cancelled.', 'success'); await reqs.reload(false); } catch (e: any) { showToast(e?.message ?? 'Could not cancel.', 'error'); } };
   return (
-    <BurgundyCanvas>
-      <TopBar title="Manufacturer Offers & Requests" showBack avatarText="OR" />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {outletRequests.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <FrostedBackdrop />
-            <Ionicons name="notifications-off-outline" size={38} color={Burgundy.creamMuted} />
-            <Text style={styles.emptyTitle}>No incoming offers yet</Text>
-            <Text style={styles.emptySub}>Manufacturer outlet offers and request responses will appear here.</Text>
-          </View>
-        ) : (
-          outletRequests.map((req) => {
-            const isRevised = req.status === 'REVISED_OFFER_SENT';
-            const displayCount = req.revisedPacketCount ?? req.packetCount;
-            const displayPrice = req.revisedPricePerPacket ?? Math.round(req.estimatedAmountInr / req.packetCount);
-            const displayTotal = displayCount * displayPrice;
-
-            return (
-              <View key={req.id} style={styles.card}>
-                <FrostedBackdrop />
-                <View style={styles.cardTop}>
-                  <Text style={styles.cardId}>{req.id} · {req.productName}</Text>
-                  <StatusBadge
-                    label={req.status}
-                    tone={req.status === 'ACCEPTED' ? 'green' : req.status === 'REJECTED' ? 'red' : 'amber'}
-                  />
-                </View>
-
-                <View style={styles.metaRow}>
-                  <Text style={styles.metaLabel}>Packet Size:</Text>
-                  <Text style={styles.metaVal}>{req.packetSize}</Text>
-                </View>
-                <View style={styles.metaRow}>
-                  <Text style={styles.metaLabel}>Quantity:</Text>
-                  <Text style={styles.metaVal}>{displayCount} packets {isRevised ? '(Revised)' : ''}</Text>
-                </View>
-                <View style={styles.metaRow}>
-                  <Text style={styles.metaLabel}>Price per packet:</Text>
-                  <Text style={styles.metaVal}>{formatINR(displayPrice)}</Text>
-                </View>
-                <View style={styles.metaRow}>
-                  <Text style={styles.metaLabel}>Total Amount:</Text>
-                  <Text style={[styles.metaVal, { color: Burgundy.goldLight }]}>{formatINR(displayTotal)}</Text>
-                </View>
-                <View style={styles.metaRow}>
-                  <Text style={styles.metaLabel}>Preferred Delivery Date:</Text>
-                  <Text style={styles.metaVal}>{req.preferredDeliveryDate}</Text>
-                </View>
-
-                {req.status === 'NEW' || req.status === 'REVISED_OFFER_SENT' ? (
-                  <View style={styles.actionsRow}>
-                    <View style={{ flex: 1 }}>
-                      <Button
-                        title="Accept Offer"
-                        compact
-                        onPress={() => {
-                          respondOutletRequest(req.id, 'ACCEPTED');
-                          showToast('Offer accepted and order confirmed');
-                        }}
-                      />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Button
-                        title="Reject"
-                        variant="secondary"
-                        compact
-                        onPress={() => {
-                          respondOutletRequest(req.id, 'REJECTED');
-                          showToast('Offer rejected');
-                        }}
-                      />
-                    </View>
-                  </View>
-                ) : null}
-              </View>
-            );
-          })
-        )}
-      </ScrollView>
-    </BurgundyCanvas>
+    <MfgPage title="My Requests" showBack={false} state={reqs} testID="shop-requests-screen">
+      <Hero kicker="SHOP OWNER" title="Waiting for the manufacturer" sub="You can cancel a request until the manufacturer reviews it." />
+      {reqs.error ? <ErrorBox message={reqs.error} onRetry={() => reqs.reload(true)} /> : null}
+      {reqs.loading && !reqs.data ? <Loading /> : null}
+      {!reqs.loading && list.length === 0 ? <Empty icon="document-text-outline" title="No open requests" text="Requests you send appear here." /> : null}
+      {list.map((r) => (
+        <Card key={r.id}>
+          <View style={st.head}><Text style={st.title}>{r.requestNo}</Text><Pill label={r.status} /></View>
+          <Text style={st.muted}>{fmtDate(r.createdAt)}</Text>
+          {r.items.map((i) => <Text key={i.id} style={st.muted}>{i.productName} · {i.packetsRequested} × {packetLabel(i.packetGrams)}</Text>)}
+          <Row label="Total" value={money(r.totalAmount)} bold />
+          {r.decisionReason ? <Text style={st.reason}>Manufacturer’s reason: {r.decisionReason}</Text> : null}
+          {r.status === 'SUBMITTED' ? <Button title="Cancel request" variant="secondary" compact onPress={() => setCancel(r.id)} /> : null}
+        </Card>
+      ))}
+      <ReasonDialog visible={!!cancel} title="Cancel this request?" confirmLabel="Cancel request" danger requireReason={false} onCancel={() => setCancel(null)} onConfirm={doCancel} />
+    </MfgPage>
   );
 }
-
-const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 16, paddingBottom: 100, gap: 12 },
-  emptyCard: {
-    marginTop: 20,
-    backgroundColor: Burgundy.glass,
-    borderWidth: 1,
-    borderColor: Burgundy.glassBorder,
-    borderRadius: Radii.xl,
-    padding: 32,
-    alignItems: 'center',
-    gap: 8,
-    ...WebGlassStyle.card(20),
-  },
-  emptyTitle: { fontFamily: Fonts.serif, fontSize: 18, color: Burgundy.cream },
-  emptySub: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted, textAlign: 'center' },
-  card: {
-    marginTop: 10,
-    backgroundColor: Burgundy.glass,
-    borderWidth: 1,
-    borderColor: Burgundy.glassBorder,
-    borderRadius: Radii.lg,
-    padding: 14,
-    gap: 8,
-    position: 'relative',
-    overflow: 'hidden',
-    ...WebGlassStyle.card(18),
-  },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  cardId: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.goldLight },
-  metaRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3 },
-  metaLabel: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted },
-  metaVal: { fontFamily: Fonts.sansSemiBold, fontSize: 12, color: Burgundy.cream },
-  actionsRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
+const st = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { fontFamily: Fonts.sansBold, fontSize: 14, color: T.deepGreen },
+  muted: { fontFamily: Fonts.sans, fontSize: 11.5, color: T.mutedText },
+  reason: { fontFamily: Fonts.sansMedium, fontSize: 12, color: '#9A2A12' },
 });
