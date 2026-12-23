@@ -405,6 +405,16 @@ export default function CostSimulatorScreen() {
                     {costResult.grossMarginPct != null ? ` · Gross margin ${Number(costResult.grossMarginPct).toFixed(2)}%` : ''}
                   </Text>
                 )}
+                {costResult.cogsTotal != null && (
+                  <Button
+                    testID="cost-publish-price-btn"
+                    title="Set & publish the selling price"
+                    variant="turmeric"
+                    fullWidth
+                    onPress={() => router.push('/manufacturer/newPricePublish' as any)}
+                    style={{ marginTop: 8 }}
+                  />
+                )}
               </View>
             )}
           </View>
