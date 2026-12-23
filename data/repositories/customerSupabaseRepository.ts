@@ -111,6 +111,8 @@ function mapProductRow(row: any, imagesByProduct?: Map<string, ProductImageRecor
     allergens: row.allergens,
     traceability: row.traceability,
     sizes: Array.isArray(row.sizes) ? row.sizes : [],
+    // Jars per package size, derived by the database from published finished stock, e.g. {"1 kg": 44}. Without it a size with no jars looked purchasable.
+    sizeStockMap: row.size_stock && typeof row.size_stock === 'object' ? (row.size_stock as Record<string, number>) : undefined,
     isAvailable: row.is_available !== false && !row.manual_out_of_stock,
     manualOutOfStock: Boolean(row.manual_out_of_stock),
     tasteAttributes: parseProductTasteAttributes(row.taste_attributes),
@@ -666,11 +668,11 @@ export const customerSupabaseRepository = {
     if (!supabase) return { products: null, error: 'Supabase is not configured' };
     try {
       const fullSelect =
-        'id, name, subtitle, category, category_id, spice_level, tangy_level, price, weight_label, rating, reviews_count, maker, origin, fssai, image, description, ingredients, storage, allergens, traceability, sizes, is_active, is_available, manual_out_of_stock, taste_attributes';
+        'id, name, subtitle, category, category_id, spice_level, tangy_level, price, weight_label, rating, reviews_count, maker, origin, fssai, image, description, ingredients, storage, allergens, traceability, sizes, size_stock, is_active, is_available, manual_out_of_stock, taste_attributes';
       const noActiveSelect =
-        'id, name, subtitle, category, category_id, spice_level, tangy_level, price, weight_label, rating, reviews_count, maker, origin, fssai, image, description, ingredients, storage, allergens, traceability, sizes, is_available, manual_out_of_stock, taste_attributes';
+        'id, name, subtitle, category, category_id, spice_level, tangy_level, price, weight_label, rating, reviews_count, maker, origin, fssai, image, description, ingredients, storage, allergens, traceability, sizes, size_stock, is_available, manual_out_of_stock, taste_attributes';
       const minimalSelect =
-        'id, name, subtitle, category, category_id, spice_level, tangy_level, price, weight_label, rating, reviews_count, maker, origin, fssai, image, description, ingredients, storage, allergens, traceability, sizes, is_available';
+        'id, name, subtitle, category, category_id, spice_level, tangy_level, price, weight_label, rating, reviews_count, maker, origin, fssai, image, description, ingredients, storage, allergens, traceability, sizes, size_stock, is_available';
 
       let schemaWarning: string | undefined;
       let { data, error } = await supabase

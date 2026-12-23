@@ -1,3 +1,4 @@
+import { repriceCart, priceChangeMessage } from '@/services/newCartPriceSync';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -289,6 +290,8 @@ interface AppState {
     isLocalDemoOverride?: boolean
   ) => void;
   syncLiveProductAvailability: (updates: Array<{ id: string; isAvailable: boolean; manualOutOfStock?: boolean }>) => void;
+  /** Applies live per-size prices and per-size stock to the catalogue and re-prices existing cart lines from them. */
+  syncLiveCatalog: (rows: Array<{ id: string; price?: number; sizes?: Array<{ label: string; grams: number; price: number }>; sizeStockMap?: Record<string, number> }>) => void;
   setStockAlertProductIds: (ids: string[]) => void;
   addStockAlertProductId: (productId: string) => void;
   removeStockAlertProductId: (productId: string) => void;
@@ -957,6 +960,27 @@ export const useAppStore = create<AppState>()(
             ),
           };
         }),
+
+      syncLiveCatalog: (rows) => {
+        if (!rows.length) return;
+        const byId = new Map(rows.map((r) => [r.id, r]));
+        const merged = get().customerProducts.map((p) => {
+          const r = byId.get(p.id);
+          if (!r) return p;
+          return {
+            ...p,
+            price: r.price && r.price > 0 ? r.price : p.price,
+            sizes: r.sizes && r.sizes.length > 0 ? r.sizes : p.sizes,
+            sizeStockMap: r.sizeStockMap ?? p.sizeStockMap,
+          };
+        });
+        const { cart, changes } = repriceCart(get().cart, rows);
+        set(changes.length > 0 ? { customerProducts: merged, cart, toastMessage: priceChangeMessage(changes) } : { customerProducts: merged });
+        for (const c of changes) {
+          const line = cart.find((l) => l.productId === c.productId && l.sizeLabel === c.sizeLabel);
+          if (line) customerSupabaseRepository.upsertCartItem(line).catch(() => {});
+        }
+      },
 
       syncLiveProductAvailability: (updates) => {
         if (!updates.length) return;

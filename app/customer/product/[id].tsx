@@ -1,4 +1,4 @@
-import { firstInStockSizeLabel, sizeStockFor } from '@/services/newSizeStockRules';
+import { firstInStockSizeLabel, isSizeSoldOut, sizeStockFor } from '@/services/newSizeStockRules';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -57,6 +57,12 @@ export default function CustomerProductDetailScreen() {
     product ? firstInStockSizeLabel(product) : '250 g'
   );
   const [quantity, setQuantity] = useState(1);
+  // Stock can arrive after the page opens (deep link, live refresh): never stay on a size that has no jars.
+  const stockKey = JSON.stringify(product?.sizeStockMap ?? null);
+  useEffect(() => {
+    if (product && isSizeSoldOut(product.sizeStockMap, selectedSize)) setSelectedSize(firstInStockSizeLabel(product));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stockKey]);
   const [openSection, setOpenSection] = useState<string | null>('ingredients');
   const [notifying, setNotifying] = useState(false);
   const [notifyFeedback, setNotifyFeedback] = useState<string | null>(null);

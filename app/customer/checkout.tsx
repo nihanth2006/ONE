@@ -32,6 +32,7 @@ export default function CustomerCheckoutScreen() {
   const customerUser = useAppStore((s) => s.customerUser);
   const setDefaultAddress = useAppStore((s) => s.setDefaultAddress);
   const syncLiveProductAvailability = useAppStore((s) => s.syncLiveProductAvailability);
+  const syncLiveCatalog = useAppStore((s) => s.syncLiveCatalog);
   const showToast = useAppStore((s) => s.showToast);
 
   const [editingAddr, setEditingAddr] = useState(false);
@@ -45,6 +46,7 @@ export default function CustomerCheckoutScreen() {
 
   useEffect(() => {
     if (cart.length === 0) return;
+    newOutOfStockService.fetchLiveSizesAndStock(Array.from(new Set(cart.map((c) => c.productId)))).then((rows) => syncLiveCatalog(rows));
     newOutOfStockService.validateCartLive(cart, products, (pid) => {
       const offer = getComboOffer(pid);
       return offer ? offer.items.map((i) => i.productId) : null;
@@ -59,7 +61,7 @@ export default function CustomerCheckoutScreen() {
         );
       }
     });
-  }, [cart.length, syncLiveProductAvailability]);
+  }, [cart.length, syncLiveProductAvailability, syncLiveCatalog]);
 
   const stockCheck = useMemo(
     () =>

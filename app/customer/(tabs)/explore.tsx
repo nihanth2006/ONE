@@ -268,13 +268,13 @@ export default function CustomerExploreScreen() {
   // Same cart action and size/price the product screen uses for the default size.
   const handleAddActiveToCart = useCallback(() => {
     if (!activeProduct || !canPurchaseActive || !activeSale) return;
-    addToCart(activeProduct, activeSale.label, activeSale.price, 1);
+    addToCart(activeProduct, activeSale.label, activeSale.cartPrice, 1);
     showToast(`${getDisplayName(activeProduct)} added to cart`);
   }, [activeProduct, activeSale, canPurchaseActive, addToCart, showToast, getDisplayName]);
 
   const handleBuyActiveNow = useCallback(() => {
     if (!activeProduct || !canPurchaseActive || isNavigatingOut || !activeSale) return;
-    addToCart(activeProduct, activeSale.label, activeSale.price, 1);
+    addToCart(activeProduct, activeSale.label, activeSale.cartPrice, 1);
     router.push('/customer/checkout');
   }, [activeProduct, activeSale, canPurchaseActive, isNavigatingOut, addToCart, router]);
 

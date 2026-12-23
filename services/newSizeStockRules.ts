@@ -26,17 +26,19 @@ export interface SizeOption { label: string; price: number; grams?: number }
 
 /**
  * The size to sell by default: the product's own default size when it has stock (or stock is untracked), otherwise the smallest
- * size that has jars. `price` is the size's own listed price. null when no size has stock.
+ * size that has jars. `price` is what the Explore card shows (products.price for the default size); `cartPrice` is the size's own
+ * listed price (sizes[]), which is what the product page, the cart and the server use. null when no size has stock.
  */
 export function pickPurchasableSize(
   product: { weightLabel: string; price: number; sizes: SizeOption[]; sizeStockMap?: SizeStockMap },
-): { label: string; price: number; isDefault: boolean } | null {
+): { label: string; price: number; cartPrice: number; isDefault: boolean } | null {
   const map = product.sizeStockMap;
-  if (!isSizeSoldOut(map, product.weightLabel)) return { label: product.weightLabel, price: product.price, isDefault: true };
+  const listed = (label: string, fallback: number) => product.sizes.find((s) => s.label === label)?.price ?? fallback;
+  if (!isSizeSoldOut(map, product.weightLabel)) return { label: product.weightLabel, price: product.price, cartPrice: listed(product.weightLabel, product.price), isDefault: true };
   const inStock = [...product.sizes]
     .filter((s) => !isSizeSoldOut(map, s.label))
     .sort((a, b) => (a.grams ?? 0) - (b.grams ?? 0));
-  return inStock.length > 0 ? { label: inStock[0].label, price: inStock[0].price, isDefault: false } : null;
+  return inStock.length > 0 ? { label: inStock[0].label, price: inStock[0].price, cartPrice: inStock[0].price, isDefault: false } : null;
 }
 
 /** First size with stock for the product page's initial selection (falls back to the first listed size). */

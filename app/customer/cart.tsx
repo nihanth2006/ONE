@@ -116,6 +116,7 @@ export default function CustomerCartScreen() {
   const applyPromoCode = useAppStore((s) => s.applyPromoCode);
   const clearPromoCode = useAppStore((s) => s.clearPromoCode);
   const syncLiveProductAvailability = useAppStore((s) => s.syncLiveProductAvailability);
+  const syncLiveCatalog = useAppStore((s) => s.syncLiveCatalog);
   const showToast = useAppStore((s) => s.showToast);
 
   const [promoInput, setPromoInput] = useState(promoCode);
@@ -129,6 +130,7 @@ export default function CustomerCartScreen() {
   useFocusEffect(
     useCallback(() => {
       if (cart.length === 0) return;
+      newOutOfStockService.fetchLiveSizesAndStock(Array.from(new Set(cart.map((c) => c.productId)))).then((rows) => syncLiveCatalog(rows));
       newOutOfStockService.fetchLiveProducts().then((res) => {
         if (res.ok && res.products.length > 0) {
           syncLiveProductAvailability(
@@ -140,7 +142,7 @@ export default function CustomerCartScreen() {
           );
         }
       });
-    }, [cart.length, syncLiveProductAvailability])
+    }, [cart.length, syncLiveProductAvailability, syncLiveCatalog])
   );
 
   const cartAvailability = useMemo(
