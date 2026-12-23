@@ -4,7 +4,7 @@
 --    Production, quantity, packaging, preservation and shelf-life records of the batch are not touched.
 -- 2) new_batch_publish tries the link automatically (best effort; a failure to link NEVER blocks publication).
 -- 3) new_batch_recipe_ref_guard: once a batch has a recipe reference it can never be cleared.
--- 4) Back-fills every existing batch that has no recipe link.
+-- 4) Links ONLY batch PB-261221-1017 now (the one existing batch with no recipe link).
 create or replace function public.new_batch_attach_library_recipe(p_batch_id uuid)
 returns jsonb language plpgsql security definer set search_path = '' as $fn$
 declare v_uid uuid := auth.uid(); b public.new_production_batches%rowtype; v_ens jsonb; v_rid uuid; r public.new_recipes%rowtype; v_snap uuid; tc record;
@@ -49,7 +49,6 @@ begin
   end if;
   return new;
 end $fn$;
-drop trigger if exists new_batch_recipe_ref_guard_trg on public.new_production_batches;
 create trigger new_batch_recipe_ref_guard_trg before update on public.new_production_batches for each row execute function public.new_batch_recipe_ref_guard();
 
 do $$
@@ -65,7 +64,7 @@ end $$;
 do $$
 declare x record;
 begin
-  for x in select id, manufacturer_user_id from public.new_production_batches where recipe_id is null or recipe_snapshot_id is null loop
+  for x in select id, manufacturer_user_id from public.new_production_batches where batch_code = 'PB-261221-1017' and (recipe_id is null or recipe_snapshot_id is null) loop
     perform set_config('request.jwt.claims', json_build_object('sub', x.manufacturer_user_id, 'role', 'authenticated')::text, true);
     perform set_config('request.jwt.claim.sub', x.manufacturer_user_id::text, true);
     perform public.new_batch_attach_library_recipe(x.id);

@@ -93,3 +93,12 @@ test('publishing to customer stock is not blocked by a missing recipe record, an
   assert.match(read('app/manufacturer/newMakeAvailable.tsx'), /plannedKg=\{b\.plannedKg \?\? null\}/);
   assert.match(read('services/newBatchPackagingService.ts'), /planned_output_kg/);
 });
+
+test('legacy batches are linked to their library recipe by a scoped, protected migration; publish never depends on it', () => {
+  const sql = read('supabase/new_mfg16_01_link_library_recipe_to_batches.sql');
+  assert.match(sql, /batch_code = 'PB-261221-1017'/); // back-fill is scoped to the one batch
+  assert.match(sql, /new_batch_recipe_ref_guard/); // link cannot be cleared
+  assert.match(sql, /exception when others then null/); // auto-link on push is best effort and can never block publication
+  assert.doesNotMatch(sql, /update public\.new_batch_packing|update public\.new_batch_preservation\b|insert into public\.new_finished_batch_stock|customer_products|new_supplier/);
+  assert.doesNotMatch(sql, /drop trigger|delete from/i);
+});
