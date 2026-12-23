@@ -3,7 +3,7 @@ import { supabase } from '@/lib/supabase';
 
 export interface PackagingBatch {
   id: string; batchCode: string; productId: string; productName: string; producedKg: number; wastageKg: number; finishedCapKg: number;
-  status: string; shelfLifeDays: number | null; recipeId: string | null;
+  status: string; shelfLifeDays: number | null; recipeId: string | null; plannedKg?: number | null;
   packing: { finishedKg: number; packedKg: number; remainingKg: number; jars: Record<string, number>; packedAt: string } | null;
   publication: { publishedAt: string; sizes: { sizeLabel: string; grams: number; jars: number }[] } | null;
 }
@@ -11,7 +11,7 @@ export interface PackagingBatch {
 export async function loadPackagingBatches(): Promise<PackagingBatch[]> {
   if (!supabase) return [];
   const { data: batches, error } = await supabase.from('new_production_batches')
-    .select('id, batch_code, product_id, product_name, produced_kg, wastage_kg, status, shelf_life_days, recipe_id, created_at')
+    .select('id, batch_code, product_id, product_name, planned_output_kg, produced_kg, wastage_kg, status, shelf_life_days, recipe_id, created_at')
     .eq('status', 'QC_APPROVED').order('created_at', { ascending: false });
   if (error) throw new Error(error.message);
   const ids = (batches ?? []).map((b: any) => b.id);
@@ -28,7 +28,7 @@ export async function loadPackagingBatches(): Promise<PackagingBatch[]> {
     const produced = Number(b.produced_kg ?? 0), waste = Number(b.wastage_kg ?? 0);
     return {
       id: b.id, batchCode: b.batch_code, productId: b.product_id, productName: b.product_name, producedKg: produced, wastageKg: waste,
-      finishedCapKg: Math.max(produced - waste, 0), status: b.status, shelfLifeDays: b.shelf_life_days ?? null, recipeId: b.recipe_id ?? null,
+      finishedCapKg: Math.max(produced - waste, 0), status: b.status, shelfLifeDays: b.shelf_life_days ?? null, recipeId: b.recipe_id ?? null, plannedKg: b.planned_output_kg != null ? Number(b.planned_output_kg) : null,
       packing: p ? { finishedKg: Number(p.finished_kg), packedKg: Number(p.packed_kg), remainingKg: Number(p.remaining_kg), jars: p.jars ?? {}, packedAt: p.packed_at } : null,
       publication: pubs ? { publishedAt: pubs[0].published_at, sizes: pubs.map((x: any) => ({ sizeLabel: x.size_label, grams: x.grams, jars: x.jars })) } : null,
     } as PackagingBatch;

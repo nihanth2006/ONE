@@ -68,7 +68,7 @@ export default function NewMakeAvailableScreen() {
           const c = checks[b.id];
           return (
             <View key={b.id} style={{ gap: 10 }}>
-              <NewBatchBanner heading="BATCH" batchCode={b.batchCode} pickleName={b.productName} statusLabel={c?.ready ? 'Ready to push' : 'Not ready'} plannedKg={null} />
+              <NewBatchBanner heading="BATCH" batchCode={b.batchCode} pickleName={b.productName} statusLabel={c?.ready ? 'Ready to push' : 'Not ready'} plannedKg={b.plannedKg ?? null} />
               <View style={[styles.card, WebGlassStyle.card(20)]}>
                 <FrostedBackdrop intensity={24} variant="default" highlightOpacity={0.18} />
                 <Text style={styles.meta}>Actual finished quantity: {b.finishedCapKg} KG</Text>

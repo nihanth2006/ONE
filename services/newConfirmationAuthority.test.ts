@@ -85,3 +85,11 @@ test('database: no stock-sufficiency refusal; only recorded stock is consumed; b
   assert.doesNotMatch(sql, /new_raw_ledger_post\([^)]*'RECEIVED'/);
   assert.doesNotMatch(sql, /new_raw_ledger_post\([^)]*'ADJUST/);
 });
+
+test('publishing to customer stock is not blocked by a missing recipe record, and the banner shows the planned quantity', () => {
+  const sql = read('supabase/new_mfg15_02_publish_without_recipe_blocker.sql');
+  assert.match(sql, /The batch has no recipe on record/); // the line it removes
+  assert.match(sql, /<> 1 then raise exception/); // guarded: removes exactly one line
+  assert.match(read('app/manufacturer/newMakeAvailable.tsx'), /plannedKg=\{b\.plannedKg \?\? null\}/);
+  assert.match(read('services/newBatchPackagingService.ts'), /planned_output_kg/);
+});
