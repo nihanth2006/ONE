@@ -100,7 +100,7 @@
 | ID | Finding | Status |
 |---|---|---|
 | BUG-001 | Goods receipt keyed lots by the supplier's free-text name (`gongura`, `lemons`), recipes use master keys → procured stock never counted in production checks. | **Fixed** (migration `new_mfg14_01`: alias table + `new_material_key_resolve`, used by `new_receive_material`). Existing real lots not back-filled. |
-| BUG-002 | 16 of 56 `customer_products` had `price` ≠ default-size price → Explore showed one price, product page/checkout another. | **Fixed** (migration `new_mfg14_01`: sync trigger + one-time repair). **Visible customer prices of those 16 products changed to the size price.** |
+| BUG-002 | 16 of 56 `customer_products` had `price` ≠ default-size price → Explore showed one price, product page/checkout another. | **Partially reverted at the owner's request** (migration `new_mfg14_03`): the 16 Explore prices were restored to their old values; the product page/checkout still use the size price, so those 16 products again show a higher price on Explore than at checkout (ids listed in the migration). The sync trigger stays on for future price publishes/edits. |
 | BUG-003 | Published stock was visible but could not be ordered ("not available for delivery yet"): no product→manufacturer mapping existed anywhere. | **Fixed** (migration `new_mfg14_02`: first publish creates the mapping, never overrides an admin assignment). |
 | BUG-004 | Cost Simulator had no route to price publishing ("Approve selling price" only opened Start Production). | **Fixed** (button "Set & publish the selling price" → Pricing screen). UI not run in a browser. |
 | OPEN-1 | Real lot `lemons` 3000 kg is keyed `lemons` (not `lemon`), so it will not count for recipes. | Remaining – needs owner decision on a back-fill. |
