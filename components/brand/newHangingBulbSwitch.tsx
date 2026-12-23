@@ -22,7 +22,7 @@ const FILAMENT = "M9.4 21.5 L9.4 27 L10.7 25 L12 28 L13 25 L13 21.5";
  * The PicklePro signature switch: a hanging Edison bulb on a rope with a separate pull-cord.
  * Pull the cord down (drag, mouse or touch) or tap it: the cord stretches and springs back, the bulb swings,
  * its filament lights or goes dark and the whole app changes between light and dark mode.
- * Light mode = bulb on (warm glow). Dark mode = bulb off.
+ * Light mode = bulb OFF (clear glass, visible filament, no light). Dark mode = bulb ON (warm golden glow).
  */
 export default function NewHangingBulbSwitch() {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -31,7 +31,7 @@ export default function NewHangingBulbSwitch() {
 
   const pull = useRef(new Animated.Value(0)).current; // cord stretch in px
   const swing = useRef(new Animated.Value(0)).current; // -1..1 swing of the bulb
-  const lit = useRef(new Animated.Value(dark ? 0 : 1)).current; // 1 = bulb on
+  const lit = useRef(new Animated.Value(dark ? 1 : 0)).current; // 1 = bulb on (dark mode)
   const pulse = useRef(new Animated.Value(0)).current; // glow bloom when switching on
   const firstRun = useRef(true);
   const busy = useRef(false);
@@ -42,24 +42,31 @@ export default function NewHangingBulbSwitch() {
   useEffect(() => {
     if (firstRun.current) {
       firstRun.current = false;
-      lit.setValue(dark ? 0 : 1);
+      lit.setValue(dark ? 1 : 0);
       return;
     }
     lit.stopAnimation();
     if (dark) {
-      Animated.sequence([
-        Animated.timing(lit, { toValue: 0.35, duration: 110, useNativeDriver: NATIVE }),
-        Animated.timing(lit, { toValue: 0.7, duration: 70, useNativeDriver: NATIVE }),
-        Animated.timing(lit, { toValue: 0, duration: 240, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }),
-      ]).start();
-    } else {
+      // switching ON: a quick warm flicker, then full brightness with a short bloom
       pulse.setValue(0);
       Animated.parallel([
-        Animated.timing(lit, { toValue: 1, duration: 380, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE }),
         Animated.sequence([
-          Animated.timing(pulse, { toValue: 1, duration: 180, useNativeDriver: NATIVE }),
-          Animated.timing(pulse, { toValue: 0, duration: 520, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }),
+          Animated.timing(lit, { toValue: 0.55, duration: 90, useNativeDriver: NATIVE }),
+          Animated.timing(lit, { toValue: 0.25, duration: 60, useNativeDriver: NATIVE }),
+          Animated.timing(lit, { toValue: 1, duration: 360, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE }),
         ]),
+        Animated.sequence([
+          Animated.delay(150),
+          Animated.timing(pulse, { toValue: 1, duration: 200, useNativeDriver: NATIVE }),
+          Animated.timing(pulse, { toValue: 0, duration: 560, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }),
+        ]),
+      ]).start();
+    } else {
+      // switching OFF: the light drops away with a tiny after-glow
+      Animated.sequence([
+        Animated.timing(lit, { toValue: 0.3, duration: 120, useNativeDriver: NATIVE }),
+        Animated.timing(lit, { toValue: 0.12, duration: 60, useNativeDriver: NATIVE }),
+        Animated.timing(lit, { toValue: 0, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }),
       ]).start();
     }
   }, [dark, lit, pulse]);
@@ -112,7 +119,7 @@ export default function NewHangingBulbSwitch() {
   const swingDeg = swing.interpolate({ inputRange: [-1, 1], outputRange: ["-16deg", "16deg"] });
   const cordScale = pull.interpolate({ inputRange: [0, MAX_PULL + 4], outputRange: [1, 1 + (MAX_PULL + 4) / CORD_BASE] });
   const haloScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.45] });
-  const haloOpacity = Animated.add(Animated.multiply(lit, 0.78), Animated.multiply(pulse, 0.22));
+  const haloOpacity = Animated.add(Animated.multiply(lit, 0.85), Animated.multiply(pulse, 0.15));
 
   const webKeys =
     Platform.OS === "web"
@@ -135,15 +142,15 @@ export default function NewHangingBulbSwitch() {
         accessible
         accessibilityRole="switch"
         role="switch"
-        aria-checked={!dark}
-        accessibilityLabel="Light bulb switch. Pull the cord to change between light mode and dark mode"
-        accessibilityState={{ checked: !dark }}
+        aria-checked={dark}
+        accessibilityLabel={`Light bulb switch, bulb ${dark ? "on" : "off"}. Pull the cord to change between light mode and dark mode`}
+        accessibilityState={{ checked: dark }}
         accessibilityActions={[{ name: "activate" }]}
         onAccessibilityAction={commit}
         {...webKeys}
       >
-        {/* warm halo (only visible while the bulb is lit) */}
-        <Animated.View pointerEvents="none" style={[styles.halo, { opacity: haloOpacity, transform: [{ scale: haloScale }] }]}>
+        {/* warm halo: exists only while the bulb is ON (dark mode), fully transparent in light mode */}
+        <Animated.View pointerEvents="none" testID="light-bulb-halo" style={[styles.halo, { opacity: haloOpacity, transform: [{ scale: haloScale }] }]}>
           <Svg width={78} height={78} viewBox="0 0 78 78">
             <Defs>
               <RadialGradient id={`${uid}h`} cx="50%" cy="50%" r="50%">
@@ -161,8 +168,9 @@ export default function NewHangingBulbSwitch() {
           <Svg width={22} height={44} viewBox="0 0 22 44">
             <Defs>
               <LinearGradient id={`${uid}g`} x1="0" y1="0" x2="1" y2="1">
-                <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.36" />
-                <Stop offset="1" stopColor="#C9DCCD" stopOpacity="0.12" />
+                <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.30" />
+                <Stop offset="0.55" stopColor="#E4F2E8" stopOpacity="0.07" />
+                <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0.2" />
               </LinearGradient>
               <LinearGradient id={`${uid}m`} x1="0" y1="0" x2="0" y2="1">
                 <Stop offset="0" stopColor="#3B3B3B" />
@@ -178,18 +186,23 @@ export default function NewHangingBulbSwitch() {
             <Line x1="6.4" y1="15.6" x2="15.6" y2="15.6" stroke="#4A4A4A" strokeWidth="0.7" />
             <Rect x="15.6" y="11.8" width="2.2" height="3.4" rx="0.8" fill="#2A2A2A" />
             {/* glass, unlit */}
-            <Path d={GLASS} fill={`url(#${uid}g)`} stroke="rgba(255,255,255,0.55)" strokeWidth="0.9" />
-            <Path d={FILAMENT} fill="none" stroke="#8F7C57" strokeWidth="0.9" strokeLinejoin="round" />
-            <Ellipse cx="7.6" cy="27" rx="1.1" ry="3" fill="rgba(255,255,255,0.35)" />
+            <Path d={GLASS} fill={`url(#${uid}g)`} stroke="rgba(255,255,255,0.7)" strokeWidth="0.9" />
+            {/* filament support wires + coil (clearly visible through the clear glass) */}
+            <Line x1="9.4" y1="19.5" x2="9.4" y2="21.5" stroke="#C9B27A" strokeWidth="0.6" />
+            <Line x1="13" y1="19.5" x2="13" y2="21.5" stroke="#C9B27A" strokeWidth="0.6" />
+            <Path d={FILAMENT} fill="none" stroke="#D8C28A" strokeWidth="1" strokeLinejoin="round" />
+            <Ellipse cx="7.4" cy="27" rx="1" ry="3.2" fill="rgba(255,255,255,0.5)" />
+            <Path d="M14.6 31.5 C14.2 34 12.8 35.6 11 36" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="0.8" strokeLinecap="round" />
           </Svg>
           {/* lit layer cross-fades in on top */}
           <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: lit }]}>
             <Svg width={22} height={44} viewBox="0 0 22 44">
               <Defs>
                 <RadialGradient id={`${uid}l`} cx="50%" cy="58%" r="60%">
-                  <Stop offset="0" stopColor="#FFFBE6" />
-                  <Stop offset="0.45" stopColor="#FFE08A" />
-                  <Stop offset="1" stopColor="#F5A623" />
+                  <Stop offset="0" stopColor="#FFFDF0" />
+                  <Stop offset="0.35" stopColor="#FFE58F" />
+                  <Stop offset="0.75" stopColor="#FFC24A" />
+                  <Stop offset="1" stopColor="#E8920F" />
                 </RadialGradient>
               </Defs>
               <Path d={GLASS} fill={`url(#${uid}l)`} stroke="#FFD27A" strokeWidth="0.9" />

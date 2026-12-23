@@ -1,13 +1,13 @@
 import React from 'react';
 import { Image as BaseImage } from 'expo-image';
-import { useIsDark } from '@/store/newThemeStore';
+import { useDarkMapping } from '@/theme/newNoTheme';
 import { mapColorForDark, mapStylePropForDark } from '@/services/newThemeColorMapping';
 
 export * from 'expo-image';
 
 const Base: any = BaseImage;
 const Themed: any = React.forwardRef<any, any>((props, ref) => {
-  const dark = useIsDark();
+  const dark = useDarkMapping();
   if (!dark) return <Base ref={ref} {...props} />;
   const tint = typeof props.tintColor === 'string' ? mapColorForDark(props.tintColor, 'text') : props.tintColor;
   return <Base ref={ref} {...props} tintColor={tint} style={mapStylePropForDark(props.style)} />;

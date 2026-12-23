@@ -7,7 +7,7 @@
  */
 import React from 'react';
 import * as RN from 'react-native';
-import { useIsDark } from '@/store/newThemeStore';
+import { useDarkMapping } from '@/theme/newNoTheme';
 import { mapColorForDark, mapStyleForDark, mapStylePropForDark } from '@/services/newThemeColorMapping';
 
 export * from 'react-native';
@@ -16,7 +16,7 @@ type AnyProps = Record<string, any>;
 
 function themed(Base: any, styleProps: string[], colorProps: string[] = [], name = 'Themed') {
   const C = React.forwardRef<any, AnyProps>((props, ref) => {
-    const dark = useIsDark();
+    const dark = useDarkMapping();
     if (!dark) return <Base ref={ref} {...props} />;
     const next: AnyProps = { ...props };
     for (const k of styleProps) if (props[k] != null) next[k] = mapStylePropForDark(props[k]);

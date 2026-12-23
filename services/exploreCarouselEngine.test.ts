@@ -172,3 +172,16 @@ test('every one of the 56 varieties resolves a distinct visual profile with vali
     getJarVisualProfile('Gongura Pickle').fillMid
   );
 });
+
+test('focus animation brings the selected jar forward and makes the others recede, smoothly', () => {
+  const base = { stageWidth: 390, ropeTopY: 24, sagPx: 38, ambientSwingDeg: 0, velocitySwingDeg: 0, isFocusedZoom: true };
+  const centerAt = (focusAmount: number) => computeJarLayout({ ...base, delta: 0, focusAmount });
+  const sideAt = (focusAmount: number) => computeJarLayout({ ...base, delta: 1, focusAmount });
+  assert.ok(centerAt(1).scale > centerAt(0.5).scale && centerAt(0.5).scale > centerAt(0).scale);
+  assert.ok(sideAt(1).scale < sideAt(0).scale);
+  assert.ok(sideAt(1).opacity < sideAt(0).opacity);
+  assert.equal(centerAt(1).opacity, centerAt(0).opacity);
+  // boolean API still works without focusAmount
+  const legacy = computeJarLayout({ ...base, delta: 0 });
+  assert.equal(legacy.focus, 1);
+});

@@ -1,6 +1,6 @@
-import React from "react";
-import { StyleSheet, View, useWindowDimensions } from "@/theme/newThemedReactNative";
-import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
+import React, { useEffect, useRef } from "react";
+import { Animated, Platform, StyleSheet, View, useWindowDimensions } from "@/theme/newThemedReactNative";
+import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BrandLayout } from "@/constants/newBrandDesign";
 import { HeaderGradients } from "@/constants/newThemePalette";
@@ -24,6 +24,11 @@ export default function NewFlowingGreenHeader({ children, compact = false, showB
   const { width } = useWindowDimensions();
   const dark = useIsDark();
   const [g0, g1, g2] = HeaderGradients[dark ? "dark" : "light"];
+  // Warm light from the lit bulb (dark mode) washes over the nearby header surfaces; invisible in light mode.
+  const reflect = useRef(new Animated.Value(dark ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.timing(reflect, { toValue: dark ? 1 : 0, duration: dark ? 520 : 260, useNativeDriver: Platform.OS !== "web" }).start();
+  }, [dark, reflect]);
   const waveH = compact ? BrandLayout.headerWaveHeightSmall : BrandLayout.headerWaveHeight;
   const w = Math.max(width, 1);
   // Soft double-curve: dips low on the left, rises and settles on the right.
@@ -50,6 +55,24 @@ export default function NewFlowingGreenHeader({ children, compact = false, showB
           </View>
         ) : null}
       </View>
+      {showBulb ? (
+        <Animated.View
+          pointerEvents="none"
+          testID="header-light-reflection"
+          style={[styles.reflection, { top: Math.max(insets.top, 8) - 8, opacity: reflect }]}
+        >
+          <Svg width={240} height={150} viewBox="0 0 240 150">
+            <Defs>
+              <RadialGradient id="hlr" cx="182" cy="46" rx="150" ry="92" fx="182" fy="40" gradientUnits="userSpaceOnUse">
+                <Stop offset="0" stopColor="#FFD98A" stopOpacity="0.5" />
+                <Stop offset="0.4" stopColor="#FFC35A" stopOpacity="0.2" />
+                <Stop offset="1" stopColor="#FFB020" stopOpacity="0" />
+              </RadialGradient>
+            </Defs>
+            <Rect x="0" y="0" width="240" height="150" fill="url(#hlr)" />
+          </Svg>
+        </Animated.View>
+      ) : null}
       <Svg width={w} height={waveH} style={styles.wave} pointerEvents="none">
         <Defs>
           <LinearGradient id="hw" x1="0" y1="0" x2={String(w)} y2="0" gradientUnits="userSpaceOnUse">
@@ -76,5 +99,6 @@ const styles = StyleSheet.create({
   },
   contentCompact: { minHeight: 52 },
   wave: { marginTop: -1 },
+  reflection: { position: "absolute", right: 0, width: 240, height: 150 },
   bulbSlot: { position: "absolute", right: 0, top: 0, width: BULB_WIDGET_WIDTH + 4, height: 64, zIndex: 60 },
 });

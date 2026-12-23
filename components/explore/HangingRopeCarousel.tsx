@@ -79,7 +79,13 @@ export function HangingRopeCarousel({
     position: activeIndex,
     timeSec: 0,
     velocitySwingDeg: 0,
+    focus: isFocusedZoom ? 1 : 0,
   }));
+  const focusRef = useRef<number>(isFocusedZoom ? 1 : 0);
+  const focusTargetRef = useRef<number>(isFocusedZoom ? 1 : 0);
+  useEffect(() => {
+    focusTargetRef.current = isFocusedZoom ? 1 : 0;
+  }, [isFocusedZoom]);
 
   useEffect(() => {
     isPausedRef.current = isPaused;
@@ -149,7 +155,12 @@ export function HangingRopeCarousel({
         onActiveIndexChange(newIdx);
       }
 
+      // Ease the 3D focus amount (selected jar comes forward, the rest recede) instead of snapping.
+      focusRef.current += (focusTargetRef.current - focusRef.current) * Math.min(1, dt * 7);
+      if (Math.abs(focusTargetRef.current - focusRef.current) < 0.002) focusRef.current = focusTargetRef.current;
+
       setRenderFrame({
+        focus: focusRef.current,
         position: positionRef.current,
         timeSec: timeRef.current,
         velocitySwingDeg: swingVelRef.current,
@@ -363,6 +374,7 @@ export function HangingRopeCarousel({
               ambientSwingDeg,
               velocitySwingDeg: renderFrame.velocitySwingDeg * (0.75 + layoutScaleWeight(slot.absDelta)),
               isFocusedZoom,
+              focusAmount: renderFrame.focus,
             });
 
             const halfH = JAR_BASE_HEIGHT / 2;
@@ -376,7 +388,7 @@ export function HangingRopeCarousel({
                     left: layout.centerX - JAR_BASE_WIDTH / 2,
                     top: layout.hookTopY - 10,
                     zIndex: slot.zIndex + (layout.isCenter && isFocusedZoom ? 30 : 0),
-                    opacity: isFocusedZoom && !layout.isCenter ? layout.opacity * 0.78 : layout.opacity,
+                    opacity: layout.opacity,
                     // Pivot rotation from top hook anchor point so jar swings naturally by gravity!
                     transform: [
                       { perspective: 900 },
@@ -384,6 +396,7 @@ export function HangingRopeCarousel({
                       { rotateZ: `${layout.swingDeg.toFixed(2)}deg` },
                       { translateY: halfH },
                       { rotateY: `${layout.rotateYDeg.toFixed(1)}deg` },
+                      { translateY: layout.isCenter ? -8 * layout.focus : 0 },
                       { scale: layout.scale },
                     ],
                   },

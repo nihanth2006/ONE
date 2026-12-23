@@ -70,6 +70,7 @@ export default function CustomerExploreScreen() {
   const syncLiveProductAvailability = useAppStore((s) => s.syncLiveProductAvailability);
   const addStockAlertProductId = useAppStore((s) => s.addStockAlertProductId);
   const showToast = useAppStore((s) => s.showToast);
+  const addToCart = useAppStore((s) => s.addToCart);
 
   // Align live Supabase customer_products to the exact 56 canonical pickle varieties
   // while preserving real database IDs, prices, weight variants, descriptions, and FEFO stock.
@@ -256,9 +257,26 @@ export default function CustomerExploreScreen() {
     activeProduct &&
       (activeProduct.isAvailable === false || activeProduct.manualOutOfStock === true)
   );
+  const activeSizeStock = activeProduct?.sizeStockMap?.[activeProduct.weightLabel];
+  const canPurchaseActive = Boolean(
+    activeProduct && !isActiveOutOfStock && !(activeSizeStock !== undefined && activeSizeStock <= 0)
+  );
   const isActiveSubscribed = Boolean(
     activeProduct && stockAlertProductIds.includes(activeProduct.id)
   );
+
+  // Same cart action and size/price the product screen uses for the default size.
+  const handleAddActiveToCart = useCallback(() => {
+    if (!activeProduct || !canPurchaseActive) return;
+    addToCart(activeProduct, activeProduct.weightLabel, activeProduct.price, 1);
+    showToast(`${getDisplayName(activeProduct)} added to cart`);
+  }, [activeProduct, canPurchaseActive, addToCart, showToast, getDisplayName]);
+
+  const handleBuyActiveNow = useCallback(() => {
+    if (!activeProduct || !canPurchaseActive || isNavigatingOut) return;
+    addToCart(activeProduct, activeProduct.weightLabel, activeProduct.price, 1);
+    router.push('/customer/checkout');
+  }, [activeProduct, canPurchaseActive, isNavigatingOut, addToCart, router]);
 
   const handleNotifyActiveProduct = useCallback(async () => {
     if (!activeProduct) return;
@@ -467,6 +485,41 @@ export default function CustomerExploreScreen() {
                   <Text style={styles.metaPrice}>
                     {formatINR(activeProduct.price)} · {activeProduct.weightLabel}
                   </Text>
+                </View>
+
+                <View style={styles.purchaseRow}>
+                  <Pressable
+                    onPress={handleAddActiveToCart}
+                    disabled={!canPurchaseActive}
+                    testID="explore-add-to-cart-btn"
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: !canPurchaseActive }}
+                    accessibilityLabel={`${t('customer.product.addToCart', 'Add to Cart')} ${activeDisplayName}`}
+                    style={({ pressed }) => [
+                      styles.addCartBtn,
+                      !canPurchaseActive && styles.purchaseBtnDisabled,
+                      pressed && styles.btnPressed,
+                    ]}
+                  >
+                    <Ionicons name="cart-outline" size={16} color={EXPLORE_PALETTE.emerald} />
+                    <Text style={styles.addCartText}>{t('customer.product.addToCart', 'Add to Cart')}</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={handleBuyActiveNow}
+                    disabled={!canPurchaseActive}
+                    testID="explore-buy-now-btn"
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: !canPurchaseActive }}
+                    accessibilityLabel={`${t('customer.product.buyNow', 'Buy Now')} ${activeDisplayName}`}
+                    style={({ pressed }) => [
+                      styles.buyNowBtn,
+                      !canPurchaseActive && styles.purchaseBtnDisabled,
+                      pressed && styles.btnPressed,
+                    ]}
+                  >
+                    <Ionicons name="flash" size={15} color="#FFFFFF" />
+                    <Text style={styles.buyNowText}>{t('customer.product.buyNow', 'Buy Now')}</Text>
+                  </Pressable>
                 </View>
 
                 <View style={styles.ctaRow}>
@@ -750,6 +803,49 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     letterSpacing: 0.7,
     color: '#FFFFFF',
+  },
+  purchaseRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 10,
+    width: '100%',
+  },
+  addCartBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: Radii.pill,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#087B2E',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  addCartText: {
+    fontFamily: Fonts.sansBold,
+    fontSize: 13,
+    color: '#087B2E',
+  },
+  buyNowBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: Radii.pill,
+    backgroundColor: '#087B2E',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    ...Shadows.card,
+  },
+  buyNowText: {
+    fontFamily: Fonts.sansBold,
+    fontSize: 13,
+    color: '#FFFFFF',
+  },
+  purchaseBtnDisabled: {
+    opacity: 0.45,
   },
   ctaRow: {
     flexDirection: 'row',

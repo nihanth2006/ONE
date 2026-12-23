@@ -39,3 +39,39 @@ export function getBrandJarImage(hint: { id?: string | null; name?: string | nul
   const key = resolveJarKey(hint);
   return key ? getBrandJarSource(key) : undefined;
 }
+
+/** The real printed label of each original jar (cropped from the uploaded photograph, never redrawn). */
+export function getBrandLabelSource(key: BrandJarKey): ImageSourcePropType {
+  switch (key) {
+    case "mangoThokku":
+      return require("../assets/newbrand/labels/newLabelMangoThokku.webp");
+    case "sweetMango":
+      return require("../assets/newbrand/labels/newLabelSweetMango.webp");
+    case "magaya":
+      return require("../assets/newbrand/labels/newLabelMagaya.webp");
+    case "chicken":
+      return require("../assets/newbrand/labels/newLabelChicken.webp");
+    case "andhraAvakaya":
+      return require("../assets/newbrand/labels/newLabelAndhraAvakaya.webp");
+    case "gongura":
+      return require("../assets/newbrand/labels/newLabelGongura.webp");
+  }
+}
+
+/** The real pickle contents visible above the label in the original photograph. */
+export function getBrandContentsSource(key: BrandJarKey): ImageSourcePropType {
+  switch (key) {
+    case "mangoThokku":
+      return require("../assets/newbrand/labels/newContentsMangoThokku.webp");
+    case "sweetMango":
+      return require("../assets/newbrand/labels/newContentsSweetMango.webp");
+    case "magaya":
+      return require("../assets/newbrand/labels/newContentsMagaya.webp");
+    case "chicken":
+      return require("../assets/newbrand/labels/newContentsChicken.webp");
+    case "andhraAvakaya":
+      return require("../assets/newbrand/labels/newContentsAndhraAvakaya.webp");
+    case "gongura":
+      return require("../assets/newbrand/labels/newContentsGongura.webp");
+  }
+}

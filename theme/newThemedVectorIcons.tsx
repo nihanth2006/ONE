@@ -1,14 +1,14 @@
 /** Themed '@expo/vector-icons': icons without an explicit colour default to black, which must turn light in dark mode. */
 import React from 'react';
 import * as V from '@expo/vector-icons';
-import { useIsDark } from '@/store/newThemeStore';
+import { useDarkMapping } from '@/theme/newNoTheme';
 import { mapColorForDark, mapStyleForDark } from '@/services/newThemeColorMapping';
 
 export * from '@expo/vector-icons';
 
 function themeIcon(Icon: any) {
   const T = React.forwardRef<any, Record<string, any>>((props, ref) => {
-    const dark = useIsDark();
+    const dark = useDarkMapping();
     if (!dark) return <Icon ref={ref} {...props} />;
     const color = mapColorForDark(typeof props.color === 'string' ? props.color : '#000000', 'text');
     return <Icon ref={ref} {...props} color={color} style={mapStyleForDark(props.style)} />;
