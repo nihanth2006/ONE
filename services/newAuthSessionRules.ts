@@ -46,7 +46,7 @@ export function getProtectedRoleForPathname(pathname: string): Role | null {
   if (!normalized || normalized === '/') return null;
 
   // Splash animation lives under /customer/newSplashAnimation but is a public startup screen
-  if (normalized.startsWith('/customer/newsplashanimation')) {
+  if (normalized.startsWith('/customer/newsplashanimation') || normalized.startsWith('/newbrandintro')) {
     return null;
   }
   if (

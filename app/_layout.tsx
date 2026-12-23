@@ -166,6 +166,7 @@ export default function RootLayout() {
         <View style={styles.frame}>
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: stackBg } }}>
             <Stack.Screen name="index" />
+            <Stack.Screen name="newBrandIntro" options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="onboarding/splash" />
             <Stack.Screen name="onboarding/index" />
             <Stack.Screen name="onboarding/language" />
