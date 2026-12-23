@@ -262,6 +262,20 @@ export default function CustomerOrderDetailScreen() {
           </Text>
         </Pressable>
 
+        {String(order.paymentStatus || '').toUpperCase() === 'PAID' ? (
+          <Pressable
+            onPress={() =>
+              router.push({ pathname: '/customer/newOrderReceipt', params: { orderId: order.id } })
+            }
+            accessibilityRole="button"
+            testID="customer-open-receipt-btn"
+            style={styles.invoiceBannerBtn}
+          >
+            <Ionicons name="receipt-outline" size={18} color={BrandPalette.white} />
+            <Text style={styles.invoiceBannerText}>View & Download Payment Receipt</Text>
+          </Pressable>
+        ) : null}
+
         {order.fulfillments && (order.fulfillments.length > 1 || order.routingStatus === 'PENDING_ADMIN_RESOLUTION') && (
           <View style={styles.card}>
             <FrostedBackdrop />

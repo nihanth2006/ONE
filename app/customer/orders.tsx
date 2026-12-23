@@ -41,6 +41,7 @@ import {
   evaluateOrderRaiseTicketState,
 } from '@/services/newReturnTicketNavigation';
 import { fetchCustomerReturnsApi } from '@/services/newReturnTicketService';
+import { fetchSavedReceiptOrderIds } from '@/services/newReceiptService';
 
 function isCancelledStatus(status: CanonicalOrderStatus): boolean {
   return ['CANCELLED', 'REJECTED', 'RETURNED', 'RETURN_REQUESTED'].includes(status);
@@ -58,6 +59,7 @@ export default function CustomerOrdersScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState('active');
+  const [savedReceipts, setSavedReceipts] = useState<Set<string>>(new Set());
 
   const loadOrders = useCallback(async (isPull = false) => {
     if (isPull) setRefreshing(true);
@@ -69,6 +71,9 @@ export default function CustomerOrdersScreen() {
         fetchCustomerReturnsApi().catch(() => null),
       ]);
       setOrders(liveOrders);
+      fetchSavedReceiptOrderIds()
+        .then(setSavedReceipts)
+        .catch(() => {});
       if (liveReturns) {
         setReturns(liveReturns);
       }
@@ -330,6 +335,21 @@ export default function CustomerOrdersScreen() {
                   </View>
                 </View>
 
+                {String(order.paymentStatus || '').toUpperCase() === 'PAID' ? (
+                  <View style={styles.receiptRow}>
+                    <Button
+                      title={savedReceipts.has(order.id) ? 'Receipt saved \u2713 \u00B7 Open' : 'View Receipt'}
+                      variant="secondary"
+                      fullWidth
+                      compact
+                      onPress={() =>
+                        router.push({ pathname: '/customer/newOrderReceipt', params: { orderId: order.id } })
+                      }
+                      testID={`customer-order-receipt-${order.id}`}
+                    />
+                  </View>
+                ) : null}
+
                 {isDelivered ? (
                   <View style={{ gap: 8 }}>
                     <View style={styles.btnRow}>
@@ -444,6 +464,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     ...WebGlassStyle.card(Radii.xl),
   },
+  receiptRow: { marginBottom: 8 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   orderId: { fontFamily: Fonts.sansBold, fontSize: 10.5, color: Burgundy.goldLight, letterSpacing: 0.7 },
   headline: { fontFamily: Fonts.serif, fontSize: 18, color: Burgundy.cream, marginTop: 8 },

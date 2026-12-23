@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +9,11 @@ import {
   NewCustomerThemeCanvas,
 } from '@/components/common/newCustomerThemeCanvas';
 import { formatINR } from '@/utils/format';
+import NewReceiptPrinter from '@/components/customer/newReceiptPrinter';
+
+// Orders whose receipt animation was already offered in this app session (the printer never replays on re-render).
+const receiptOffered = new Set<string>();
+const RECEIPT_START_DELAY_MS = 1100;
 
 function formatPaymentDate(raw?: string): string {
   const date = raw ? new Date(raw) : new Date();
@@ -44,6 +49,20 @@ export default function NewPaymentSuccessScreen() {
   const amountValue = Number(params.amount ?? 0);
   const formattedAmount = Number.isFinite(amountValue) && amountValue > 0 ? formatINR(amountValue) : 'Paid';
   const formattedDate = formatPaymentDate(typeof params.paidAt === 'string' ? params.paidAt : undefined);
+
+  const hasRealOrder = Boolean(orderId) && orderId !== 'PP-C-CONFIRMED';
+  const [showPrinter, setShowPrinter] = useState(false);
+
+  // This screen is only reached after the backend verified the payment. The receipt printer starts after the
+  // success tick has been seen; the database still refuses a receipt for any order that is not captured and paid.
+  useEffect(() => {
+    if (!hasRealOrder || receiptOffered.has(orderId)) return;
+    const timer = setTimeout(() => {
+      receiptOffered.add(orderId);
+      setShowPrinter(true);
+    }, RECEIPT_START_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [hasRealOrder, orderId]);
 
   const checkScale = useRef(new Animated.Value(0.45)).current;
   const checkOpacity = useRef(new Animated.Value(0)).current;
@@ -184,6 +203,15 @@ export default function NewPaymentSuccessScreen() {
         </View>
         </ScrollView>
       </SafeAreaView>
+      {showPrinter ? (
+        <NewReceiptPrinter
+          orderId={orderId}
+          paymentVerified
+          skipIfSaved
+          onClose={() => setShowPrinter(false)}
+          onOpenOrders={() => router.replace('/customer/orders')}
+        />
+      ) : null}
     </NewCustomerThemeCanvas>
   );
 }
