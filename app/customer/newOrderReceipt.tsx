@@ -1,10 +1,12 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
+  Animated,
+  Easing,
   Platform,
   Pressable,
   ScrollView,
-  Share,
   StyleSheet,
   Text,
   View,
@@ -12,43 +14,59 @@ import {
 } from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Burgundy, Fonts } from '@/constants/theme';
-import { NewCustomerThemeCanvas } from '@/components/common/newCustomerThemeCanvas';
-import { TopBar } from '@/components/common/TopBar';
-import { EmptyState } from '@/components/common/EmptyState';
-import { NewReceiptPaper } from '@/components/customer/newReceiptPaper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NewNoTheme } from '@/theme/newNoTheme';
+import NewThermalPrinter, { type ThermalPrinterStatus } from '@/components/customer/newThermalPrinter';
 import { fetchReceipt, saveReceipt } from '@/services/newReceiptService';
-import { receiptFileName, receiptToPlainText, type ReceiptData } from '@/services/newReceiptRules';
+import { shouldPlayPrintAnimation } from '@/services/newReceiptPrintRules';
+import { downloadReceiptPdf, printReceipt } from '@/services/newReceiptActions';
+import type { ReceiptData } from '@/services/newReceiptRules';
 
-/** Downloads the receipt as a text file on the web, or opens the share sheet (save to Files, send) on a phone. */
-async function downloadReceipt(receipt: ReceiptData): Promise<void> {
-  const text = receiptToPlainText(receipt);
-  if (Platform.OS === 'web') {
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = receiptFileName(receipt);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    return;
-  }
-  await Share.share({ title: `Receipt ${receipt.orderNumber}`, message: text });
-}
+/** Receipts whose print animation already ran in this session: opening one again shows the finished receipt. */
+const playedReceipts = new Set<string>();
+
+const BG = '#050807';
+const GREEN = '#1F9D4B';
+const GREEN_SOFT = '#CDEFD6';
+
+type Busy = 'print' | 'download' | 'save' | null;
 
 export default function NewOrderReceiptScreen() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const params = useLocalSearchParams<{ orderId?: string }>();
   const orderId = typeof params.orderId === 'string' ? params.orderId.trim() : '';
 
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<'save' | 'download' | null>(null);
+  const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
+  const [animate, setAnimate] = useState<boolean | null>(null);
+  const [runId, setRunId] = useState(0);
+  const [status, setStatus] = useState<ThermalPrinterStatus>('loading');
+  const [busy, setBusy] = useState<Busy>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const alive = useRef(true);
+  const scrollRef = useRef<any>(null);
+  const navTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const decided = useRef(false);
+  const actionsIn = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      if (navTimer.current) clearTimeout(navTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled?.()
+      .then((v: boolean) => alive.current && setReduceMotion(!!v))
+      .catch(() => alive.current && setReduceMotion(false));
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -56,9 +74,9 @@ export default function NewOrderReceiptScreen() {
     try {
       setReceipt(await fetchReceipt(orderId));
     } catch (err: any) {
-      setError(err?.message || 'The receipt could not be loaded.');
+      if (alive.current) setError(err?.message || 'The receipt could not be loaded.');
     } finally {
-      setLoading(false);
+      if (alive.current) setLoading(false);
     }
   }, [orderId]);
 
@@ -66,144 +84,309 @@ export default function NewOrderReceiptScreen() {
     load();
   }, [load]);
 
+  // Decide once, when both the receipt and the reduced-motion preference are known, whether to play the animation.
+  useEffect(() => {
+    if (!receipt || reduceMotion === null || decided.current) return;
+    decided.current = true; // the printer starts only after this decision, so a seen receipt never flashes through a print
+    setAnimate(shouldPlayPrintAnimation({ alreadyPlayed: playedReceipts.has(orderId), reduceMotion }));
+  }, [receipt, reduceMotion, orderId]);
+
+  const ready = status === 'done';
+
+  const handleStatus = useCallback(
+    (next: ThermalPrinterStatus) => {
+      setStatus(next);
+      if (next === 'done' && orderId) {
+        playedReceipts.add(orderId);
+        AccessibilityInfo.announceForAccessibility?.('Your receipt is ready.');
+      }
+    },
+    [orderId]
+  );
+
+  // Buttons appear smoothly, only after the receipt has finished printing.
+  useEffect(() => {
+    if (!ready) {
+      actionsIn.setValue(0);
+      return;
+    }
+    Animated.timing(actionsIn, {
+      toValue: 1,
+      duration: reduceMotion ? 1 : 520,
+      delay: reduceMotion ? 0 : 260,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+    const t = setTimeout(() => scrollRef.current?.scrollToEnd?.({ animated: true }), reduceMotion ? 60 : 520);
+    return () => clearTimeout(t);
+  }, [ready, reduceMotion, actionsIn]);
+
+  const handleReplay = () => {
+    if (!receipt || busy) return;
+    setNotice(null);
+    setAnimate(true);
+    setStatus('printing');
+    setRunId((n) => n + 1);
+    scrollRef.current?.scrollTo?.({ y: 0, animated: true });
+  };
+
+  const handlePrint = async () => {
+    if (!receipt || busy) return;
+    setBusy('print');
+    setNotice(null);
+    try {
+      await printReceipt(receipt);
+    } catch (err: any) {
+      if (alive.current) setNotice(err?.message || 'The receipt could not be printed.');
+    } finally {
+      if (alive.current) setBusy(null);
+    }
+  };
+
   const handleDownload = async () => {
     if (!receipt || busy) return;
     setBusy('download');
     setNotice(null);
     try {
-      await downloadReceipt(receipt);
+      const result = await downloadReceiptPdf(receipt);
+      if (alive.current && result === 'downloaded') setNotice('Receipt PDF downloaded.');
     } catch (err: any) {
-      setNotice(err?.message || 'The receipt could not be downloaded.');
+      if (alive.current) setNotice(err?.message || 'The receipt could not be downloaded.');
     } finally {
-      setBusy(null);
+      if (alive.current) setBusy(null);
     }
   };
 
+  const openOrder = (id: string) => router.replace(`/customer/order/${id}`);
+
+  // Saves the receipt against the existing paid order (no new order is created), then opens that order.
   const handleSave = async () => {
-    if (!receipt || busy || receipt.saved) return;
+    if (!receipt || busy) return;
+    if (receipt.saved) {
+      openOrder(receipt.orderId);
+      return;
+    }
     setBusy('save');
     setNotice(null);
     try {
-      setReceipt(await saveReceipt(orderId));
-      setNotice('Receipt saved to My Orders.');
+      const saved = await saveReceipt(orderId);
+      if (!alive.current) return;
+      setReceipt(saved);
+      setNotice('Saved to My Orders.');
+      navTimer.current = setTimeout(() => alive.current && openOrder(saved.orderId), 700);
     } catch (err: any) {
-      setNotice(err?.message || 'The receipt could not be saved.');
+      if (alive.current) setNotice(err?.message || 'The receipt could not be saved.');
     } finally {
-      setBusy(null);
+      if (alive.current) setBusy(null);
     }
   };
 
-  const paperWidth = Math.min(340, width - 40);
+  const printerW = Math.min(300, width - 40);
+  const topGap = Math.max(14, Math.min(44, Math.round(height * 0.05)));
+  const showReplay = ready && !reduceMotion && !!receipt;
 
   return (
-    <NewCustomerThemeCanvas variant="orders" style={styles.root}>
-      <TopBar title="Receipt" showBack />
-      <ScrollView contentContainerStyle={styles.scroll}>
-        {loading ? (
-          <View style={styles.center}>
-            <ActivityIndicator color={Burgundy.goldLight} size="large" />
-            <Text style={styles.centerText}>Loading your receipt...</Text>
-          </View>
-        ) : error || !receipt ? (
-          <EmptyState
-            icon="receipt-outline"
-            title="Receipt not available"
-            description={error || 'The receipt could not be loaded.'}
-            actionLabel="Try Again"
-            onAction={load}
-          />
-        ) : (
-          <>
-            <NewReceiptPaper receipt={receipt} width={paperWidth} />
+    <NewNoTheme>
+      <View style={styles.root} testID="receipt-screen">
+        {/* Soft green glow behind the printer. */}
+        <View pointerEvents="none" style={[styles.glowOuter, { top: insets.top + topGap - 80, left: width / 2 - 260 }]} />
+        <View pointerEvents="none" style={[styles.glowInner, { top: insets.top + topGap - 40, left: width / 2 - 170 }]} />
 
-            <View style={[styles.actions, { width: paperWidth }]}>
+        <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/customer/orders'))}
+            hitSlop={10}
+            style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
+            testID="receipt-back-btn"
+          >
+            <Ionicons name="chevron-back" size={20} color="#E8F5E9" />
+          </Pressable>
+          {showReplay ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Replay receipt printing"
+              onPress={handleReplay}
+              hitSlop={10}
+              style={({ pressed }) => [styles.replay, pressed && styles.pressed]}
+              testID="receipt-replay-btn"
+            >
+              <Ionicons name="refresh" size={14} color={GREEN_SOFT} />
+              <Text style={styles.replayText}>REPLAY</Text>
+            </Pressable>
+          ) : (
+            <View style={styles.iconBtn} />
+          )}
+        </View>
+
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={[styles.scroll, { paddingTop: topGap, paddingBottom: Math.max(insets.bottom, 12) + 16 }]}
+          showsVerticalScrollIndicator={false}
+        >
+          <NewThermalPrinter
+            receipt={animate === null ? null : receipt}
+            printerWidth={printerW}
+            animate={animate !== false}
+            runId={runId}
+            onStatusChange={handleStatus}
+          />
+
+          {loading || (!receipt && !error) ? (
+            <View style={styles.caption} accessibilityLiveRegion="polite">
+              <ActivityIndicator color="#9DFFB5" size="small" />
+              <Text style={styles.captionText}>Preparing your receipt...</Text>
+            </View>
+          ) : null}
+
+          {!loading && error ? (
+            <View style={styles.errorBox} testID="receipt-error">
+              <Text style={styles.errorTitle}>Receipt not available</Text>
+              <Text style={styles.errorText}>{error}</Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Download receipt"
+                onPress={load}
+                style={({ pressed }) => [styles.outlineBtn, { width: printerW }, pressed && styles.pressed]}
+                testID="receipt-retry-btn"
+              >
+                <Text style={styles.outlineText}>TRY AGAIN</Text>
+              </Pressable>
+            </View>
+          ) : null}
+
+          {ready && receipt ? (
+            <Animated.View
+              style={[
+                styles.actions,
+                {
+                  width: printerW,
+                  opacity: actionsIn,
+                  transform: [{ translateY: actionsIn.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }],
+                },
+              ]}
+              testID="receipt-actions"
+            >
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Print receipt"
+                onPress={handlePrint}
+                disabled={busy !== null}
+                testID="receipt-print-btn"
+                style={({ pressed }) => [styles.primary, pressed && styles.pressed, busy !== null && styles.disabled]}
+              >
+                {busy === 'print' ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Ionicons name="print-outline" size={18} color="#FFFFFF" />}
+                <Text style={styles.primaryText}>PRINT RECEIPT</Text>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Download receipt as PDF"
                 onPress={handleDownload}
                 disabled={busy !== null}
                 testID="receipt-download-btn"
-                style={({ pressed }) => [styles.primary, pressed && styles.pressed, busy && styles.disabled]}
+                style={({ pressed }) => [styles.outlineBtn, pressed && styles.pressed, busy !== null && styles.disabled]}
               >
-                {busy === 'download' ? (
-                  <ActivityIndicator color="#FFFFFF" size="small" />
-                ) : (
-                  <Ionicons name="download-outline" size={18} color="#FFFFFF" />
-                )}
-                <Text style={styles.primaryText}>Download receipt</Text>
+                {busy === 'download' ? <ActivityIndicator color={GREEN_SOFT} size="small" /> : <Ionicons name="download-outline" size={18} color="#F2F7F3" />}
+                <Text style={styles.outlineText}>DOWNLOAD RECEIPT</Text>
               </Pressable>
-
-              {receipt.saved ? (
-                <View style={styles.savedRow}>
-                  <Ionicons name="checkmark-circle" size={18} color="#2FBF6B" />
-                  <Text style={styles.savedText}>Saved to My Orders</Text>
-                </View>
-              ) : (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Save receipt to my orders"
-                  onPress={handleSave}
-                  disabled={busy !== null}
-                  testID="receipt-save-btn"
-                  style={({ pressed }) => [styles.secondary, pressed && styles.pressed, busy && styles.disabled]}
-                >
-                  {busy === 'save' ? (
-                    <ActivityIndicator color={Burgundy.cream} size="small" />
-                  ) : (
-                    <Ionicons name="bookmark-outline" size={18} color={Burgundy.cream} />
-                  )}
-                  <Text style={styles.secondaryText}>Save to My Orders</Text>
-                </Pressable>
-              )}
 
               <Pressable
                 accessibilityRole="button"
-                onPress={() => router.push(`/customer/order/${receipt.orderId}`)}
-                style={({ pressed }) => [styles.linkBtn, pressed && styles.pressed]}
+                accessibilityLabel={receipt.saved ? 'Open the saved order' : 'Save receipt to my orders'}
+                onPress={handleSave}
+                disabled={busy !== null}
+                testID="receipt-save-btn"
+                style={({ pressed }) => [styles.saveBtn, pressed && styles.pressed, busy !== null && styles.disabled]}
               >
-                <Text style={styles.linkText}>View order details</Text>
+                {busy === 'save' ? (
+                  <ActivityIndicator color={GREEN_SOFT} size="small" />
+                ) : (
+                  <Ionicons name={receipt.saved ? 'checkmark-circle' : 'bookmark-outline'} size={18} color="#4DFF88" />
+                )}
+                <Text style={styles.saveText}>{receipt.saved ? 'SAVED \u00B7 VIEW ORDER' : 'SAVE TO MY ORDERS'}</Text>
               </Pressable>
-              {notice ? <Text style={styles.notice}>{notice}</Text> : null}
-            </View>
-          </>
-        )}
-      </ScrollView>
-    </NewCustomerThemeCanvas>
+
+              {notice ? (
+                <Text style={styles.notice} accessibilityLiveRegion="polite" testID="receipt-notice">
+                  {notice}
+                </Text>
+              ) : null}
+            </Animated.View>
+          ) : null}
+        </ScrollView>
+      </View>
+    </NewNoTheme>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  scroll: { alignItems: 'center', paddingHorizontal: 20, paddingTop: 22, paddingBottom: 60 },
-  center: { alignItems: 'center', gap: 12, paddingVertical: 60 },
-  centerText: { color: Burgundy.cream, fontFamily: Fonts.sansMedium, fontSize: 13 },
-  actions: { marginTop: 22, gap: 12 },
+  root: { flex: 1, backgroundColor: BG, overflow: 'hidden' },
+  glowOuter: { position: 'absolute', width: 520, height: 520, borderRadius: 260, backgroundColor: 'rgba(31,157,75,0.05)' },
+  glowInner: { position: 'absolute', width: 340, height: 340, borderRadius: 170, backgroundColor: 'rgba(31,157,75,0.06)' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, zIndex: 5 },
+  iconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+  replay: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 34,
+    paddingHorizontal: 14,
+    borderRadius: 17,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(205,239,214,0.28)',
+  },
+  replayText: { color: GREEN_SOFT, fontSize: 11, fontWeight: '800', letterSpacing: 1.4 },
+  scroll: { alignItems: 'center', paddingHorizontal: 20 },
+  caption: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 30 },
+  captionText: { color: '#B7C9BC', fontSize: 13, letterSpacing: 0.4 },
+  errorBox: { alignItems: 'center', gap: 10, marginTop: 28 },
+  errorTitle: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
+  errorText: { color: '#FFC9C9', fontSize: 13, textAlign: 'center', maxWidth: 300 },
+  actions: { marginTop: 18, gap: 10 },
   primary: {
-    minHeight: 50,
+    minHeight: 48,
     borderRadius: 26,
-    backgroundColor: '#1F9D4B',
+    backgroundColor: GREEN,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 9,
   },
-  primaryText: { color: '#FFFFFF', fontFamily: Fonts.sansBold, fontSize: 15 },
-  secondary: {
+  primaryText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '800', letterSpacing: 1.3 },
+  outlineBtn: {
     minHeight: 48,
     borderRadius: 26,
     borderWidth: 1.5,
-    borderColor: Burgundy.cream,
+    borderColor: 'rgba(255,255,255,0.4)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 9,
+    marginTop: 0,
   },
-  secondaryText: { color: Burgundy.cream, fontFamily: Fonts.sansBold, fontSize: 14 },
-  savedRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40 },
-  savedText: { color: Burgundy.cream, fontFamily: Fonts.sansMedium, fontSize: 13 },
-  linkBtn: { alignItems: 'center', paddingVertical: 8 },
-  linkText: { color: Burgundy.cream, fontFamily: Fonts.sansMedium, fontSize: 13, textDecorationLine: 'underline' },
-  notice: { color: Burgundy.cream, fontFamily: Fonts.sans, fontSize: 12.5, textAlign: 'center' },
+  outlineText: { color: '#F2F7F3', fontSize: 13.5, fontWeight: '800', letterSpacing: 1.3 },
+  saveBtn: {
+    minHeight: 48,
+    borderRadius: 26,
+    borderWidth: 1.5,
+    borderColor: 'rgba(77,255,136,0.55)',
+    backgroundColor: 'rgba(31,157,75,0.14)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+  },
+  saveText: { color: GREEN_SOFT, fontSize: 13.5, fontWeight: '800', letterSpacing: 1.3 },
+  notice: { color: GREEN_SOFT, fontSize: 12.5, textAlign: 'center', marginTop: 2 },
   pressed: { opacity: 0.85 },
   disabled: { opacity: 0.6 },
 });

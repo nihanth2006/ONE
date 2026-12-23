@@ -106,10 +106,11 @@ test('the receipt stays reachable from Orders and order details, with download',
   assert.match(orders, /\/customer\/newOrderReceipt/);
   assert.match(orders, /fetchSavedReceiptOrderIds/);
   assert.match(detail, /\/customer\/newOrderReceipt/);
-  assert.match(viewer, /receiptToPlainText/);
-  assert.match(viewer, /Download receipt/);
-  assert.match(viewer, /Platform\.OS === 'web'/);
-  assert.match(viewer, /Share\.share/);
+  // The viewer downloads a real PDF (services/newReceiptActions.ts); plain text remains only as a share-sheet fallback.
+  assert.match(viewer, /downloadReceiptPdf/);
+  assert.match(viewer, /DOWNLOAD RECEIPT/);
+  assert.match(read('services/newReceiptActions.ts'), /Platform\.OS === 'web'/);
+  assert.match(read('services/newReceiptActions.ts'), /receiptToPlainText/);
 });
 
 test('receipt paper keeps its own colours in dark mode and respects reduced motion', () => {

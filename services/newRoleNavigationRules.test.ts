@@ -35,6 +35,7 @@ test("active state follows the pathname", () => {
 
 test("nav is hidden on payment flows and chat composers only", () => {
   assert.equal(isNavHidden("customer", "/customer/checkout"), true);
+  assert.equal(isNavHidden("customer", "/customer/newOrderReceipt"), true, "full-screen receipt printer hides the floating menu");
   assert.equal(isNavHidden("customer", "/customer/cart"), false);
   assert.equal(isNavHidden("manufacturer", "/manufacturer/newManufacturerChatConversation"), true);
   assert.equal(isNavHidden("supplier", "/supplier/orders"), false);

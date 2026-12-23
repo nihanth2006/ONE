@@ -68,7 +68,7 @@ const SHOP_OWNER: RoleNavDef[] = [
 
 /** Screens that are full-screen flows or have a bottom composer, where the floating button would get in the way. */
 const HIDDEN: Record<NavRole, string[]> = {
-  customer: ["/customer/newSplashAnimation", "/customer/newLocationPermission", "/customer/checkout", "/customer/payment", "/customer/newPaymentSuccess", "/customer/order-confirmation"],
+  customer: ["/customer/newSplashAnimation", "/customer/newLocationPermission", "/customer/checkout", "/customer/payment", "/customer/newPaymentSuccess", "/customer/order-confirmation", "/customer/newOrderReceipt"],
   supplier: ["/supplier/newDirectManufacturerChat"],
   manufacturer: ["/manufacturer/newManufacturerChatConversation", "/manufacturer/onboarding-status"],
   shop_owner: [],
