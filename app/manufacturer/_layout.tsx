@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
+import { View } from 'react-native';
 import { Stack, usePathname, useRouter } from 'expo-router';
+import NewRoleNavigationOverlay from '@/components/navigation/newRoleNavigationOverlay';
 import { Colors } from '@/constants/theme';
 import { ManufacturerThemePalette } from '@/components/common/newManufacturerThemeCanvas';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -36,6 +38,7 @@ export default function ManufacturerLayout() {
   }, [isLoggedInSupabaseMfg, isApproved, pathname, router]);
 
   return (
+    <View style={{ flex: 1 }}>
     <Stack
       screenOptions={{
         headerShown: false,
@@ -99,5 +102,7 @@ export default function ManufacturerLayout() {
       <Stack.Screen name="demand-forecasting" />
       <Stack.Screen name="taste-complaint-classification" />
     </Stack>
+    <NewRoleNavigationOverlay role="manufacturer" />
+    </View>
   );
 }

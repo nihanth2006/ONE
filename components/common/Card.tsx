@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   base: {
     backgroundColor: GLASS_PALETTE.lightGlassBg,
     borderWidth: 1,
-    borderColor: '#EAEAEA',
+    borderColor: '#D5EBCB',
     borderRadius: Radii.xl,
     padding: 15,
     overflow: 'hidden',
@@ -77,9 +77,9 @@ const styles = StyleSheet.create({
   // Hover elevation (web): a 2px lift with a warmer, deeper shadow.
   hovered: {
     transform: [{ translateY: -2 }],
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     ...(typeof document !== 'undefined'
-      ? ({ boxShadow: '0 12px 30px rgba(23, 35, 45, 0.10), 0 0 0 1px rgba(255, 121, 0, 0.12)' } as any)
+      ? ({ boxShadow: '0 12px 30px rgba(7, 91, 37, 0.10), 0 0 0 1px rgba(8, 123, 46, 0.12)' } as any)
       : null),
   },
   pressed: {

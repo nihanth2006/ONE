@@ -56,12 +56,12 @@ export async function generateOrderInvoicePdfBytes(
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
   // PicklePro Brand Palette
-  const chilliRed = rgb(255 / 255, 121 / 255, 0 / 255); // #FF7900 brand orange
-  const warmCream = rgb(255 / 255, 244 / 255, 234 / 255); // #FFF4EA soft orange wash
-  const turmeric = rgb(255 / 255, 208 / 255, 166 / 255); // #FFD0A6 orange border tint
-  const inkDark = rgb(23 / 255, 35 / 255, 45 / 255); // #17232D
-  const inkMuted = rgb(100 / 255, 116 / 255, 139 / 255); // #64748B
-  const borderLight = rgb(234 / 255, 234 / 255, 234 / 255); // #EAEAEA
+  const chilliRed = rgb(255 / 255, 121 / 255, 0 / 255); // #087B2E brand orange
+  const warmCream = rgb(255 / 255, 244 / 255, 234 / 255); // #F1FBEA soft orange wash
+  const turmeric = rgb(255 / 255, 208 / 255, 166 / 255); // #BFE3B2 orange border tint
+  const inkDark = rgb(23 / 255, 35 / 255, 45 / 255); // #173B22
+  const inkMuted = rgb(100 / 255, 116 / 255, 139 / 255); // #4F6A57
+  const borderLight = rgb(234 / 255, 234 / 255, 234 / 255); // #D5EBCB
   const white = rgb(1, 1, 1);
 
   const margin = 42;

@@ -1,10 +1,13 @@
+import { View } from 'react-native';
 import { Stack } from 'expo-router';
+import NewRoleNavigationOverlay from '@/components/navigation/newRoleNavigationOverlay';
 import { useProtectedRoleGuard } from '@/services/newAuthSecurityGuard';
 
 export default function CustomerLayout() {
   useProtectedRoleGuard('customer');
 
   return (
+    <View style={{ flex: 1 }}>
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
       <Stack.Screen
         name="newSplashAnimation"
@@ -15,6 +18,7 @@ export default function CustomerLayout() {
         }}
       />
       <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="newLocationPermission" options={{ animation: 'fade' }} />
       <Stack.Screen name="product/[id]" />
       <Stack.Screen name="taste-results" />
       <Stack.Screen name="cart" />
@@ -36,5 +40,7 @@ export default function CustomerLayout() {
       <Stack.Screen name="taste-feedback" />
       <Stack.Screen name="avakaya-story" />
     </Stack>
+    <NewRoleNavigationOverlay role="customer" />
+    </View>
   );
 }

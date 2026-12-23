@@ -138,7 +138,7 @@ export default function NewQualityFinishedStockScreen() {
       <TextInput
         style={styles.input}
         placeholder={key === 'ph' ? 'e.g. 3.6' : '1-5'}
-        placeholderTextColor="#64748B"
+        placeholderTextColor="#4F6A57"
         keyboardType="numeric"
         value={formOf(b.id)[key]}
         onChangeText={(v) => patchForm(b.id, { [key]: v } as Partial<QcForm>)}
@@ -236,8 +236,8 @@ export default function NewQualityFinishedStockScreen() {
                   {(st === 'QC_PENDING' || st === 'NEEDS_REVIEW') && (
                     <View style={styles.formSection}>
                       {preservationByBatch[b.id]?.status !== 'COMPLETED' ? (
-                        <View style={{ backgroundColor: '#F8F9FA', borderWidth: 1, borderColor: '#FF7900', borderRadius: Radii.md, padding: 10, gap: 6 }}>
-                          <Text style={{ fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#B84F00' }}>
+                        <View style={{ backgroundColor: '#F1FBEA', borderWidth: 1, borderColor: '#087B2E', borderRadius: Radii.md, padding: 10, gap: 6 }}>
+                          <Text style={{ fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#075B25' }}>
                             Preservation has not been manually verified. Enter the actual duration and temperature before approving stock release.
                           </Text>
                           <Button
@@ -256,8 +256,8 @@ export default function NewQualityFinishedStockScreen() {
                         Validated shelf life: {b.shelf_life_days != null ? `${b.shelf_life_days} days (from the verified recipe)` : 'NOT SET'}
                       </Text>
                       {b.shelf_life_days == null ? (
-                        <View style={{ backgroundColor: '#F8F9FA', borderWidth: 1, borderColor: '#FF7900', borderRadius: Radii.md, padding: 10, gap: 6 }} testID={`qc-shelf-blocker-${b.id}`}>
-                          <Text style={{ fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#B84F00' }}>
+                        <View style={{ backgroundColor: '#F1FBEA', borderWidth: 1, borderColor: '#087B2E', borderRadius: Radii.md, padding: 10, gap: 6 }} testID={`qc-shelf-blocker-${b.id}`}>
+                          <Text style={{ fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#075B25' }}>
                             Release blocked: {b.recipe_id ? 'the recipe linked to this batch has no validated shelf life. Validate it in Recipe Review & Validation.' : 'this batch has no verified recipe, so no validated shelf life exists.'}
                           </Text>
                           {!b.recipe_id ? <NewBatchRecipeLinkCard batchId={b.id} onLinked={() => { void loadBatches(); }} /> : null}
@@ -372,14 +372,14 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansMedium,
     fontSize: 14,
   },
-  releasedBox: { backgroundColor: 'rgba(255, 121, 0, 0.2)', padding: 10, borderRadius: Radii.md },
+  releasedBox: { backgroundColor: 'rgba(8, 123, 46, 0.2)', padding: 10, borderRadius: Radii.md },
   releasedText: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.mintText },
   footerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 208, 166, 0.15)',
+    borderTopColor: 'rgba(191, 227, 178, 0.15)',
     paddingTop: 10,
     marginTop: 4,
   },

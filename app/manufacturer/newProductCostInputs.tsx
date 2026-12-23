@@ -80,14 +80,14 @@ export default function NewProductCostInputsScreen() {
               <Text style={styles.hint}>Leave a cost unentered if you do not know it. Estimates are not accepted: attach the invoice, quotation or payroll reference.</Text>
               <View style={styles.row}>{KINDS.map((k) => chip(k, kind === k, () => setKind(k)))}</View>
               <View style={styles.row}>{BASES.map((b) => chip(b, basis === b, () => setBasis(b)))}</View>
-              <TextInput value={size} onChangeText={setSize} placeholder="Pack size (optional, e.g. 500 g)" placeholderTextColor="#64748B" style={styles.input} />
-              <TextInput value={amount} onChangeText={setAmount} placeholder="Amount in ₹ (actual)" keyboardType="decimal-pad" placeholderTextColor="#64748B" style={styles.input} />
-              <TextInput value={evidence} onChangeText={setEvidence} placeholder="Evidence reference (min 10 characters)" placeholderTextColor="#64748B" style={styles.input} />
+              <TextInput value={size} onChangeText={setSize} placeholder="Pack size (optional, e.g. 500 g)" placeholderTextColor="#4F6A57" style={styles.input} />
+              <TextInput value={amount} onChangeText={setAmount} placeholder="Amount in ₹ (actual)" keyboardType="decimal-pad" placeholderTextColor="#4F6A57" style={styles.input} />
+              <TextInput value={evidence} onChangeText={setEvidence} placeholder="Evidence reference (min 10 characters)" placeholderTextColor="#4F6A57" style={styles.input} />
               <Button title="Submit for approval" onPress={submit} fullWidth />
             </View>
             <View style={styles.card}><FrostedBackdrop />
               <Text style={styles.h}>Entered values</Text>
-              {isSuper ? <TextInput value={note} onChangeText={setNote} placeholder="Review note (required to reject)" placeholderTextColor="#64748B" style={styles.input} /> : null}
+              {isSuper ? <TextInput value={note} onChangeText={setNote} placeholder="Review note (required to reject)" placeholderTextColor="#4F6A57" style={styles.input} /> : null}
               {rows.length === 0 ? <Text style={styles.muted}>No cost values have been entered for this product — nothing is assumed.</Text> : rows.map((r) => (
                 <View key={r.id} style={styles.entry}>
                   <Text style={styles.val}>{r.costKind} · {r.basis.replace('_', ' ')}{r.sizeLabel ? ` · ${r.sizeLabel}` : ''} · v{r.version}</Text>
@@ -116,10 +116,10 @@ const styles = StyleSheet.create({
   hint: { fontFamily: Fonts.sans, fontSize: 11, color: Burgundy.creamMuted },
   val: { fontFamily: Fonts.sansSemiBold, fontSize: 13, color: Burgundy.cream },
   link: { fontFamily: Fonts.sansSemiBold, fontSize: 14, color: Burgundy.cream, paddingVertical: 6 },
-  input: { backgroundColor: '#fff', borderRadius: Radii.lg, paddingHorizontal: 12, paddingVertical: 10, fontFamily: Fonts.sans, fontSize: 14, color: '#17232D' },
+  input: { backgroundColor: '#fff', borderRadius: Radii.lg, paddingHorizontal: 12, paddingVertical: 10, fontFamily: Fonts.sans, fontSize: 14, color: '#173B22' },
   entry: { gap: 2, paddingVertical: 6, borderTopWidth: 1, borderTopColor: Burgundy.glassBorder },
   chip: { borderRadius: 20, borderWidth: 1, borderColor: Burgundy.glassBorder, paddingHorizontal: 12, paddingVertical: 6 },
-  chipOn: { backgroundColor: '#FF7900', borderColor: '#FF7900' },
+  chipOn: { backgroundColor: '#087B2E', borderColor: '#087B2E' },
   chipTxt: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.cream },
   chipTxtOn: { color: '#fff' },
 });

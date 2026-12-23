@@ -44,6 +44,6 @@ const styles = StyleSheet.create({
   box: { gap: 6, marginTop: 6 },
   row: { flexDirection: 'row', gap: 8 },
   muted: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted },
-  warn: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#B84F00' },
+  warn: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#075B25' },
   input: { minHeight: 56, borderWidth: 1, borderColor: Burgundy.glassBorder, borderRadius: Radii.md, backgroundColor: Burgundy.glassInput, paddingHorizontal: 10, paddingTop: 8, fontFamily: Fonts.sans, fontSize: 13, color: Burgundy.cream },
 });

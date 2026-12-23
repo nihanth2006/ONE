@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: 'rgba(255, 255, 255, 0.90)',
     borderWidth: 1,
-    borderColor: '#EAEAEA',
+    borderColor: '#D5EBCB',
     overflow: 'hidden',
     position: 'relative',
   },

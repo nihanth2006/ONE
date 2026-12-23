@@ -1,5 +1,7 @@
 /**
- * PicklePro — Glossy White & Orange Glassmorphism (single source of truth).
+ * PicklePro — MA INTI PACHALLU green design language (single source of truth).
+ * NOTE: the legacy token names `orange*` are kept so existing screens keep compiling; their VALUES are the brand
+ * greens defined in ./newBrandDesign.ts. Do not introduce a second colour family.
  *
  * Brand colours: pure white and vibrant orange ONLY. Everything else is a neutral.
  * White dominates; orange is reserved for actions, active navigation, icons, highlights,
@@ -23,27 +25,27 @@
 export const Glossy = {
   // Brand
   white: '#FFFFFF',
-  orange: '#FF7900',
-  orangeHover: '#E56A00', // pressed / hover fill; also ≥3:1 for icons on white
-  orangeText: '#B84F00', // AA-safe orange for small text on white
-  orangeSoft: '#FFF4EA', // very light orange wash (selected rows, soft badges)
-  orangeTint: '#FFE4CC', // light orange (chips, progress tracks)
-  orangeBorder: '#FFD0A6', // orange-tinted hairline
+  orange: '#087B2E',
+  orangeHover: '#075B25', // pressed / hover fill (deep green)
+  orangeText: '#075B25', // AA-safe green for small text on white
+  orangeSoft: '#F1FBEA', // soft mint wash (selected rows, soft badges)
+  orangeTint: '#DDF5D0', // light green (chips, progress tracks)
+  orangeBorder: '#BFE3B2', // green-tinted hairline
 
   // Neutrals
-  text: '#17232D',
-  textSecondary: '#64748B',
-  border: '#EAEAEA',
-  surface: '#F8F9FA',
+  text: '#173B22',
+  textSecondary: '#4F6A57',
+  border: '#D5EBCB',
+  surface: '#F1FBEA',
 
   // Glass
   glassBg: 'rgba(255, 255, 255, 0.72)',
   glassBgStrong: 'rgba(255, 255, 255, 0.88)',
   glassBorder: 'rgba(255, 255, 255, 0.85)',
   glassHairline: 'rgba(23, 35, 45, 0.08)',
-  glow: 'rgba(255, 121, 0, 0.35)',
-  glowSoft: 'rgba(255, 121, 0, 0.18)',
-  shadow: 'rgba(23, 35, 45, 0.08)',
+  glow: 'rgba(8, 123, 46, 0.35)',
+  glowSoft: 'rgba(8, 123, 46, 0.18)',
+  shadow: 'rgba(7, 91, 37, 0.10)',
 } as const;
 
 /** Corner radii: cards 16–22px. */
@@ -59,11 +61,11 @@ export const GlossyMotion = {
 
 /** Gradients may only use white and orange. */
 export const GlossyGradients = {
-  canvas: ['#FFFFFF', '#FFFBF7', '#FFF4EA'] as const,
-  primaryButton: ['#FF7900', '#E56A00'] as const,
+  canvas: ['#F1FBEA', '#F8FDF4', '#F1FBEA'] as const,
+  primaryButton: ['#198C32', '#087B2E'] as const,
   header: ['#FFFFFF', '#FFFFFF'] as const,
-  softCard: ['rgba(255,255,255,0.92)', 'rgba(255,244,234,0.78)'] as const,
-  activeNav: ['#FFF4EA', '#FFE4CC'] as const,
+  softCard: ['rgba(255,255,255,0.96)', 'rgba(241,251,234,0.85)'] as const,
+  activeNav: ['#F1FBEA', '#DDF5D0'] as const,
 } as const;
 
 /** Web-only glass + glow styles (React Native Web accepts CSS properties). Undefined on native. */
@@ -75,25 +77,25 @@ export const GlossyWeb = {
       ? {
           backdropFilter: `blur(${blurPx}px) saturate(1.1)`,
           WebkitBackdropFilter: `blur(${blurPx}px) saturate(1.1)`,
-          boxShadow: '0 6px 24px rgba(23, 35, 45, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
+          boxShadow: '0 6px 24px rgba(7, 91, 37, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
           transition: `transform ${GlossyMotion.base}ms ${GlossyMotion.easing}, box-shadow ${GlossyMotion.base}ms ${GlossyMotion.easing}, border-color ${GlossyMotion.base}ms ease`,
         }
       : undefined,
   primaryGlow: (): any =>
     isWeb
       ? {
-          boxShadow: '0 6px 18px rgba(255, 121, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+          boxShadow: '0 6px 18px rgba(8, 123, 46, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
           transition: `transform ${GlossyMotion.fast}ms ${GlossyMotion.easing}, box-shadow ${GlossyMotion.base}ms ease, background-color ${GlossyMotion.base}ms ease`,
         }
       : undefined,
   focusRing: (): any =>
     isWeb
-      ? { outlineStyle: 'solid', outlineWidth: 0, boxShadow: '0 0 0 3px rgba(255, 121, 0, 0.22)' }
+      ? { outlineStyle: 'solid', outlineWidth: 0, boxShadow: '0 0 0 3px rgba(8, 123, 46, 0.22)' }
       : undefined,
 } as const;
 
 /** Native shadow equivalents. */
 export const GlossyShadow = {
-  card: { shadowColor: '#17232D', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.07, shadowRadius: 18, elevation: 3 },
-  glow: { shadowColor: '#FF7900', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 14, elevation: 6 },
+  card: { shadowColor: '#075B25', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.09, shadowRadius: 18, elevation: 3 },
+  glow: { shadowColor: '#087B2E', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 14, elevation: 6 },
 } as const;

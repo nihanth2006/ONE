@@ -128,7 +128,7 @@ export default function NewBatchDetailsScreen() {
               <FrostedBackdrop intensity={28} variant="elevated" highlightOpacity={0.26} />
               <View style={styles.rowBetween}>
                 <View style={styles.confirmedPill}>
-                  <Ionicons name="checkmark-circle" size={16} color="#FFF4EA" />
+                  <Ionicons name="checkmark-circle" size={16} color="#F1FBEA" />
                   <Text style={styles.confirmedText}>Batch Confirmed & Started</Text>
                 </View>
                 <StatusBadge label={statusLabel.replace(/_/g, ' ')} tone="green" />
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   heroCard: {
     backgroundColor: Burgundy.glassElevated,
     borderWidth: 1.5,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     borderRadius: Radii.xl,
     padding: 18,
     gap: 8,
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
     ...Shadows.card,
   },
   confirmedPill: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  confirmedText: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#FFF4EA' },
+  confirmedText: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#F1FBEA' },
   batchCode: { fontFamily: Fonts.sansBold, fontSize: 14, color: Burgundy.goldLight, letterSpacing: 0.5 },
   productTitle: { fontFamily: Fonts.serif, fontSize: 22, color: Burgundy.cream },
   title: { fontFamily: Fonts.serif, fontSize: 19, color: Burgundy.cream },
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 208, 166, 0.12)',
+    borderBottomColor: 'rgba(191, 227, 178, 0.12)',
     gap: 12,
   },
   detailLabel: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted },

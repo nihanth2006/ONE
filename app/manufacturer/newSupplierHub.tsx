@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: Burgundy.redText,
-    backgroundColor: 'rgba(255, 121, 0, 0.35)',
+    backgroundColor: 'rgba(8, 123, 46, 0.35)',
   },
   errorText: { flex: 1, fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.cream },
   filterCard: {
@@ -564,7 +564,7 @@ const styles = StyleSheet.create({
   },
   stockLeftNoticeSoldOut: {
     borderColor: Burgundy.redText,
-    backgroundColor: 'rgba(255, 121, 0, 0.28)',
+    backgroundColor: 'rgba(8, 123, 46, 0.28)',
   },
   stockLeftNoticeText: {
     flex: 1,

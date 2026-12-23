@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   code: { fontFamily: Fonts.sansBold, fontSize: 14, color: Burgundy.goldLight },
   name: { fontFamily: Fonts.serif, fontSize: 17, color: Burgundy.cream },
   meta: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.cream },
-  block: { gap: 4, padding: 10, borderRadius: Radii.md, borderWidth: 1, borderColor: '#FF7900', backgroundColor: 'rgba(255,121,0,0.08)' },
-  blockTitle: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#B84F00' },
+  block: { gap: 4, padding: 10, borderRadius: Radii.md, borderWidth: 1, borderColor: '#087B2E', backgroundColor: 'rgba(8, 123, 46,0.08)' },
+  blockTitle: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#075B25' },
   blockItem: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.cream },
 });

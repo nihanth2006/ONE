@@ -5,35 +5,35 @@ import { Platform, StyleSheet } from 'react-native';
  */
 export const CustomerRoyalPalette = {
   // Primary palette (legacy names; values are the glossy white & orange theme)
-  deepEmerald: '#FF7900',
-  royalForest: '#FF7900',
-  richLeaf: '#FF7900',
-  royalGold: '#FF7900',
-  brightGold: '#FFE4CC',
+  deepEmerald: '#087B2E',
+  royalForest: '#087B2E',
+  richLeaf: '#087B2E',
+  royalGold: '#087B2E',
+  brightGold: '#DDF5D0',
   warmCream: '#FFFFFF',
   ivoryWhite: '#FFFFFF',
-  darkText: '#17232D',
+  darkText: '#173B22',
 
   // Borders & accents
-  goldBorder: '#EAEAEA',
-  goldBorderLight: 'rgba(255, 121, 0, 0.35)',
+  goldBorder: '#D5EBCB',
+  goldBorderLight: 'rgba(8, 123, 46, 0.35)',
   goldBorderSubtle: 'rgba(234, 234, 234, 0.9)',
-  goldBorderRich: '#FF7900',
-  goldHighlight: '#F8F9FA',
-  goldGlow: 'rgba(255, 121, 0, 0.28)',
+  goldBorderRich: '#087B2E',
+  goldHighlight: '#F1FBEA',
+  goldGlow: 'rgba(8, 123, 46, 0.28)',
 
   // Badges & actions (no blue / purple / red / green)
-  notificationPurple: '#FF7900',
-  cartBlue: '#FF7900',
-  dangerRed: '#17232D',
-  dangerRedBg: '#F8F9FA',
-  dangerRedBorder: '#FF7900',
-  successGreen: '#FF7900',
-  successGreenBg: '#F8F9FA',
-  amberWarning: '#FF7900',
-  amberBg: '#F8F9FA',
-  textMuted: '#64748B',
-  textSecondary: '#64748B',
+  notificationPurple: '#087B2E',
+  cartBlue: '#087B2E',
+  dangerRed: '#173B22',
+  dangerRedBg: '#F1FBEA',
+  dangerRedBorder: '#087B2E',
+  successGreen: '#087B2E',
+  successGreenBg: '#F1FBEA',
+  amberWarning: '#087B2E',
+  amberBg: '#F1FBEA',
+  textMuted: '#4F6A57',
+  textSecondary: '#4F6A57',
 } as const;
 
 export const CustomerRoyalStyles = StyleSheet.create({
@@ -45,7 +45,7 @@ export const CustomerRoyalStyles = StyleSheet.create({
     borderColor: CustomerRoyalPalette.goldBorder,
     ...Platform.select({
       web: {
-        boxShadow: '0 4px 16px rgba(255, 121, 0, 0.08), 0 1px 3px rgba(255, 121, 0, 0.15)',
+        boxShadow: '0 4px 16px rgba(8, 123, 46, 0.08), 0 1px 3px rgba(8, 123, 46, 0.15)',
       } as any,
       default: {
         shadowColor: CustomerRoyalPalette.royalForest,
@@ -65,7 +65,7 @@ export const CustomerRoyalStyles = StyleSheet.create({
     borderColor: CustomerRoyalPalette.goldBorder,
     ...Platform.select({
       web: {
-        boxShadow: '0 8px 24px rgba(255, 121, 0, 0.22), inset 0 1px 1px rgba(255, 121, 0, 0.35)',
+        boxShadow: '0 8px 24px rgba(8, 123, 46, 0.22), inset 0 1px 1px rgba(8, 123, 46, 0.35)',
       } as any,
       default: {
         shadowColor: '#000000',

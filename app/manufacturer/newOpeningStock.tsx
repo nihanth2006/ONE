@@ -50,17 +50,17 @@ export default function NewOpeningStockScreen() {
           <View style={styles.card}><FrostedBackdrop />
             <Text style={styles.h}>Record counted stock</Text>
             <Text style={styles.hint}>Enter only physically counted stock. Leave the unit cost empty if the purchase price is not known — it is stored as missing, never as zero.</Text>
-            <TextInput value={q} onChangeText={setQ} placeholder="Search ingredient" placeholderTextColor="#64748B" style={styles.input} />
+            <TextInput value={q} onChangeText={setQ} placeholder="Search ingredient" placeholderTextColor="#4F6A57" style={styles.input} />
             {matches.map((i) => (
               <Pressable key={i.materialKey} onPress={() => { setSel(i.materialKey); setQ(i.materialName); }}><Text style={[styles.link, sel === i.materialKey && { textDecorationLine: 'underline' }]}>{i.materialName} ({i.unit})</Text></Pressable>
             ))}
             {chosen ? <Text style={styles.val}>Selected: {chosen.materialName} — quantity in {chosen.unit}</Text> : null}
-            <TextInput value={qty} onChangeText={setQty} placeholder="Counted quantity" keyboardType="decimal-pad" placeholderTextColor="#64748B" style={styles.input} />
-            <TextInput value={cost} onChangeText={setCost} placeholder="Unit cost ₹ (optional)" keyboardType="decimal-pad" placeholderTextColor="#64748B" style={styles.input} />
-            <TextInput value={expiry} onChangeText={setExpiry} placeholder="Expiry date YYYY-MM-DD (optional)" placeholderTextColor="#64748B" style={styles.input} />
-            <TextInput value={loc} onChangeText={setLoc} placeholder="Storage location (optional)" placeholderTextColor="#64748B" style={styles.input} />
-            <TextInput value={supplier} onChangeText={setSupplier} placeholder="Supplier name (optional)" placeholderTextColor="#64748B" style={styles.input} />
-            <TextInput value={evidence} onChangeText={setEvidence} placeholder="Count evidence: sheet ref, date, counted by (min 10 chars)" placeholderTextColor="#64748B" style={styles.input} />
+            <TextInput value={qty} onChangeText={setQty} placeholder="Counted quantity" keyboardType="decimal-pad" placeholderTextColor="#4F6A57" style={styles.input} />
+            <TextInput value={cost} onChangeText={setCost} placeholder="Unit cost ₹ (optional)" keyboardType="decimal-pad" placeholderTextColor="#4F6A57" style={styles.input} />
+            <TextInput value={expiry} onChangeText={setExpiry} placeholder="Expiry date YYYY-MM-DD (optional)" placeholderTextColor="#4F6A57" style={styles.input} />
+            <TextInput value={loc} onChangeText={setLoc} placeholder="Storage location (optional)" placeholderTextColor="#4F6A57" style={styles.input} />
+            <TextInput value={supplier} onChangeText={setSupplier} placeholder="Supplier name (optional)" placeholderTextColor="#4F6A57" style={styles.input} />
+            <TextInput value={evidence} onChangeText={setEvidence} placeholder="Count evidence: sheet ref, date, counted by (min 10 chars)" placeholderTextColor="#4F6A57" style={styles.input} />
             <Button title="Record opening stock" onPress={submit} loading={saving} fullWidth />
           </View>
         ) : null}
@@ -78,5 +78,5 @@ const styles = StyleSheet.create({
   hint: { fontFamily: Fonts.sans, fontSize: 11, color: Burgundy.creamMuted },
   val: { fontFamily: Fonts.sansSemiBold, fontSize: 13, color: Burgundy.cream },
   link: { fontFamily: Fonts.sans, fontSize: 13, color: Burgundy.cream, paddingVertical: 4 },
-  input: { backgroundColor: '#fff', borderRadius: Radii.lg, paddingHorizontal: 12, paddingVertical: 10, fontFamily: Fonts.sans, fontSize: 14, color: '#17232D' },
+  input: { backgroundColor: '#fff', borderRadius: Radii.lg, paddingHorizontal: 12, paddingVertical: 10, fontFamily: Fonts.sans, fontSize: 14, color: '#173B22' },
 });

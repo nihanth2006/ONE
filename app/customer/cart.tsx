@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
     fontSize: 8.5,
   },
   comboSavingsBadge: {
-    color: '#B84F00',
+    color: '#075B25',
     backgroundColor: CustomerRoyalPalette.warmCream,
     borderWidth: 1,
     borderColor: CustomerRoyalPalette.goldBorder,
@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     textDecorationLine: 'line-through',
   },
-  comboOfferPrice: { color: '#B84F00', fontFamily: Fonts.sansBold, fontSize: 14.5 },
+  comboOfferPrice: { color: '#075B25', fontFamily: Fonts.sansBold, fontSize: 14.5 },
   comboCartActions: {
     alignItems: 'flex-end',
     justifyContent: 'space-between',
@@ -532,7 +532,7 @@ const styles = StyleSheet.create({
   },
   stepBtn: { width: 28, height: '100%', alignItems: 'center', justifyContent: 'center' },
   stepSymbol: { fontFamily: Fonts.sansBold, fontSize: 15, color: CustomerRoyalPalette.darkText },
-  qtyText: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#B84F00', minWidth: 18, textAlign: 'center' },
+  qtyText: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#075B25', minWidth: 18, textAlign: 'center' },
   couponLine: {
     height: 56,
     borderRadius: 16,
@@ -558,7 +558,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  couponPct: { fontFamily: Fonts.sansBold, fontSize: 14, color: '#B84F00' },
+  couponPct: { fontFamily: Fonts.sansBold, fontSize: 14, color: '#075B25' },
   couponText: { flex: 1, fontFamily: Fonts.sansBold, fontSize: 12, color: CustomerRoyalPalette.darkText },
   promoBox: { flexDirection: 'row', gap: 8, paddingVertical: 10 },
   promoInput: {
@@ -589,7 +589,7 @@ const styles = StyleSheet.create({
   priceRow: { flexDirection: 'row', justifyContent: 'space-between' },
   priceLabel: { fontFamily: Fonts.sans, fontSize: 12, color: CustomerRoyalPalette.textMuted },
   priceValue: { fontFamily: Fonts.sansBold, fontSize: 12, color: CustomerRoyalPalette.darkText },
-  greenText: { color: '#B84F00' },
+  greenText: { color: '#075B25' },
   totalRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   totalLabel: { fontFamily: Fonts.sansBold, fontSize: 13, color: CustomerRoyalPalette.darkText },
-  totalValue: { fontFamily: Fonts.serif, fontSize: 21, color: '#B84F00' },
+  totalValue: { fontFamily: Fonts.serif, fontSize: 21, color: '#075B25' },
   footer: {
     position: 'absolute',
     left: 0,
@@ -608,7 +608,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1.5,
-    borderTopColor: '#FFD0A6',
+    borderTopColor: '#BFE3B2',
     paddingHorizontal: 18,
     paddingTop: 12,
     alignItems: 'center',
@@ -622,8 +622,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 16,
   },
-  footerSmall: { fontFamily: Fonts.sans, fontSize: 11, color: '#64748B'},
-  footerTotal: { fontFamily: Fonts.serif, fontSize: 21, color: '#B84F00'},
+  footerSmall: { fontFamily: Fonts.sans, fontSize: 11, color: '#4F6A57'},
+  footerTotal: { fontFamily: Fonts.serif, fontSize: 21, color: '#075B25'},
   checkoutBtn: { flex: 1 },
   outOfStockWarningCard: {
     flexDirection: 'row',
@@ -631,7 +631,7 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: BrandPalette.dangerSoft,
     borderWidth: 1.5,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     borderRadius: Radii.lg,
     padding: 13,
     marginBottom: 12,
@@ -648,7 +648,7 @@ const styles = StyleSheet.create({
     color: BrandPalette.darkText,
   },
   cartRowUnavailable: {
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     borderWidth: 1.5,
   },
   itemOutOfStockBadge: {

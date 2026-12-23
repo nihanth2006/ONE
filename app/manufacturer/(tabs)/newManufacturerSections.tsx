@@ -61,7 +61,7 @@ export default function NewManufacturerSectionsScreen() {
         </View>
 
         {overview?.source === 'unavailable' ? (
-          <View style={styles.warn}><Ionicons name="cloud-offline-outline" size={18} color="#9A4100" /><Text style={styles.warnText}>Live figures are unavailable right now. Pull down to retry; the counts below are not real data.</Text></View>
+          <View style={styles.warn}><Ionicons name="cloud-offline-outline" size={18} color="#075B25" /><Text style={styles.warnText}>Live figures are unavailable right now. Pull down to retry; the counts below are not real data.</Text></View>
         ) : null}
 
         {next ? (
@@ -109,9 +109,9 @@ const styles = StyleSheet.create({
   kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1.1, color: '#CFEFE3' },
   title: { fontFamily: Fonts.serif, fontSize: 24, color: '#FFFFFF' },
   sub: { fontFamily: Fonts.sans, fontSize: 12.5, lineHeight: 18, color: '#E6F6EF' },
-  warn: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: '#FFE4CC', borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#FF7900' },
-  warnText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: 12, color: '#9A4100' },
-  nextCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#17232D', borderRadius: 18, padding: 14 },
+  warn: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: '#DDF5D0', borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#087B2E' },
+  warnText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: 12, color: '#075B25' },
+  nextCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#173B22', borderRadius: 18, padding: 14 },
   nextKicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: '#9FE0C8' },
   nextTitle: { fontFamily: Fonts.sansBold, fontSize: 15, color: '#FFFFFF' },
   nextSub: { fontFamily: Fonts.sans, fontSize: 12, color: '#D6E2EA' },

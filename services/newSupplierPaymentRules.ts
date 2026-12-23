@@ -376,53 +376,53 @@ export function getPaymentStatusDisplay(status: SupplierPaymentStatus): {
     case 'PAID':
       return {
         label: 'PAID',
-        bg: '#FFE4CC',
-        border: '#FF7900',
-        text: '#9A4100',
+        bg: '#DDF5D0',
+        border: '#087B2E',
+        text: '#075B25',
       };
     case 'AUTHORIZED':
       return {
         label: 'Authorized',
-        bg: '#FFE4CC',
-        border: '#FF7900',
-        text: '#9A4100',
+        bg: '#DDF5D0',
+        border: '#087B2E',
+        text: '#075B25',
       };
     case 'FAILED':
       return {
         label: 'Failed',
-        bg: '#FFF4EA',
-        border: '#FF7900',
-        text: '#9A4100',
+        bg: '#F1FBEA',
+        border: '#087B2E',
+        text: '#075B25',
       };
     case 'CANCELLED':
       return {
         label: 'Cancelled',
-        bg: '#F8F9FA',
-        border: '#EAEAEA',
-        text: '#9A4100',
+        bg: '#F1FBEA',
+        border: '#D5EBCB',
+        text: '#075B25',
       };
     case 'EXPIRED':
       return {
         label: 'Expired',
-        bg: '#FFE4CC',
-        border: '#FF7900',
-        text: '#9A4100',
+        bg: '#DDF5D0',
+        border: '#087B2E',
+        text: '#075B25',
       };
     case 'REFUNDED':
       return {
         label: 'Refunded',
-        bg: '#F8F9FA',
-        border: '#64748B',
-        text: '#9A4100',
+        bg: '#F1FBEA',
+        border: '#4F6A57',
+        text: '#075B25',
       };
     case 'CREATED':
     case 'PENDING':
     default:
       return {
         label: 'Awaiting Payment',
-        bg: '#FFE4CC',
-        border: '#FF7900',
-        text: '#9A4100',
+        bg: '#DDF5D0',
+        border: '#087B2E',
+        text: '#075B25',
       };
   }
 }

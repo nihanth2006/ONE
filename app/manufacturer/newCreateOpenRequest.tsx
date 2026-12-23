@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10 },
   label: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.emeraldDeep, letterSpacing: 0.6 },
   input: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
     borderRadius: Radii.md,
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
   },

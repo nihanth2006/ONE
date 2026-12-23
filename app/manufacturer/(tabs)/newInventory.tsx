@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
     padding: 11,
     gap: 2,
     ...Platform.select({
-      web: { boxShadow: '0 3px 10px rgba(255, 121, 0, 0.06)' } as any,
+      web: { boxShadow: '0 3px 10px rgba(8, 123, 46, 0.06)' } as any,
       default: { elevation: 2 },
     }),
   },
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
   },
   segmentWrap: {
     flexDirection: 'row',
-    backgroundColor: '#FFE4CC',
+    backgroundColor: '#DDF5D0',
     borderRadius: 14,
     borderWidth: 1,
     borderColor: ManufacturerDesignTokens.goldBorderSubtle,
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 6,
     ...Platform.select({
-      web: { boxShadow: '0 3px 10px rgba(255, 121, 0, 0.06)' } as any,
+      web: { boxShadow: '0 3px 10px rgba(8, 123, 46, 0.06)' } as any,
       default: { elevation: 2 },
     }),
   },
@@ -623,13 +623,13 @@ const styles = StyleSheet.create({
   lotLoc: {
     fontFamily: Fonts.sansMedium,
     fontSize: 11.5,
-    color: '#B84F00',
+    color: '#075B25',
   },
   lotFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopWidth: 1,
-    borderTopColor: '#FFD0A6',
+    borderTopColor: '#BFE3B2',
     paddingTop: 8,
     marginTop: 4,
   },
@@ -641,12 +641,12 @@ const styles = StyleSheet.create({
   footValGreen: {
     fontFamily: Fonts.sansBold,
     fontSize: 13.5,
-    color: '#B84F00',
+    color: '#075B25',
   },
   footValGold: {
     fontFamily: Fonts.sansBold,
     fontSize: 13.5,
-    color: '#B84F00',
+    color: '#075B25',
   },
   footValMuted: {
     fontFamily: Fonts.sansBold,

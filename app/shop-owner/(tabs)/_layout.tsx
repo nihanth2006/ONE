@@ -1,6 +1,5 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { BottomTabBar } from '@/components/navigation/BottomTabBar';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function ShopOwnerTabsLayout() {
@@ -10,19 +9,7 @@ export default function ShopOwnerTabsLayout() {
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
-      tabBar={(props) => (
-        <BottomTabBar
-          {...props}
-          iconMap={{
-            index: { icon: 'home-outline', activeIcon: 'home' },
-            'newIncomingRequests': { icon: 'notifications-outline', activeIcon: 'notifications', badgeCount: pendingRequests },
-            'newRequestPickles': { icon: 'add-circle-outline', activeIcon: 'add-circle' },
-            'newPurchaseBills': { icon: 'receipt-outline', activeIcon: 'receipt' },
-            'newMyOrders': { icon: 'cart-outline', activeIcon: 'cart' },
-            'newMyShop': { icon: 'storefront-outline', activeIcon: 'storefront' },
-          }}
-        />
-      )}
+      tabBar={() => null}
     >
       <Tabs.Screen name="index" options={{ title: 'Home' }} />
       <Tabs.Screen name="newIncomingRequests" options={{ title: 'Requests' }} />

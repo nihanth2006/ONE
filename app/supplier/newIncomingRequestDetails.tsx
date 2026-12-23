@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
   field: { gap: 4 },
   label: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.emeraldDeep, letterSpacing: 0.6 },
   input: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
     borderRadius: Radii.md,

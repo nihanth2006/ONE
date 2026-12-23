@@ -34,8 +34,8 @@ export const GLASS_PALETTE = {
 } as const;
 
 export const GLASS_GRADIENTS = {
-  lightCard: ['rgba(255, 255, 255, 0.92)', 'rgba(255, 255, 255, 0.84)', 'rgba(255, 244, 234, 0.70)'] as const,
-  elevatedCard: ['rgba(255, 255, 255, 0.95)', 'rgba(255, 255, 255, 0.88)', 'rgba(255, 244, 234, 0.74)'] as const,
+  lightCard: ['rgba(255, 255, 255, 0.92)', 'rgba(255, 255, 255, 0.84)', 'rgba(241, 251, 234, 0.70)'] as const,
+  elevatedCard: ['rgba(255, 255, 255, 0.95)', 'rgba(255, 255, 255, 0.88)', 'rgba(241, 251, 234, 0.74)'] as const,
   darkForestHeader: GlossyGradients.header,
   primaryButton: GlossyGradients.primaryButton,
   darkForestButton: GlossyGradients.primaryButton,
@@ -53,7 +53,7 @@ export const UltraGlass = {
       ? ({
           backdropFilter: `blur(${blurPx}px)`,
           WebkitBackdropFilter: `blur(${blurPx}px)`,
-          boxShadow: '0 4px 16px rgba(23, 35, 45, 0.06)',
+          boxShadow: '0 4px 16px rgba(7, 91, 37, 0.06)',
           transition: 'transform 160ms ease, box-shadow 180ms ease, border-color 180ms ease',
         } as any)
       : undefined,
@@ -63,7 +63,7 @@ export const UltraGlass = {
       ? ({
           backdropFilter: `blur(${blurPx}px)`,
           WebkitBackdropFilter: `blur(${blurPx}px)`,
-          boxShadow: '0 8px 24px rgba(23, 35, 45, 0.08)',
+          boxShadow: '0 8px 24px rgba(7, 91, 37, 0.08)',
           transition: 'transform 160ms ease, box-shadow 180ms ease, border-color 180ms ease',
         } as any)
       : undefined,
@@ -71,7 +71,7 @@ export const UltraGlass = {
   darkForest: (_blurPx = 14) =>
     isWeb
       ? ({
-          boxShadow: '0 4px 14px rgba(255, 121, 0, 0.22)',
+          boxShadow: '0 4px 14px rgba(8, 123, 46, 0.22)',
           transition: 'transform 160ms ease, box-shadow 180ms ease',
         } as any)
       : undefined,
@@ -79,14 +79,14 @@ export const UltraGlass = {
   capsule: (_blurPx = 18) =>
     isWeb
       ? ({
-          boxShadow: '0 10px 26px rgba(23, 35, 45, 0.12)',
+          boxShadow: '0 10px 26px rgba(7, 91, 37, 0.12)',
         } as any)
       : undefined,
 
   activeNavPill: () =>
     isWeb
       ? ({
-          boxShadow: '0 2px 8px rgba(23, 35, 45, 0.10)',
+          boxShadow: '0 2px 8px rgba(7, 91, 37, 0.10)',
         } as any)
       : undefined,
 
@@ -95,7 +95,7 @@ export const UltraGlass = {
       ? ({
           backdropFilter: `blur(${blurPx}px)`,
           WebkitBackdropFilter: `blur(${blurPx}px)`,
-          boxShadow: '0 2px 10px rgba(23, 35, 45, 0.05)',
+          boxShadow: '0 2px 10px rgba(7, 91, 37, 0.05)',
           transition: 'border-color 160ms ease, box-shadow 180ms ease',
         } as any)
       : undefined,
@@ -103,7 +103,7 @@ export const UltraGlass = {
   buttonPrimary: (_radiusOrBlur?: number) =>
     isWeb
       ? ({
-          boxShadow: '0 6px 18px rgba(255, 121, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+          boxShadow: '0 6px 18px rgba(8, 123, 46, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
           transition: 'transform 140ms ease, box-shadow 180ms ease',
         } as any)
       : undefined,
@@ -111,7 +111,7 @@ export const UltraGlass = {
   buttonSecondary: (_radiusOrBlur?: number) =>
     isWeb
       ? ({
-          boxShadow: '0 2px 8px rgba(23, 35, 45, 0.06)',
+          boxShadow: '0 2px 8px rgba(7, 91, 37, 0.06)',
           transition: 'transform 140ms ease, box-shadow 180ms ease',
         } as any)
       : undefined,
@@ -128,7 +128,7 @@ export const UltraGlass = {
     isWeb
       ? ({
           boxShadow:
-            '0 0 0 2px #FFFFFF, 0 0 22px rgba(255, 121, 0, 0.45), 0 4px 12px rgba(23, 35, 45, 0.14)',
+            '0 0 0 2px #FFFFFF, 0 0 22px rgba(8, 123, 46, 0.45), 0 4px 12px rgba(7, 91, 37, 0.14)',
         } as any)
       : undefined,
 } as const;

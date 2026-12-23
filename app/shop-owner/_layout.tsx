@@ -1,8 +1,11 @@
+import { View } from 'react-native';
 import { Stack } from 'expo-router';
+import NewRoleNavigationOverlay from '@/components/navigation/newRoleNavigationOverlay';
 import { Colors } from '@/constants/theme';
 
 export default function ShopOwnerLayout() {
   return (
+    <View style={{ flex: 1 }}>
     <Stack
       screenOptions={{
         headerShown: false,
@@ -16,5 +19,7 @@ export default function ShopOwnerLayout() {
       <Stack.Screen name="newPurchaseBills" />
       <Stack.Screen name="newMyOrders" />
     </Stack>
+    <NewRoleNavigationOverlay role="shop_owner" />
+    </View>
   );
 }

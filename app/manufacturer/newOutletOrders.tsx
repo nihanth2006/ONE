@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   shopName: { fontFamily: Fonts.serif, fontSize: 16, color: Burgundy.cream },
   ownerText: { fontFamily: Fonts.sansSemiBold, fontSize: 12, color: Burgundy.goldLight },
   addressText: { fontFamily: Fonts.sans, fontSize: 11.5, color: Burgundy.creamMuted },
-  backdrop: { flex: 1, backgroundColor: 'rgba(255, 121, 0, 0.56)', justifyContent: 'flex-end', alignItems: 'center' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(8, 123, 46, 0.56)', justifyContent: 'flex-end', alignItems: 'center' },
   sheet: {
     width: '100%',
     maxWidth: 460,
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
     borderTopWidth: 2,
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,

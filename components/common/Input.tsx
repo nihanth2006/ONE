@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   fieldBox: {
     minHeight: 46,
     borderWidth: 1,
-    borderColor: '#EAEAEA',
+    borderColor: '#D5EBCB',
     borderRadius: Radii.md,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 13,
@@ -108,12 +108,12 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   fieldFocused: {
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
     backgroundColor: '#FFFFFF',
-    ...(typeof document !== 'undefined' ? ({ boxShadow: '0 0 0 3px rgba(255, 121, 0, 0.20)' } as any) : null),
+    ...(typeof document !== 'undefined' ? ({ boxShadow: '0 0 0 3px rgba(8, 123, 46, 0.20)' } as any) : null),
   },
   fieldError: {
-    borderColor: '#17232D',
+    borderColor: '#173B22',
     borderWidth: 1.5,
   },
   input: {

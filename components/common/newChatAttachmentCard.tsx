@@ -105,14 +105,14 @@ export function NewChatImageBubble({
       >
         {loadingUrl ? (
           <View style={styles.imagePlaceholder}>
-            <ActivityIndicator size="small" color="#17232D" />
+            <ActivityIndicator size="small" color="#173B22" />
             <Text style={styles.placeholderText}>Loading secure image...</Text>
           </View>
         ) : signedUrl ? (
           <Image source={{ uri: signedUrl }} style={styles.imageThumb} resizeMode="cover" />
         ) : (
           <View style={styles.imagePlaceholder}>
-            <Ionicons name="image-outline" size={24} color="#64748B" />
+            <Ionicons name="image-outline" size={24} color="#4F6A57" />
             <Text style={styles.placeholderText}>{loadError || 'Image unavailable'}</Text>
           </View>
         )}
@@ -142,7 +142,7 @@ export function NewChatImageBubble({
             <Ionicons
               name={downloading ? 'hourglass-outline' : 'download-outline'}
               size={14}
-              color={isMe ? '#EAEAEA' : '#FF7900'}
+              color={isMe ? '#D5EBCB' : '#087B2E'}
             />
           </Pressable>
         )}
@@ -271,7 +271,7 @@ export function NewChatPdfCard({
     <View style={[styles.pdfCard, compact && styles.pdfCardCompact]}>
       <View style={styles.pdfRow}>
         <View style={styles.pdfIconBox}>
-          <Ionicons name="document-text" size={compact ? 18 : 22} color="#B84F00" />
+          <Ionicons name="document-text" size={compact ? 18 : 22} color="#075B25" />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.pdfTitle} numberOfLines={1}>
@@ -312,9 +312,9 @@ export function NewChatPdfCard({
             accessibilityLabel={`Download ${displayName}`}
           >
             {busyAction === 'download' ? (
-              <ActivityIndicator size="small" color="#17232D" />
+              <ActivityIndicator size="small" color="#173B22" />
             ) : (
-              <Ionicons name="download-outline" size={14} color="#17232D" />
+              <Ionicons name="download-outline" size={14} color="#173B22" />
             )}
             <Text style={styles.pdfDownloadBtnText}>Download</Text>
           </Pressable>
@@ -361,12 +361,12 @@ export function NewChatPdfCard({
                     width: '100%',
                     height: '100%',
                     border: 'none',
-                    backgroundColor: '#F8F9FA',
+                    backgroundColor: '#F1FBEA',
                   },
                 })
               ) : (
                 <View style={styles.imagePlaceholder}>
-                  <Ionicons name="document-text-outline" size={36} color="#17232D" />
+                  <Ionicons name="document-text-outline" size={36} color="#173B22" />
                   <Text style={styles.placeholderText}>
                     Tap Save above to download this PDF document.
                   </Text>
@@ -397,7 +397,7 @@ export function NewStagedAttachmentBar({
         <Image source={{ uri: file.previewUrl }} style={styles.stagedThumb} resizeMode="cover" />
       ) : (
         <View style={styles.stagedPdfIcon}>
-          <Ionicons name="document-text" size={20} color="#B84F00" />
+          <Ionicons name="document-text" size={20} color="#075B25" />
         </View>
       )}
       <View style={{ flex: 1 }}>
@@ -412,7 +412,7 @@ export function NewStagedAttachmentBar({
         </Text>
       </View>
       {uploading ? (
-        <ActivityIndicator size="small" color="#17232D" />
+        <ActivityIndicator size="small" color="#173B22" />
       ) : (
         <Pressable
           onPress={onCancel}
@@ -420,7 +420,7 @@ export function NewStagedAttachmentBar({
           accessibilityRole="button"
           accessibilityLabel="Remove staged attachment"
         >
-          <Ionicons name="close" size={18} color="#17232D" />
+          <Ionicons name="close" size={18} color="#173B22" />
         </Pressable>
       )}
     </View>
@@ -436,9 +436,9 @@ const styles = StyleSheet.create({
     height: 168,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: 'rgba(255, 121, 0, 0.5)',
+    borderColor: 'rgba(8, 123, 46, 0.5)',
     position: 'relative',
   },
   imageThumb: {
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
   placeholderText: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#64748B',
+    color: '#4F6A57',
     textAlign: 'center',
   },
   zoomHintBadge: {
@@ -473,7 +473,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 13,
     lineHeight: 18,
-    color: '#17232D',
+    color: '#173B22',
   },
   captionTextMe: {
     color: '#FFFFFF',
@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.sans,
     fontSize: 10,
-    color: '#64748B',
+    color: '#4F6A57',
   },
   fileNameSmallMe: {
     color: '#FFFFFF',
@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
   },
   lightboxBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(23, 35, 45, 0.94)',
+    backgroundColor: 'rgba(7, 91, 37, 0.94)',
   },
   lightboxTopBar: {
     flexDirection: 'row',
@@ -528,9 +528,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#087B2E',
     borderWidth: 1,
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: Radii.pill,
@@ -559,9 +559,9 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   pdfCard: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1.2,
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
     borderRadius: 12,
     padding: 10,
     gap: 8,
@@ -580,36 +580,36 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 10,
-    backgroundColor: '#FFF4EA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     alignItems: 'center',
     justifyContent: 'center',
   },
   pdfTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#17232D',
+    color: '#173B22',
   },
   pdfSub: {
     fontFamily: Fonts.sans,
     fontSize: 10,
-    color: '#64748B',
+    color: '#4F6A57',
     marginTop: 1,
   },
   pdfCaption: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#17232D',
+    color: '#173B22',
     lineHeight: 17,
   },
   pdfCaptionStrong: {
-    color: '#17232D',
+    color: '#173B22',
   },
   errorSmall: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#B84F00',
+    color: '#075B25',
   },
   pdfActions: {
     flexDirection: 'row',
@@ -621,7 +621,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#087B2E',
     borderRadius: 9,
     paddingVertical: 8,
     minHeight: 36,
@@ -637,9 +637,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#E56A00',
+    borderColor: '#075B25',
     borderRadius: 9,
     paddingVertical: 8,
     minHeight: 36,
@@ -647,12 +647,12 @@ const styles = StyleSheet.create({
   pdfDownloadBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#17232D',
+    color: '#173B22',
   },
   pressed: { opacity: 0.85 },
   pdfModalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(23, 35, 45, 0.72)',
+    backgroundColor: 'rgba(7, 91, 37, 0.72)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 14,
@@ -665,17 +665,17 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     overflow: 'hidden',
     borderWidth: 1.5,
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
   },
   pdfModalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#087B2E',
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderBottomWidth: 1.5,
-    borderBottomColor: '#FF7900',
+    borderBottomColor: '#087B2E',
   },
   pdfModalTitle: {
     fontFamily: Fonts.sansBold,
@@ -691,9 +691,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#087B2E',
     borderWidth: 1,
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: Radii.pill,
@@ -708,15 +708,15 @@ const styles = StyleSheet.create({
   },
   pdfModalBody: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
   },
   stagedBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1.2,
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
     borderRadius: 14,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -729,13 +729,13 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
   },
   stagedPdfIcon: {
     width: 44,
     height: 44,
     borderRadius: 10,
-    backgroundColor: '#FFF4EA',
+    backgroundColor: '#F1FBEA',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -743,23 +743,23 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9,
     letterSpacing: 0.7,
-    color: '#17232D',
+    color: '#173B22',
   },
   stagedName: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#17232D',
+    color: '#173B22',
   },
   stagedSize: {
     fontFamily: Fonts.sans,
     fontSize: 10,
-    color: '#64748B',
+    color: '#4F6A57',
   },
   stagedCancelBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     alignItems: 'center',
     justifyContent: 'center',
   },

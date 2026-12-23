@@ -110,7 +110,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={hasOrangeLabel ? '#B84F00' : hasDarkLabel ? BrandPalette.darkText : '#FFFFFF'}
+          color={hasOrangeLabel ? '#075B25' : hasDarkLabel ? BrandPalette.darkText : '#FFFFFF'}
         />
       ) : (
         <>
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     paddingHorizontal: 18,
     borderWidth: 1,
-    borderColor: '#EAEAEA',
+    borderColor: '#D5EBCB',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -163,23 +163,23 @@ const styles = StyleSheet.create({
   },
   secondary: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
   },
   ghost: {
-    backgroundColor: '#F8F9FA',
-    borderColor: '#EAEAEA',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#D5EBCB',
   },
   danger: {
-    backgroundColor: '#17232D',
-    borderColor: '#17232D',
+    backgroundColor: '#173B22',
+    borderColor: '#173B22',
   },
   turmeric: {
-    backgroundColor: '#FFF4EA',
-    borderColor: '#FFD0A6',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#BFE3B2',
   },
   chilli: {
-    backgroundColor: '#FF7900',
-    borderColor: '#E56A00',
+    backgroundColor: '#087B2E',
+    borderColor: '#075B25',
   },
   fullWidth: {
     width: '100%',
@@ -209,6 +209,6 @@ const styles = StyleSheet.create({
     color: BrandPalette.darkText,
   },
   labelOrange: {
-    color: '#B84F00',
+    color: '#075B25',
   },
 });

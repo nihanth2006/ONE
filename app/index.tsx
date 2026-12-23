@@ -79,7 +79,7 @@ export default function EntryIndex() {
       <View
         style={{
           flex: 1,
-          backgroundColor: '#F8F9FA',
+          backgroundColor: '#F1FBEA',
           alignItems: 'center',
           justifyContent: 'center',
         }}

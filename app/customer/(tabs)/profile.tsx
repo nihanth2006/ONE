@@ -206,7 +206,7 @@ export default function CustomerProfileScreen() {
           <Text style={styles.sub}>
             {customerUser?.email
               ? `${customerUser.email} • ${accountRoleLabel}`
-              : `${accountRoleLabel} • Banjara Hills, Hyderabad`}
+              : accountRoleLabel}
           </Text>
         </View>
 
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -415,9 +415,9 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -426,7 +426,7 @@ const styles = StyleSheet.create({
   menuSub: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textMuted },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(23, 35, 45, 0.56)',
+    backgroundColor: 'rgba(7, 91, 37, 0.56)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     borderWidth: 1,
-    borderColor: '#EAEAEA',
+    borderColor: '#D5EBCB',
     overflow: 'hidden',
   },
   modalTitle: {
@@ -477,9 +477,9 @@ const styles = StyleSheet.create({
     width: '100%',
     minHeight: 42,
     borderRadius: Radii.pill,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -511,8 +511,8 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255, 121, 0, 0.35)',
-    backgroundColor: '#F8F9FA',
+    borderColor: 'rgba(8, 123, 46, 0.35)',
+    backgroundColor: '#F1FBEA',
     ...WebGlassStyle.capsule(Radii.pill),
   },
   signOutText: {

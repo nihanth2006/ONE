@@ -15,10 +15,10 @@ export const CustomerThemePalette = {
   elevatedSurface: 'rgba(255, 255, 255, 0.90)',
   sectionSurface: 'rgba(248, 249, 250, 0.86)',
   warmBorder: 'rgba(234, 234, 234, 0.90)',
-  warmBorderStrong: '#EAEAEA',
+  warmBorderStrong: '#D5EBCB',
   leafGreen: BrandPalette.emerald,
   tomatoRed: BrandPalette.danger,
-  carrotOrange: '#FF7900',
+  carrotOrange: '#087B2E',
   ink: BrandPalette.darkText,
   inkMuted: BrandPalette.textMuted,
 } as const;

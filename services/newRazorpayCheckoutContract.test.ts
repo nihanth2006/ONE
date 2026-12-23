@@ -30,7 +30,7 @@ test('buildRazorpayCheckoutOptions constructs native SDK payload with brand oran
       contact: '+919876543210',
     },
     theme: {
-      color: '#FF7900',
+      color: '#087B2E',
     },
   });
 });

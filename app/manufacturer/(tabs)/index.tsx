@@ -129,7 +129,7 @@ export default function ManufacturerDashboardScreen() {
             style={({ pressed }) => [styles.adminBanner, pressed && styles.pressed]}
           >
             <View style={styles.adminIconWrap}>
-              <Ionicons name="shield-checkmark" size={19} color="#B84F00" />
+              <Ionicons name="shield-checkmark" size={19} color="#075B25" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.adminBannerTitle}>Admin Manufacturer Approvals</Text>
@@ -137,18 +137,18 @@ export default function ManufacturerDashboardScreen() {
                 Review pending registrations & FSSAI documents
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#B84F00" />
+            <Ionicons name="chevron-forward" size={18} color="#075B25" />
           </Pressable>
         )}
 
         {fulfilledReqs.length > 0 && (
           <Pressable
             onPress={() => router.push('/manufacturer/newPurchaseOrders')}
-            style={({ pressed }) => [styles.adminBanner, { backgroundColor: '#FF7900', borderColor: '#FF7900' }, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.adminBanner, { backgroundColor: '#087B2E', borderColor: '#087B2E' }, pressed && styles.pressed]}
             testID="supplier-fulfilled-banner"
           >
             <View style={styles.adminIconWrap}>
-              <Ionicons name="checkmark-done-circle" size={19} color="#B84F00" />
+              <Ionicons name="checkmark-done-circle" size={19} color="#075B25" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.adminBannerTitle}>Supplier Fulfilled Requests ({fulfilledReqs.length})</Text>
@@ -156,7 +156,7 @@ export default function ManufacturerDashboardScreen() {
                 {fulfilledReqs[0].ingredientName} ({fulfilledReqs[0].requiredQuantityKg} kg) marked fulfilled by {fulfilledReqs[0].supplierBusinessName}. Tap to create PO →
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#B84F00" />
+            <Ionicons name="chevron-forward" size={18} color="#075B25" />
           </Pressable>
         )}
 
@@ -240,7 +240,7 @@ export default function ManufacturerDashboardScreen() {
               <Pressable key={sec.id} onPress={() => router.push(sec.route as any)} style={({ pressed }) => [styles.quickStepChip, pressed && styles.pressed]}>
                 <View style={styles.quickStepNumBadge}><Text style={styles.quickStepNumText}>{sec.number}</Text></View>
                 <Text style={styles.quickStepTitle} numberOfLines={1}>{sec.short}</Text>
-                <Text style={[styles.quickStepStatus, { color: sec.needsAction ? '#9A4100' : '#64748B' }]} numberOfLines={1}>{sec.count} · {sec.needsAction ? 'action' : 'ok'}</Text>
+                <Text style={[styles.quickStepStatus, { color: sec.needsAction ? '#075B25' : '#4F6A57' }]} numberOfLines={1}>{sec.count} · {sec.needsAction ? 'action' : 'ok'}</Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingVertical: 14,
     ...Platform.select({
-      web: { boxShadow: '0 6px 18px rgba(255, 121, 0, 0.22)' } as any,
+      web: { boxShadow: '0 6px 18px rgba(8, 123, 46, 0.22)' } as any,
       default: { elevation: 4 },
     }),
   },
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     padding: 15,
     gap: 12,
     ...Platform.select({
-      web: { boxShadow: '0 6px 20px rgba(255, 121, 0, 0.10)' } as any,
+      web: { boxShadow: '0 6px 20px rgba(8, 123, 46, 0.10)' } as any,
       default: { elevation: 4 },
     }),
   },
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9.5,
     letterSpacing: 0.9,
-    color: '#B84F00',
+    color: '#075B25',
   },
   continueTitle: {
     fontFamily: Fonts.serif,
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 7,
     borderRadius: 4,
-    backgroundColor: '#EAEAEA',
+    backgroundColor: '#D5EBCB',
     overflow: 'hidden',
   },
   progressFill: {
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
   sectionLinkText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#B84F00',
+    color: '#075B25',
   },
   overviewGrid: {
     flexDirection: 'row',
@@ -549,7 +549,7 @@ const styles = StyleSheet.create({
     padding: 13,
     gap: 4,
     ...Platform.select({
-      web: { boxShadow: '0 3px 10px rgba(255, 121, 0, 0.06)' } as any,
+      web: { boxShadow: '0 3px 10px rgba(8, 123, 46, 0.06)' } as any,
       default: { elevation: 2 },
     }),
   },
@@ -563,7 +563,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9.5,
     letterSpacing: 0.5,
-    color: '#B84F00',
+    color: '#075B25',
   },
   ovValue: {
     fontFamily: Fonts.serif,
@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
   progressBigPct: {
     fontFamily: Fonts.serif,
     fontSize: 22,
-    color: '#B84F00',
+    color: '#075B25',
   },
   quickStepsCard: {
     backgroundColor: ManufacturerDesignTokens.cardWhiteSurface,
@@ -666,7 +666,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 14,
-    backgroundColor: '#FFE4CC',
+    backgroundColor: '#DDF5D0',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 10,
     letterSpacing: 1,
-    color: '#B84F00',
+    color: '#075B25',
   },
   outStockTitle: {
     fontFamily: Fonts.serif,

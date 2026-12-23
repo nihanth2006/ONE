@@ -100,17 +100,17 @@ export default function NewSupplierChatInboxScreen() {
 
         {/* Search Input */}
         <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={18} color="#64748B" />
+          <Ionicons name="search-outline" size={18} color="#4F6A57" />
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder="Search manufacturer, material, or location..."
-            placeholderTextColor="#64748B"
+            placeholderTextColor="#4F6A57"
             style={styles.searchInput}
           />
           {searchQuery.length > 0 && (
             <Pressable onPress={() => setSearchQuery('')} style={styles.clearBtn}>
-              <Ionicons name="close-circle" size={18} color="#64748B" />
+              <Ionicons name="close-circle" size={18} color="#4F6A57" />
             </Pressable>
           )}
         </View>
@@ -146,12 +146,12 @@ export default function NewSupplierChatInboxScreen() {
 
         {loading ? (
           <View style={styles.centerBox}>
-            <ActivityIndicator size="small" color="#17232D" />
+            <ActivityIndicator size="small" color="#173B22" />
             <Text style={styles.loadingText}>Loading private conversations...</Text>
           </View>
         ) : filteredConversations.length === 0 ? (
           <View style={styles.emptyCard}>
-            <Ionicons name="chatbubbles-outline" size={38} color="#17232D" />
+            <Ionicons name="chatbubbles-outline" size={38} color="#173B22" />
             <Text style={styles.emptyTitle}>
               {searchQuery
                 ? 'No Matching Conversations'
@@ -205,7 +205,7 @@ export default function NewSupplierChatInboxScreen() {
                             {c.manufacturerName}
                           </Text>
                           {c.manufacturerVerified && (
-                            <Ionicons name="checkmark-circle" size={14} color="#17232D" />
+                            <Ionicons name="checkmark-circle" size={14} color="#173B22" />
                           )}
                         </View>
                         <Text style={styles.ingredientSub} numberOfLines={1}>
@@ -232,7 +232,7 @@ export default function NewSupplierChatInboxScreen() {
                     <Text style={styles.lastMsg} numberOfLines={1}>
                       {c.lastMessagePreview || c.lastMessage || 'Open negotiation thread...'}
                     </Text>
-                    <Ionicons name="chevron-forward" size={16} color="#17232D" />
+                    <Ionicons name="chevron-forward" size={16} color="#173B22" />
                   </View>
                 </Pressable>
               );
@@ -247,7 +247,7 @@ export default function NewSupplierChatInboxScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
   },
   scroll: {
     width: '100%',
@@ -259,14 +259,14 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   heroCard: {
-    backgroundColor: '#FF7900',
+    backgroundColor: '#087B2E',
     borderWidth: 1.5,
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
     borderRadius: 20,
     padding: 15,
     gap: 5,
     ...Platform.select({
-      web: { boxShadow: '0 4px 14px rgba(255, 121, 0, 0.16)' } as any,
+      web: { boxShadow: '0 4px 14px rgba(8, 123, 46, 0.16)' } as any,
       default: { elevation: 3 },
     }),
   },
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9.5,
     letterSpacing: 0.9,
-    color: '#FFF4EA',
+    color: '#F1FBEA',
   },
   heroTitle: {
     fontFamily: Fonts.serif,
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 121, 0, 0.65)',
+    borderColor: 'rgba(8, 123, 46, 0.65)',
     borderRadius: 14,
     paddingHorizontal: 12,
     minHeight: 44,
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.sans,
     fontSize: 13,
-    color: '#17232D',
+    color: '#173B22',
     paddingVertical: 8,
   },
   clearBtn: { padding: 4 },
@@ -320,16 +320,16 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255, 121, 0, 0.45)',
+    borderColor: 'rgba(8, 123, 46, 0.45)',
   },
   filterTabActive: {
-    backgroundColor: '#FF7900',
-    borderColor: '#FF7900',
+    backgroundColor: '#087B2E',
+    borderColor: '#087B2E',
   },
   filterTabText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11.5,
-    color: '#17232D',
+    color: '#173B22',
   },
   filterTabTextActive: {
     color: '#FFFFFF',
@@ -337,25 +337,25 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: Fonts.serif,
     fontSize: 17,
-    color: '#17232D',
+    color: '#173B22',
     marginTop: 2,
   },
   centerBox: { padding: 32, alignItems: 'center', gap: 8 },
-  loadingText: { fontFamily: Fonts.sans, fontSize: 12, color: '#64748B' },
+  loadingText: { fontFamily: Fonts.sans, fontSize: 12, color: '#4F6A57' },
   emptyCard: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1.4,
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
     borderRadius: 20,
     padding: 22,
     alignItems: 'center',
     gap: 10,
   },
-  emptyTitle: { fontFamily: Fonts.serif, fontSize: 18, color: '#17232D' },
+  emptyTitle: { fontFamily: Fonts.serif, fontSize: 18, color: '#173B22' },
   emptySub: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#64748B',
+    color: '#4F6A57',
     textAlign: 'center',
     lineHeight: 17,
   },
@@ -363,12 +363,12 @@ const styles = StyleSheet.create({
   convCard: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1.3,
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
     borderRadius: 18,
     padding: 13,
     gap: 9,
     ...Platform.select({
-      web: { boxShadow: '0 3px 10px rgba(255, 121, 0, 0.06)' } as any,
+      web: { boxShadow: '0 3px 10px rgba(8, 123, 46, 0.06)' } as any,
       default: { elevation: 2 },
     }),
   },
@@ -384,9 +384,9 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 12,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#087B2E',
     borderWidth: 1.5,
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -399,13 +399,13 @@ const styles = StyleSheet.create({
   partyName: {
     fontFamily: Fonts.serif,
     fontSize: 16,
-    color: '#17232D',
+    color: '#173B22',
     flexShrink: 1,
   },
   ingredientSub: {
     fontFamily: Fonts.sans,
     fontSize: 11.5,
-    color: '#64748B',
+    color: '#4F6A57',
     marginTop: 2,
   },
   rightMeta: {
@@ -415,23 +415,23 @@ const styles = StyleSheet.create({
   timeText: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#64748B',
+    color: '#4F6A57',
   },
   msgPreviewBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderRadius: Radii.md,
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderWidth: 1,
-    borderColor: 'rgba(255, 121, 0, 0.45)',
+    borderColor: 'rgba(8, 123, 46, 0.45)',
   },
   lastMsg: {
     flex: 1,
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#17232D',
+    color: '#173B22',
   },
 });

@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Fonts } from '@/constants/theme';
 import { getProductImageSource } from '@/data/mock/images';
+import NewBrandJarPhoto, { hasBrandJarPhoto } from '@/components/brand/newBrandJarPhoto';
 import { getJarVisualProfile } from '@/services/exploreCarouselEngine';
 import { CustomerProduct } from '@/types';
 
@@ -48,6 +49,30 @@ export const HangingPickleJar = React.memo(function HangingPickleJar({
   const fontSize = displayName.length > 22 ? 9.5 : displayName.length > 16 ? 10.5 : 11.8;
   const lineHeight = displayName.length > 22 ? 11.5 : displayName.length > 16 ? 12.5 : 14;
   const isOutOfStock = product.isAvailable === false || product.manualOutOfStock === true;
+
+  // The six original jar photographs are shown as-is (centred, uncropped) instead of the drawn jar.
+  if (hasBrandJarPhoto(product)) {
+    return (
+      <Pressable
+        onPress={onPress}
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={`${displayName}, ${positionNumber} of ${totalCount}`}
+        style={({ pressed }) => [styles.root, pressed && styles.rootPressed, { justifyContent: 'center' }]}
+      >
+        <NewBrandJarPhoto
+          product={product}
+          style={{
+            width: JAR_BASE_WIDTH + 24,
+            height: JAR_BASE_WIDTH + 24,
+            borderRadius: 18,
+            borderWidth: isHighlighted ? 2 : 1,
+            borderColor: isHighlighted ? '#087B2E' : 'rgba(8, 123, 46, 0.25)',
+          }}
+        />
+      </Pressable>
+    );
+  }
 
   return (
     <Pressable

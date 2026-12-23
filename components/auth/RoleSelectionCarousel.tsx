@@ -148,7 +148,7 @@ const AnimatedPaginationDot = React.memo(function AnimatedPaginationDot({
       backgroundColor: interpolateColor(
         activeRatio,
         [0, 1],
-        ['rgba(255, 255, 255, 0.42)', '#FFE4CC']
+        ['rgba(255, 255, 255, 0.42)', '#DDF5D0']
       ),
       shadowOpacity: activeRatio * 0.85,
     };
@@ -419,7 +419,7 @@ export function RoleSelectionCarousel({
               pressed && styles.stageArrowPressed,
             ]}
           >
-            <Ionicons name="chevron-back" size={16} color="#FFF4EA" />
+            <Ionicons name="chevron-back" size={16} color="#F1FBEA" />
           </Pressable>
 
           <Pressable
@@ -434,7 +434,7 @@ export function RoleSelectionCarousel({
               pressed && styles.stageArrowPressed,
             ]}
           >
-            <Ionicons name="chevron-forward" size={16} color="#FFF4EA" />
+            <Ionicons name="chevron-forward" size={16} color="#F1FBEA" />
           </Pressable>
         </View>
       </GestureDetector>
@@ -475,8 +475,8 @@ const styles = StyleSheet.create({
   centerAura: {
     position: 'absolute',
     borderRadius: 34,
-    backgroundColor: 'rgba(255, 121, 0, 0.14)',
-    shadowColor: '#FF7900',
+    backgroundColor: 'rgba(8, 123, 46, 0.14)',
+    shadowColor: '#087B2E',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.42,
     shadowRadius: 30,
@@ -493,9 +493,9 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: 'rgba(255, 121, 0, 0.88)',
+    backgroundColor: 'rgba(8, 123, 46, 0.88)',
     borderWidth: 1.3,
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000000',
@@ -525,7 +525,7 @@ const styles = StyleSheet.create({
   dotPill: {
     height: 8,
     borderRadius: 999,
-    shadowColor: '#FF7900',
+    shadowColor: '#087B2E',
     shadowOffset: { width: 0, height: 0 },
     shadowRadius: 8,
     elevation: 4,

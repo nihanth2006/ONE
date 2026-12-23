@@ -1,8 +1,8 @@
 /**
- * PicklePro — Glossy White & Orange palette (compatibility layer).
+ * PicklePro — MA INTI PACHALLU green palette (compatibility layer).
  *
  * Token NAMES are unchanged so the existing screens keep compiling; every VALUE now resolves to the
- * single glossy theme in ./newGlossyTheme: white + orange (#FF7900) + neutrals. The legacy
+ * single glossy theme in ./newGlossyTheme: white + orange (#087B2E) + neutrals. The legacy
  * emerald / blue / purple / gold names are therefore aliases of orange, white or neutral values.
  * See newGlossyTheme.ts for the contrast measurements.
  */
@@ -44,7 +44,7 @@ export const BrandPalette = {
   blue: Glossy.orange,
   purple: Glossy.orange,
   white: Glossy.white,
-  warmCream: Glossy.white,
+  warmCream: Glossy.surface,
   darkText: Glossy.text,
 
   // Compatibility token names
@@ -80,7 +80,7 @@ export const BrandPalette = {
   borderPurple: Glossy.orangeBorder,
 
   // Neutral surfaces & typography
-  canvasBg: Glossy.white,
+  canvasBg: Glossy.surface,
   surfaceMuted: Glossy.surface,
   creamDeep: Glossy.surface,
   creamBorder: Glossy.border,
@@ -95,17 +95,17 @@ export const BrandPalette = {
   borderLight: Glossy.surface,
   borderMedium: Glossy.border,
 
-  // Semantic: no red/yellow brand colours. Warnings are orange; errors are charcoal on a neutral
-  // surface with a strong border. Every status also carries a text label and an icon.
-  warning: Glossy.orangeHover,
-  amberText: Glossy.orangeText,
-  amberBg: Glossy.orangeSoft,
-  amberBorder: Glossy.orangeBorder,
-  danger: Glossy.text,
-  dangerDark: Glossy.text,
-  dangerBg: Glossy.surface,
-  dangerSoft: Glossy.surface,
-  dangerBorder: Glossy.textSecondary,
+  // Semantic status colours: used only where a screen communicates a real business status
+  // (pending = amber, rejected / failed = red). Every status also carries a text label and an icon.
+  warning: '#8A5A00',
+  amberText: '#8A5A00',
+  amberBg: '#FFF4D6',
+  amberBorder: '#F0D9A0',
+  danger: '#B3261E',
+  dangerDark: '#8C1D18',
+  dangerBg: '#FDECEA',
+  dangerSoft: '#FDECEA',
+  dangerBorder: '#F2B8B5',
 } as const;
 
 export const ZoneGradients = {
@@ -116,6 +116,6 @@ export const ZoneGradients = {
   emeraldTop: [Glossy.white, Glossy.white] as const,
   blueMiddle: [Glossy.orange, Glossy.orangeHover] as const,
   purpleBottom: [Glossy.orange, Glossy.orangeHover] as const,
-  verticalBackdrop: ['#FFFFFF', '#FFFFFF', '#FFFBF7', '#FFF4EA', '#FFFFFF'] as const,
+  verticalBackdrop: ['#FFFFFF', '#FFFFFF', '#F8FDF4', '#F1FBEA', '#FFFFFF'] as const,
   mangoPromo: [Glossy.orange, Glossy.orangeHover] as const,
 } as const;

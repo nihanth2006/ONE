@@ -65,7 +65,7 @@ export function BottomTabBar({
           <Ionicons
             name={isFocused ? cfg.activeIcon : cfg.icon}
             size={19}
-            color={isFocused ? '#B84F00' : '#64748B'}
+            color={isFocused ? '#075B25' : '#4F6A57'}
           />
           {typeof cfg.badgeCount === 'number' && cfg.badgeCount > 0 && (
             <View style={styles.badge}>
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 34,
     borderWidth: 1,
-    borderColor: '#EAEAEA',
+    borderColor: '#D5EBCB',
     backgroundColor: 'rgba(255, 255, 255, 0.90)',
     paddingVertical: 6,
     paddingHorizontal: 8,
@@ -132,10 +132,10 @@ const styles = StyleSheet.create({
       web: {
         backdropFilter: 'blur(18px)',
         WebkitBackdropFilter: 'blur(18px)',
-        boxShadow: '0 10px 30px rgba(23, 35, 45, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
+        boxShadow: '0 10px 30px rgba(7, 91, 37, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
       } as any,
       default: {
-        shadowColor: '#17232D',
+        shadowColor: '#173B22',
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.12,
         shadowRadius: 16,
@@ -156,15 +156,15 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   tabBtnActive: {
-    backgroundColor: '#FFF4EA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     ...Platform.select({
-      web: { boxShadow: '0 4px 12px rgba(255, 121, 0, 0.18)' } as any,
-      default: { shadowColor: '#FF7900', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 3 },
+      web: { boxShadow: '0 4px 12px rgba(8, 123, 46, 0.18)' } as any,
+      default: { shadowColor: '#087B2E', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 3 },
     }),
   },
-  activeBar: { marginTop: 2, width: 18, height: 2.5, borderRadius: 2, backgroundColor: '#FF7900' },
+  activeBar: { marginTop: 2, width: 18, height: 2.5, borderRadius: 2, backgroundColor: '#087B2E' },
   tabPressed: {
     transform: [{ scale: 0.96 }],
   },
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     minWidth: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#087B2E',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
     alignItems: 'center',
@@ -190,16 +190,16 @@ const styles = StyleSheet.create({
   badgeText: {
     fontFamily: Fonts.sansBold,
     fontSize: 8,
-    color: '#17232D',
+    color: '#173B22',
   },
   label: {
     fontFamily: Fonts.sansMedium,
     fontSize: 10.5,
-    color: '#64748B',
+    color: '#4F6A57',
     marginTop: 2,
   },
   labelActive: {
-    color: '#B84F00',
+    color: '#075B25',
     fontFamily: Fonts.sansBold,
   },
 });

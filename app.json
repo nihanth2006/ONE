@@ -1,4 +1,3 @@
-
 {
   "expo": {
     "name": "PicklePro Intelligence",
@@ -19,7 +18,8 @@
           "tez",
           "phonepe",
           "paytmmp"
-        ]
+        ],
+        "NSLocationWhenInUseUsageDescription": "PicklePro uses your location only while the app is open, to show your delivery area and help you choose where your pickles are delivered. It is never tracked in the background."
       }
     },
     "android": {
@@ -27,10 +27,12 @@
       "versionCode": 1,
       "permissions": [
         "INTERNET",
-        "CAMERA"
+        "CAMERA",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#245C3A"
+        "backgroundColor": "#075B25"
       },
       "intentFilters": [
         {
@@ -62,6 +64,14 @@
           "backgroundColor": "#FFFFFF",
           "imageWidth": 200,
           "resizeMode": "contain"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "PicklePro uses your location only while the app is open, to show your delivery area and help you choose where your pickles are delivered. It is never tracked in the background.",
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false
         }
       ]
     ],

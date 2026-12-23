@@ -85,7 +85,7 @@ export default function NewRecipeDetailsScreen() {
                     borderRadius: Radii.pill,
                     borderWidth: 1,
                     borderColor: idx === safeIdx ? BrandPalette.blue : BrandPalette.border,
-                    backgroundColor: idx === safeIdx ? BrandPalette.blueSoft : '#F8F9FA',
+                    backgroundColor: idx === safeIdx ? BrandPalette.blueSoft : '#F1FBEA',
                   }}
                 >
                   <Text

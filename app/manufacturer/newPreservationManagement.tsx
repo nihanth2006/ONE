@@ -143,6 +143,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   code: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.goldLight },
   muted: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted },
-  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#B84F00' },
+  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#075B25' },
   input: { minHeight: 44, borderWidth: 1, borderColor: Burgundy.glassBorder, borderRadius: Radii.md, backgroundColor: Burgundy.glassInput, paddingHorizontal: 12, fontFamily: Fonts.sans, fontSize: 13, color: Burgundy.cream },
 });

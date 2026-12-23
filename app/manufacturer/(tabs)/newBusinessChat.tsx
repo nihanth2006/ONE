@@ -166,7 +166,7 @@ export default function ManufacturerBusinessChatInboxTab() {
               accessibilityRole="button"
               accessibilityLabel="Start direct supplier chat"
             >
-              <Ionicons name="add" size={16} color="#17232D" />
+              <Ionicons name="add" size={16} color="#173B22" />
               <Text style={styles.newDirectBtnText}>Direct Chat</Text>
             </Pressable>
           </View>
@@ -177,17 +177,17 @@ export default function ManufacturerBusinessChatInboxTab() {
 
         {/* Search Input */}
         <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={18} color="#64748B" />
+          <Ionicons name="search-outline" size={18} color="#4F6A57" />
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder="Search by supplier, material, or city..."
-            placeholderTextColor="#64748B"
+            placeholderTextColor="#4F6A57"
             style={styles.searchInput}
           />
           {searchQuery.length > 0 && (
             <Pressable onPress={() => setSearchQuery('')} style={styles.clearBtn}>
-              <Ionicons name="close-circle" size={18} color="#64748B" />
+              <Ionicons name="close-circle" size={18} color="#4F6A57" />
             </Pressable>
           )}
         </View>
@@ -291,7 +291,7 @@ export default function ManufacturerBusinessChatInboxTab() {
                             {c.supplierName}
                           </Text>
                           {c.supplierVerified && (
-                            <Ionicons name="checkmark-circle" size={14} color="#17232D" />
+                            <Ionicons name="checkmark-circle" size={14} color="#173B22" />
                           )}
                         </View>
                         <Text style={styles.ingredientSub} numberOfLines={1}>
@@ -352,12 +352,12 @@ export default function ManufacturerBusinessChatInboxTab() {
 
             <View style={styles.modalSearchWrap}>
               <View style={styles.searchBar}>
-                <Ionicons name="search-outline" size={17} color="#64748B" />
+                <Ionicons name="search-outline" size={17} color="#4F6A57" />
                 <TextInput
                   value={directorySearch}
                   onChangeText={setDirectorySearch}
                   placeholder="Search supplier name or city..."
-                  placeholderTextColor="#64748B"
+                  placeholderTextColor="#4F6A57"
                   style={styles.searchInput}
                 />
               </View>
@@ -366,7 +366,7 @@ export default function ManufacturerBusinessChatInboxTab() {
             <ScrollView contentContainerStyle={styles.modalList}>
               {loadingSuppliers ? (
                 <View style={styles.centerBox}>
-                  <ActivityIndicator size="small" color="#17232D" />
+                  <ActivityIndicator size="small" color="#173B22" />
                   <Text style={styles.loadingText}>Loading suppliers...</Text>
                 </View>
               ) : suppliers.length === 0 ? (
@@ -392,7 +392,7 @@ export default function ManufacturerBusinessChatInboxTab() {
                           {sup.businessName}
                         </Text>
                         {sup.verified && (
-                          <Ionicons name="checkmark-circle" size={14} color="#17232D" />
+                          <Ionicons name="checkmark-circle" size={14} color="#173B22" />
                         )}
                       </View>
                       <Text style={styles.ingredientSub} numberOfLines={1}>
@@ -400,7 +400,7 @@ export default function ManufacturerBusinessChatInboxTab() {
                       </Text>
                     </View>
                     {openingSupplierId === sup.supplierUserId ? (
-                      <ActivityIndicator size="small" color="#17232D" />
+                      <ActivityIndicator size="small" color="#173B22" />
                     ) : (
                       <View style={styles.chatChip}>
                         <Text style={styles.chatChipText}>Chat</Text>
@@ -439,7 +439,7 @@ const styles = StyleSheet.create({
     padding: 15,
     gap: 6,
     ...Platform.select({
-      web: { boxShadow: '0 4px 14px rgba(255, 121, 0, 0.16)' } as any,
+      web: { boxShadow: '0 4px 14px rgba(8, 123, 46, 0.16)' } as any,
       default: { elevation: 3 },
     }),
   },
@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FFD0A6',
+    backgroundColor: '#BFE3B2',
     borderRadius: Radii.pill,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
   newDirectBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#17232D',
+    color: '#173B22',
   },
   searchBar: {
     flexDirection: 'row',
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 121, 0, 0.65)',
+    borderColor: 'rgba(8, 123, 46, 0.65)',
     borderRadius: 14,
     paddingHorizontal: 12,
     minHeight: 44,
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.sans,
     fontSize: 13,
-    color: '#17232D',
+    color: '#173B22',
     paddingVertical: 8,
   },
   clearBtn: {
@@ -515,7 +515,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255, 121, 0, 0.45)',
+    borderColor: 'rgba(8, 123, 46, 0.45)',
   },
   filterTabActive: {
     backgroundColor: ManufacturerDesignTokens.forestGreen,
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
   filterTabText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11.5,
-    color: '#17232D',
+    color: '#173B22',
   },
   filterTabTextActive: {
     color: '#FFFFFF',
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
   newChatLinkText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#B84F00',
+    color: '#075B25',
   },
   centerBox: { padding: 32, alignItems: 'center', gap: 8 },
   loadingText: {
@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: Radii.pill,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: ManufacturerDesignTokens.gold,
   },
@@ -616,7 +616,7 @@ const styles = StyleSheet.create({
     padding: 13,
     gap: 9,
     ...Platform.select({
-      web: { boxShadow: '0 3px 10px rgba(255, 121, 0, 0.06)' } as any,
+      web: { boxShadow: '0 3px 10px rgba(8, 123, 46, 0.06)' } as any,
       default: { elevation: 2 },
     }),
   },
@@ -663,7 +663,7 @@ const styles = StyleSheet.create({
   timeText: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#64748B',
+    color: '#4F6A57',
   },
   msgPreviewBox: {
     flexDirection: 'row',
@@ -684,7 +684,7 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(23, 35, 45, 0.65)',
+    backgroundColor: 'rgba(7, 91, 37, 0.65)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -692,28 +692,28 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 480,
     maxHeight: '85%',
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     overflow: 'hidden',
     borderWidth: 1.5,
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
   },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#087B2E',
     paddingHorizontal: 18,
     paddingVertical: 14,
     borderBottomWidth: 1.5,
-    borderBottomColor: '#FF7900',
+    borderBottomColor: '#087B2E',
   },
   modalKicker: {
     fontFamily: Fonts.sansBold,
     fontSize: 9,
     letterSpacing: 0.9,
-    color: '#FFF4EA',
+    color: '#F1FBEA',
   },
   modalTitle: {
     fontFamily: Fonts.serif,
@@ -742,7 +742,7 @@ const styles = StyleSheet.create({
   emptyDirText: {
     fontFamily: Fonts.sans,
     fontSize: 12.5,
-    color: '#64748B',
+    color: '#4F6A57',
     textAlign: 'center',
     paddingVertical: 24,
   },
@@ -752,14 +752,14 @@ const styles = StyleSheet.create({
     gap: 12,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 121, 0, 0.65)',
+    borderColor: 'rgba(8, 123, 46, 0.65)',
     borderRadius: 16,
     padding: 12,
   },
   chatChip: {
-    backgroundColor: '#FF7900',
+    backgroundColor: '#087B2E',
     borderWidth: 1,
-    borderColor: '#FF7900',
+    borderColor: '#087B2E',
     borderRadius: Radii.pill,
     paddingHorizontal: 14,
     paddingVertical: 7,

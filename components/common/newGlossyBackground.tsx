@@ -26,7 +26,7 @@ export function NewGlossyBackground() {
 
 const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, overflow: 'hidden' },
-  glow: { position: 'absolute', width: 340, height: 340, borderRadius: 170, backgroundColor: 'rgba(255, 121, 0, 0.07)' },
+  glow: { position: 'absolute', width: 340, height: 340, borderRadius: 170, backgroundColor: 'rgba(8, 123, 46, 0.07)' },
   glowTop: { top: -150, right: -110 },
-  glowBottom: { bottom: -170, left: -130, backgroundColor: 'rgba(255, 121, 0, 0.05)' },
+  glowBottom: { bottom: -170, left: -130, backgroundColor: 'rgba(8, 123, 46, 0.05)' },
 });

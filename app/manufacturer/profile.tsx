@@ -156,7 +156,7 @@ export default function ManufacturerProfileScreen() {
           accessibilityLabel="Sign Out"
           testID="manufacturer-profile-sign-out-btn"
         >
-          <Ionicons name="log-out-outline" size={17} color="#B84F00" />
+          <Ionicons name="log-out-outline" size={17} color="#075B25" />
           <Text style={styles.signOutText}>
             {t('manufacturer.profile.signOut', 'Sign Out')}
           </Text>
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: BrandPalette.emerald,
     borderWidth: 1.5,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 6,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#EAEAEA',
+    borderBottomColor: '#D5EBCB',
   },
   rowLast: { borderBottomWidth: 0, paddingBottom: 0 },
   lbl: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textMuted },
@@ -241,8 +241,8 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255, 121, 0, 0.35)',
-    backgroundColor: '#F8F9FA',
+    borderColor: 'rgba(8, 123, 46, 0.35)',
+    backgroundColor: '#F1FBEA',
     ...WebGlassStyle.capsule(Radii.pill),
   },
   signOutPressed: {
@@ -251,6 +251,6 @@ const styles = StyleSheet.create({
   signOutText: {
     fontFamily: Fonts.sansBold,
     fontSize: 13.5,
-    color: '#B84F00',
+    color: '#075B25',
   },
 });

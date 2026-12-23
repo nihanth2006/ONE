@@ -589,7 +589,7 @@ export default function CustomerPaymentScreen() {
           <View style={styles.failureCard} accessibilityRole="alert">
             <View style={styles.failureHeader}>
               <View style={styles.failureIconCircle}>
-                <Ionicons name="close-circle" size={26} color="#B84F00" />
+                <Ionicons name="close-circle" size={26} color="#075B25" />
               </View>
               <View style={styles.failureCopy}>
                 <Text style={styles.failureBrand}>MA INTI PACHALLU</Text>
@@ -721,9 +721,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   failureCard: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1.5,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     borderRadius: Radii.xl,
     padding: 16,
     marginBottom: 18,
@@ -738,7 +738,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#FFF4EA',
+    backgroundColor: '#F1FBEA',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -750,15 +750,15 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9,
     letterSpacing: 0.9,
-    color: '#B84F00',
+    color: '#075B25',
   },
   failureTitle: {
     fontFamily: Fonts.serif,
     fontSize: 20,
-    color: '#B84F00',
+    color: '#075B25',
   },
   failureCodePill: {
-    backgroundColor: '#FFF4EA',
+    backgroundColor: '#F1FBEA',
     borderRadius: Radii.sm,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -766,18 +766,18 @@ const styles = StyleSheet.create({
   failureCodeText: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#B84F00',
+    color: '#075B25',
   },
   failureMessage: {
     fontFamily: Fonts.sans,
     fontSize: 13,
     lineHeight: 19,
-    color: '#B84F00',
+    color: '#075B25',
   },
   failureOrderRef: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#B84F00',
+    color: '#075B25',
   },
   failureActions: {
     gap: 8,
@@ -865,7 +865,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: '#FFD0A6',
+    borderTopColor: '#BFE3B2',
     paddingHorizontal: 18,
     paddingTop: 12,
     alignItems: 'center',

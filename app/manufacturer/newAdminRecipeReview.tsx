@@ -139,7 +139,7 @@ export default function NewAdminRecipeReviewScreen() {
         {loading ? <Text style={styles.stateText}>Loading…</Text> : null}
         {error ? (
           <View style={{ gap: 8 }}>
-            <Text style={[styles.stateText, { color: '#B84F00' }]}>{error}</Text>
+            <Text style={[styles.stateText, { color: '#075B25' }]}>{error}</Text>
             <Button title="Retry" compact variant="secondary" onPress={load} />
           </View>
         ) : null}
@@ -174,7 +174,7 @@ export default function NewAdminRecipeReviewScreen() {
                         <Text style={styles.label}>Validation checks</Text>
                         {checks === null ? <Text style={styles.meta}>Loading…</Text> : null}
                         {(checks ?? []).map((c) => (
-                          <Text key={c.key} style={[styles.meta, { color: c.ok ? '#FF7900' : '#FF7900' }]}>
+                          <Text key={c.key} style={[styles.meta, { color: c.ok ? '#087B2E' : '#087B2E' }]}>
                             {c.ok ? '✓' : '✗'} {c.message}
                           </Text>
                         ))}
@@ -193,7 +193,7 @@ export default function NewAdminRecipeReviewScreen() {
                         ) : r.evidenceReference ? (
                           <Text style={styles.meta}>Evidence: {r.evidenceReference}</Text>
                         ) : null}
-                        {r.rejectionReason ? <Text style={[styles.meta, { color: '#B84F00' }]}>Rejected: {r.rejectionReason}</Text> : null}
+                        {r.rejectionReason ? <Text style={[styles.meta, { color: '#075B25' }]}>Rejected: {r.rejectionReason}</Text> : null}
                         {r.status === 'SUBMITTED' ? (
                           <>
                             <Text style={styles.label}>Rejection reason (required to reject)</Text>
@@ -216,7 +216,7 @@ export default function NewAdminRecipeReviewScreen() {
                             {!ready && checks ? <Text style={styles.pending}>Approval is disabled until every check passes.</Text> : null}
                           </>
                         ) : null}
-                        {actionError ? <Text style={[styles.stateText, { color: '#B84F00' }]}>{actionError}</Text> : null}
+                        {actionError ? <Text style={[styles.stateText, { color: '#075B25' }]}>{actionError}</Text> : null}
                         <Text style={styles.label}>Audit trail</Text>
                         {audit === null ? <Text style={styles.meta}>Loading…</Text> : null}
                         {(audit ?? []).map((a) => (
@@ -268,7 +268,7 @@ export default function NewAdminRecipeReviewScreen() {
                         <TextInput style={styles.input} value={tEvidence} onChangeText={setTEvidence} placeholder="Report number / document / date" placeholderTextColor={BrandPalette.textMuted} />
                         <Text style={styles.label}>Validated by (food technologist or laboratory)</Text>
                         <TextInput style={styles.input} value={tName} onChangeText={setTName} placeholder="Name" placeholderTextColor={BrandPalette.textMuted} />
-                        {actionError ? <Text style={[styles.stateText, { color: '#B84F00' }]}>{actionError}</Text> : null}
+                        {actionError ? <Text style={[styles.stateText, { color: '#075B25' }]}>{actionError}</Text> : null}
                         <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
                           <Button
                             title="Record validated values"
@@ -307,8 +307,8 @@ export default function NewAdminRecipeReviewScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 116 },
-  notice: { gap: 4, backgroundColor: BrandPalette.white, borderWidth: 1, borderColor: '#FF7900', borderRadius: Radii.xl, padding: 16, marginBottom: 16, overflow: 'hidden', position: 'relative', ...Shadows.card },
-  noticeTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: '#B84F00' },
+  notice: { gap: 4, backgroundColor: BrandPalette.white, borderWidth: 1, borderColor: '#087B2E', borderRadius: Radii.xl, padding: 16, marginBottom: 16, overflow: 'hidden', position: 'relative', ...Shadows.card },
+  noticeTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: '#075B25' },
   noticeSub: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textSecondary, lineHeight: 16 },
   filterRow: { gap: 8, marginBottom: 12 },
   chip: { paddingHorizontal: 13, paddingVertical: 7, borderRadius: Radii.pill, backgroundColor: BrandPalette.white, borderWidth: 1, borderColor: BrandPalette.border },
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   name: { fontFamily: Fonts.serif, fontSize: 17, color: BrandPalette.textDark, flex: 1 },
   meta: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textSecondary },
-  pending: { fontFamily: Fonts.sansBold, fontSize: 11, color: '#B84F00' },
+  pending: { fontFamily: Fonts.sansBold, fontSize: 11, color: '#075B25' },
   panel: { gap: 6, borderTopWidth: 1, borderTopColor: BrandPalette.border, paddingTop: 10 },
   label: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.textDark, marginTop: 4 },
   input: { borderWidth: 1, borderColor: BrandPalette.border, borderRadius: Radii.lg, paddingHorizontal: 12, paddingVertical: 9, fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textDark },

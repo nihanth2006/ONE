@@ -176,7 +176,7 @@ export default function CustomerSettingsScreen() {
             <Switch
               value={orderAlerts}
               onValueChange={setOrderAlerts}
-              trackColor={{ true: Burgundy.chilliRed, false: 'rgba(255, 228, 204, 0.22)' }}
+              trackColor={{ true: Burgundy.chilliRed, false: 'rgba(221, 245, 208, 0.22)' }}
               thumbColor={Burgundy.cream}
             />
           </View>
@@ -189,7 +189,7 @@ export default function CustomerSettingsScreen() {
             <Switch
               value={promoAlerts}
               onValueChange={setPromoAlerts}
-              trackColor={{ true: Burgundy.chilliRed, false: 'rgba(255, 228, 204, 0.22)' }}
+              trackColor={{ true: Burgundy.chilliRed, false: 'rgba(221, 245, 208, 0.22)' }}
               thumbColor={Burgundy.cream}
             />
           </View>
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#087B2E',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -286,16 +286,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     alignItems: 'center',
     justifyContent: 'center',
   },
   photoSecondaryBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11.5,
-    color: '#17232D',
+    color: '#173B22',
   },
   btnPressed: { opacity: 0.85 },
   row: {
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255, 121, 0, 0.35)',
+    borderColor: 'rgba(8, 123, 46, 0.35)',
     backgroundColor: 'rgba(248, 249, 250, 0.94)',
     ...WebGlassStyle.capsule(Radii.pill),
   },

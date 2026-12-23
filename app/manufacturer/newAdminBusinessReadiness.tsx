@@ -64,7 +64,7 @@ export default function NewAdminBusinessReadinessScreen() {
                   <View style={styles.line}><Text style={styles.muted}>Ready for production</Text><Text style={styles.val}>{summary.readyForProduction ?? 0}</Text></View>
                   <Text style={styles.hint}>Production, MRP and finished-stock release stay locked for any product whose verified data is missing.</Text>
                 </View>
-                <TextInput value={query} onChangeText={setQuery} placeholder="Search products" placeholderTextColor="#64748B" style={styles.input} />
+                <TextInput value={query} onChangeText={setQuery} placeholder="Search products" placeholderTextColor="#4F6A57" style={styles.input} />
                 <FilterChips options={NEW_READINESS_FILTERS.map((f) => f.key)} selected={filter} onSelect={(o) => setFilter(o as NewReadinessFilter)} getLabel={labelFor} />
                 <Text style={styles.muted}>{shown.length} of {rows.length} products</Text>
                 {shown.length === 0 ? <EmptyState icon="search-outline" title="No products match" description="Try another filter or search." /> : null}
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   muted: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted, flexShrink: 1 },
   hint: { fontFamily: Fonts.sans, fontSize: 11, color: Burgundy.creamMuted },
   val: { fontFamily: Fonts.sansSemiBold, fontSize: 13, color: Burgundy.cream },
-  input: { backgroundColor: '#fff', borderRadius: Radii.lg, paddingHorizontal: 12, paddingVertical: 10, fontFamily: Fonts.sans, fontSize: 14, color: '#17232D' },
+  input: { backgroundColor: '#fff', borderRadius: Radii.lg, paddingHorizontal: 12, paddingVertical: 10, fontFamily: Fonts.sans, fontSize: 14, color: '#173B22' },
   barBg: { height: 6, borderRadius: 3, backgroundColor: 'rgba(0,0,0,0.12)', overflow: 'hidden', marginTop: 4 },
-  barFg: { height: 6, borderRadius: 3, backgroundColor: '#FF7900' },
+  barFg: { height: 6, borderRadius: 3, backgroundColor: '#087B2E' },
 });

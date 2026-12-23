@@ -125,7 +125,7 @@ export default function NewAdminProductMappingScreen() {
         {loading ? <Text style={styles.stateText}>Loading assignments…</Text> : null}
         {error ? (
           <View style={{ gap: 8 }}>
-            <Text style={[styles.stateText, { color: '#B84F00' }]}>{error}</Text>
+            <Text style={[styles.stateText, { color: '#075B25' }]}>{error}</Text>
             <Button title="Retry" compact variant="secondary" onPress={refresh} />
           </View>
         ) : null}
@@ -177,7 +177,7 @@ export default function NewAdminProductMappingScreen() {
                     <TextInput style={styles.input} value={notes} onChangeText={setNotes} placeholder="Notes" placeholderTextColor={BrandPalette.textMuted} />
                     <Text style={styles.label}>Reason {r.manufacturerId ? '(required to reassign or remove)' : '(optional)'}</Text>
                     <TextInput style={styles.input} value={reason} onChangeText={setReason} placeholder="Reason" placeholderTextColor={BrandPalette.textMuted} />
-                    {actionError ? <Text style={[styles.stateText, { color: '#B84F00' }]}>{actionError}</Text> : null}
+                    {actionError ? <Text style={[styles.stateText, { color: '#075B25' }]}>{actionError}</Text> : null}
                     <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
                       <Button
                         title={r.manufacturerId ? 'Save assignment' : 'Assign'}
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   name: { fontFamily: Fonts.serif, fontSize: 17, color: BrandPalette.textDark, flex: 1 },
   meta: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textSecondary },
-  pending: { fontFamily: Fonts.sansBold, fontSize: 11, color: '#B84F00' },
+  pending: { fontFamily: Fonts.sansBold, fontSize: 11, color: '#075B25' },
   panel: { gap: 6, borderTopWidth: 1, borderTopColor: BrandPalette.border, paddingTop: 10 },
   label: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.textDark },
   option: { borderWidth: 1, borderColor: BrandPalette.border, borderRadius: Radii.lg, paddingHorizontal: 12, paddingVertical: 9 },

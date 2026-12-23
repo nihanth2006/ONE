@@ -91,7 +91,7 @@ export function NewOrderInvoiceModal({
             </View>
           ) : error ? (
             <View style={styles.centerBox}>
-              <Ionicons name="alert-circle-outline" size={32} color="#B84F00" />
+              <Ionicons name="alert-circle-outline" size={32} color="#075B25" />
               <Text style={styles.errorText}>{error}</Text>
             </View>
           ) : !invoice ? (
@@ -127,8 +127,8 @@ export function NewOrderInvoiceModal({
                       {
                         color:
                           ['SUCCESS', 'PAID'].includes(String(invoice.paymentStatus).toUpperCase())
-                            ? '#FF7900'
-                            : '#FF7900',
+                            ? '#087B2E'
+                            : '#087B2E',
                       },
                     ]}
                   >
@@ -219,7 +219,7 @@ export function NewOrderInvoiceModal({
                 {invoice.discountAmount > 0 && (
                   <View style={styles.totalRow}>
                     <Text style={styles.totalLabel}>Discount</Text>
-                    <Text style={[styles.totalVal, { color: '#17232D' }]}>
+                    <Text style={[styles.totalVal, { color: '#173B22' }]}>
                       - {formatInr(invoice.discountAmount)}
                     </Text>
                   </View>
@@ -250,7 +250,7 @@ export function NewOrderInvoiceModal({
                   <Text
                     style={[
                       styles.totalVal,
-                      { color: invoice.amountDue > 0 ? '#FF7900' : '#FF7900' },
+                      { color: invoice.amountDue > 0 ? '#087B2E' : '#087B2E' },
                     ]}
                   >
                     {formatInr(invoice.amountDue)}
@@ -272,12 +272,12 @@ export function NewOrderInvoiceModal({
                         : 'checkmark-circle-outline'
                     }
                     size={16}
-                    color={downloadFeedback.type === 'error' ? '#FF7900' : '#FF7900'}
+                    color={downloadFeedback.type === 'error' ? '#087B2E' : '#087B2E'}
                   />
                   <Text
                     style={[
                       styles.feedbackText,
-                      { color: downloadFeedback.type === 'error' ? '#FF7900' : '#FF7900' },
+                      { color: downloadFeedback.type === 'error' ? '#087B2E' : '#087B2E' },
                     ]}
                   >
                     {downloadFeedback.message}
@@ -326,7 +326,7 @@ export function NewOrderInvoiceModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(255, 121, 0, 0.62)',
+    backgroundColor: 'rgba(8, 123, 46, 0.62)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 14,
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontFamily: Fonts.sansMedium,
     fontSize: 13,
-    color: '#B84F00',
+    color: '#075B25',
     textAlign: 'center',
   },
   scrollBody: {
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   metaCell: {
     flexGrow: 1,
     minWidth: '46%',
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderRadius: 12,
     padding: 10,
     borderWidth: 1,
@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
     borderTopColor: BrandPalette.borderLight,
   },
   tableRowAlt: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
   },
   tdTitle: {
     fontFamily: Fonts.sansBold,
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
     color: BrandPalette.textDark,
   },
   totalsCard: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
@@ -578,8 +578,8 @@ const styles = StyleSheet.create({
     borderColor: BrandPalette.borderEmerald,
   },
   feedbackError: {
-    backgroundColor: '#F8F9FA',
-    borderColor: '#FFD0A6',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#BFE3B2',
   },
   feedbackText: {
     flex: 1,

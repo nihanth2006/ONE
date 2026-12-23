@@ -100,7 +100,7 @@ export default function NewJarPackagingScreen() {
                     {JAR_SIZES.map((s) => (
                       <View key={s.key} style={styles.cell}>
                         <Text style={styles.label}>Jars — {s.label}</Text>
-                        <TextInput style={styles.input} keyboardType="number-pad" placeholder="0" placeholderTextColor="#64748B" value={f.counts[s.key] ?? ''} onChangeText={(v) => patch(b, { counts: { ...f.counts, [s.key]: v } })} />
+                        <TextInput style={styles.input} keyboardType="number-pad" placeholder="0" placeholderTextColor="#4F6A57" value={f.counts[s.key] ?? ''} onChangeText={(v) => patch(b, { counts: { ...f.counts, [s.key]: v } })} />
                       </View>
                     ))}
                   </View>
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   code: { fontFamily: Fonts.sansBold, fontSize: 14, color: Burgundy.goldLight },
   name: { fontFamily: Fonts.serif, fontSize: 17, color: Burgundy.cream },
   meta: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.cream },
-  bad: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#B84F00' },
+  bad: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#075B25' },
   field: { gap: 4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cell: { width: '48%', gap: 4 },

@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: '#EAEAEA',
+    borderColor: '#D5EBCB',
     backgroundColor: 'rgba(255, 255, 255, 0.90)',
     alignItems: 'center',
     justifyContent: 'center',

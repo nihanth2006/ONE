@@ -13,13 +13,13 @@ export interface NewBatchAllocationHistoryProps {
 function statusPillStyle(status: OrderBatchAllocationSummary['allocationStatus']) {
   switch (status) {
     case 'DISPATCHED':
-      return { bg: '#FFE4CC', border: '#FFD0A6', text: '#FF7900', label: 'Dispatched' };
+      return { bg: '#DDF5D0', border: '#BFE3B2', text: '#087B2E', label: 'Dispatched' };
     case 'RESTORED':
-      return { bg: '#FFE4CC', border: '#FFD0A6', text: '#FF7900', label: 'Restored' };
+      return { bg: '#DDF5D0', border: '#BFE3B2', text: '#087B2E', label: 'Restored' };
     case 'CANCELLED':
-      return { bg: '#FFF4EA', border: '#FFD0A6', text: '#FF7900', label: 'Cancelled' };
+      return { bg: '#F1FBEA', border: '#BFE3B2', text: '#087B2E', label: 'Cancelled' };
     default:
-      return { bg: '#FFE4CC', border: '#FFD0A6', text: '#FF7900', label: 'Allocated (FIFO)' };
+      return { bg: '#DDF5D0', border: '#BFE3B2', text: '#087B2E', label: 'Allocated (FIFO)' };
   }
 }
 
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 12,
     borderRadius: Radii.md,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
   },
@@ -136,24 +136,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: Radii.md,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
   },
   summaryLabel: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#17232D',
+    color: '#173B22',
   },
   summaryQty: {
     fontFamily: Fonts.sansBold,
     fontSize: 13,
-    color: '#17232D',
+    color: '#173B22',
   },
   rowCard: {
     padding: 11,
     borderRadius: Radii.md,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
     gap: 8,

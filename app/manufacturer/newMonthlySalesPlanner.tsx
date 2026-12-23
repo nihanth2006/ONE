@@ -217,7 +217,7 @@ export default function NewMonthlySalesPlannerScreen() {
                     <View style={styles.recNameRow}>
                       <Text style={styles.recPickleName} numberOfLines={1}>{topPickle.productName}</Text>
                       <View style={styles.demandBadge}>
-                        <Ionicons name="stats-chart" size={10} color="#B84F00" />
+                        <Ionicons name="stats-chart" size={10} color="#075B25" />
                         <Text style={styles.demandBadgeText}>{topPickle.demandLevel}</Text>
                       </View>
                     </View>
@@ -268,7 +268,7 @@ export default function NewMonthlySalesPlannerScreen() {
                       <Text style={styles.modalSub}>Category: {selectedProductSummary.category}</Text>
                     </View>
                     <Pressable onPress={() => setSelectedProductSummary(null)} style={styles.closeBtn}>
-                      <Ionicons name="close" size={20} color="#17232D" />
+                      <Ionicons name="close" size={20} color="#173B22" />
                     </Pressable>
                   </View>
 
@@ -349,7 +349,7 @@ export default function NewMonthlySalesPlannerScreen() {
                   <Text style={styles.modalSub}>Select any pickle to inspect historical monthly sales</Text>
                 </View>
                 <Pressable onPress={() => setShowDirectoryModal(false)} style={styles.closeBtn}>
-                  <Ionicons name="close" size={20} color="#17232D" />
+                  <Ionicons name="close" size={20} color="#173B22" />
                 </Pressable>
               </View>
 
@@ -450,8 +450,8 @@ const styles = StyleSheet.create({
     backgroundColor: Burgundy.glassDark,
   },
   periodPillActive: {
-    backgroundColor: '#FF7900',
-    borderColor: '#E56A00',
+    backgroundColor: '#087B2E',
+    borderColor: '#075B25',
   },
   periodPillText: { fontFamily: Fonts.sansSemiBold, fontSize: 10, color: Burgundy.creamSoft },
   periodPillTextActive: { color: '#FFFFFF', fontFamily: Fonts.sansBold },
@@ -490,14 +490,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     borderRadius: Radii.pill,
     paddingHorizontal: 7,
     paddingVertical: 3,
   },
-  demandBadgeText: { fontFamily: Fonts.sansBold, fontSize: 9, color: '#17232D' },
+  demandBadgeText: { fontFamily: Fonts.sansBold, fontSize: 9, color: '#173B22' },
   salesMeta: { fontFamily: Fonts.sans, fontSize: 10, color: Burgundy.creamMuted },
   recText: { fontFamily: Fonts.sans, fontSize: 11, color: Burgundy.creamSoft, lineHeight: 15 },
   viewAllBar: {
@@ -514,15 +514,15 @@ const styles = StyleSheet.create({
     ...Shadows.card,
   },
   viewAllText: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.cream, flex: 1, marginLeft: 10 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(255, 121, 0, 0.52)', justifyContent: 'flex-end', alignItems: 'center' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(8, 123, 46, 0.52)', justifyContent: 'flex-end', alignItems: 'center' },
   sheet: {
     width: '100%',
     maxWidth: 460,
     position: 'relative',
     overflow: 'hidden',
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderTopWidth: 1.5,
-    borderColor: '#EAEAEA',
+    borderColor: '#D5EBCB',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,

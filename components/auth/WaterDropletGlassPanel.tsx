@@ -25,17 +25,17 @@ const DROPLET_COLORS: Record<
 > = {
   crystal: {
     fill: 'rgba(248, 249, 250, 0.72)',
-    border: 'rgba(255, 121, 0, 0.45)',
+    border: 'rgba(8, 123, 46, 0.45)',
     glint: 'rgba(255, 255, 255, 0.96)',
   },
   gold: {
     fill: 'rgba(248, 249, 250, 0.72)',
-    border: 'rgba(255, 121, 0, 0.45)',
+    border: 'rgba(8, 123, 46, 0.45)',
     glint: 'rgba(255, 255, 255, 0.96)',
   },
   rose: {
     fill: 'rgba(248, 249, 250, 0.72)',
-    border: 'rgba(255, 121, 0, 0.42)',
+    border: 'rgba(8, 123, 46, 0.42)',
     glint: 'rgba(255, 255, 255, 0.96)',
   },
 };
@@ -227,13 +227,13 @@ const styles = StyleSheet.create({
     left: -6,
     borderRadius: Radii.xl + 8,
     borderWidth: 1.5,
-    borderColor: 'rgba(255, 121, 0, 0.36)',
+    borderColor: 'rgba(8, 123, 46, 0.36)',
     backgroundColor: 'rgba(248, 249, 250, 0.30)',
   },
   card: {
     backgroundColor: 'rgba(255, 255, 255, 0.94)',
     borderWidth: 1,
-    borderColor: '#EAEAEA',
+    borderColor: '#D5EBCB',
     borderRadius: 24,
     padding: 18,
     overflow: 'hidden',
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     left: '50%',
     top: '50%',
     borderWidth: 1.1,
-    shadowColor: '#FF7900',
+    shadowColor: '#087B2E',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.2,
     shadowRadius: 8,

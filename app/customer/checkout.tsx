@@ -149,7 +149,7 @@ export default function CustomerCheckoutScreen() {
           {!stockCheck.valid && (
             <View style={styles.stockBlockerCard} testID="checkout-out-of-stock-blocker">
               <View style={styles.stockBlockerRow}>
-                <Ionicons name="alert-circle" size={20} color="#B84F00" />
+                <Ionicons name="alert-circle" size={20} color="#075B25" />
                 <Text style={styles.stockBlockerTitle}>Checkout Blocked · Out of Stock</Text>
               </View>
               <Text style={styles.stockBlockerBody}>{stockCheck.summaryMessage}</Text>
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     gap: 2,
     marginBottom: 4,
   },
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
   },
   slotActive: {
     borderColor: BrandPalette.blue,
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: '#FFD0A6',
+    borderTopColor: '#BFE3B2',
     paddingHorizontal: 18,
     paddingTop: 12,
     alignItems: 'center',
@@ -407,9 +407,9 @@ const styles = StyleSheet.create({
     maxWidth: 460,
   },
   stockBlockerCard: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1.5,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     borderRadius: Radii.xl,
     padding: 15,
     gap: 8,
@@ -422,12 +422,12 @@ const styles = StyleSheet.create({
   stockBlockerTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 13.5,
-    color: '#B84F00',
+    color: '#075B25',
   },
   stockBlockerBody: {
     fontFamily: Fonts.sans,
     fontSize: 12,
     lineHeight: 18,
-    color: '#B84F00',
+    color: '#075B25',
   },
 });

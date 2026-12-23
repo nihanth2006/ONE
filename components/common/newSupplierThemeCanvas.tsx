@@ -14,7 +14,7 @@ export const SupplierThemePalette = {
   cardSurface: 'rgba(248, 249, 250, 0.88)',
   elevatedSurface: 'rgba(255, 255, 255, 0.90)',
   warmBorder: 'rgba(234, 234, 234, 0.92)',
-  warmBorderStrong: '#EAEAEA',
+  warmBorderStrong: '#D5EBCB',
 } as const;
 
 interface NewSupplierThemeCanvasProps {

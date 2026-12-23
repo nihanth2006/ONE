@@ -26,17 +26,17 @@ import { TopBar } from '@/components/common/TopBar';
 import { SearchBar } from '@/components/common/SearchBar';
 
 const EXPLORE_PALETTE = {
-  emerald: '#FF7900',
-  emeraldDark: '#FF7900',
+  emerald: '#087B2E',
+  emeraldDark: '#087B2E',
   blue: BrandPalette.blue,
   darkText: BrandPalette.darkText,
   textMuted: BrandPalette.textMuted,
-  lightMint: '#F8F9FA',
-  mintBorder: '#FF7900',
+  lightMint: '#F1FBEA',
+  mintBorder: '#087B2E',
   cream: '#FFFFFF',
   white: '#FFFFFF',
-  headerGradient: ['#FFFFFF', '#FFF4EA'] as const,
-  goldBorder: '#FF7900',
+  headerGradient: ['#FFFFFF', '#F1FBEA'] as const,
+  goldBorder: '#087B2E',
 } as const;
 import { HangingRopeCarousel } from '@/components/explore/HangingRopeCarousel';
 import {
@@ -395,7 +395,7 @@ export default function CustomerExploreScreen() {
             <View style={styles.carouselStageZone} testID="explore-carousel-stage">
               {/* Stage backdrop: white-to-soft-orange glass (the legacy red curtain image is no longer used). */}
               <LinearGradient
-                colors={['#FFF4EA', '#FFFFFF']}
+                colors={['#F1FBEA', '#FFFFFF']}
                 start={{ x: 0.5, y: 0 }}
                 end={{ x: 0.5, y: 1 }}
                 style={styles.carouselStageBgImage}
@@ -433,7 +433,7 @@ export default function CustomerExploreScreen() {
                   </View>
 
                   <View style={styles.ratingRow}>
-                    <Ionicons name="star" size={13} color="#B84F00" />
+                    <Ionicons name="star" size={13} color="#075B25" />
                     <Text style={styles.ratingText}>
                       {activeProduct.rating.toFixed(1)} (
                       {t('customer.product.reviewsCount', '{{count}} reviews', {
@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
     borderBottomWidth: 1,
-    borderBottomColor: '#FFD0A6',
+    borderBottomColor: '#BFE3B2',
   },
   headerBlock: {
     paddingHorizontal: 22,
@@ -593,7 +593,7 @@ const styles = StyleSheet.create({
     fontSize: 25,
     lineHeight: 30,
     textAlign: 'center',
-    color: '#17232D',
+    color: '#173B22',
     letterSpacing: 0.2,
   },
   searchWrap: {
@@ -611,27 +611,27 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#EAEAEA',
+    borderColor: '#D5EBCB',
   },
   matchChipActive: {
-    backgroundColor: '#FFF4EA',
-    borderColor: '#FF7900',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#087B2E',
   },
   matchChipText: {
     fontFamily: Fonts.sansMedium,
     fontSize: 11,
-    color: '#17232D',
+    color: '#173B22',
     maxWidth: 140,
   },
   matchChipTextActive: {
     fontFamily: Fonts.sansBold,
-    color: '#B84F00',
+    color: '#075B25',
   },
   swipeSubtitle: {
     fontFamily: Fonts.sans,
     fontSize: 12,
     lineHeight: 17,
-    color: '#64748B',
+    color: '#4F6A57',
     textAlign: 'center',
     paddingHorizontal: 28,
     marginTop: 2,
@@ -642,7 +642,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     paddingVertical: 8,
     overflow: 'hidden',
     position: 'relative',
@@ -681,14 +681,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 4,
     borderRadius: Radii.pill,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
   },
   positionText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#B84F00',
+    color: '#075B25',
     letterSpacing: 0.3,
   },
   ratingRow: {
@@ -720,13 +720,13 @@ const styles = StyleSheet.create({
   metaText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#B84F00',
+    color: '#075B25',
   },
   metaDot: {
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#EAEAEA',
+    backgroundColor: '#D5EBCB',
   },
   metaPrice: {
     fontFamily: Fonts.sansBold,
@@ -741,9 +741,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 4,
     borderRadius: Radii.pill,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#087B2E',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
   },
   outOfStockPillText: {
     fontFamily: Fonts.sansBold,
@@ -762,9 +762,9 @@ const styles = StyleSheet.create({
   notifyMeBtn: {
     height: 44,
     borderRadius: Radii.pill,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#087B2E',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -772,8 +772,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
   },
   notifyMeBtnSubscribed: {
-    backgroundColor: '#F8F9FA',
-    borderColor: '#FFD0A6',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#BFE3B2',
   },
   notifyMeText: {
     fontFamily: Fonts.sansBold,
@@ -782,7 +782,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   notifyMeTextSubscribed: {
-    color: '#B84F00',
+    color: '#075B25',
   },
   viewDetailsBtn: {
     minWidth: 196,
@@ -806,9 +806,9 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -840,7 +840,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#EAEAEA',
+    backgroundColor: '#D5EBCB',
   },
   progressDotActive: {
     width: 18,
@@ -852,7 +852,7 @@ const styles = StyleSheet.create({
     marginTop: 22,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#EAEAEA',
+    borderColor: '#D5EBCB',
     backgroundColor: 'rgba(255, 255, 255, 0.94)',
     paddingVertical: 30,
     paddingHorizontal: 22,
@@ -864,9 +864,9 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,

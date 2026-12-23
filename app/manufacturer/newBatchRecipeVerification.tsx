@@ -54,7 +54,7 @@ function PickleThumb({ name, imageUri, size = 48 }: { name: string; imageUri?: s
     return (
       <Image
         source={getProductImageSource(src)}
-        style={{ width: size, height: size, borderRadius: Radii.md, backgroundColor: '#F8F9FA' }}
+        style={{ width: size, height: size, borderRadius: Radii.md, backgroundColor: '#F1FBEA' }}
         contentFit="cover"
       />
     );
@@ -65,7 +65,7 @@ function PickleThumb({ name, imageUri, size = 48 }: { name: string; imageUri?: s
         width: size,
         height: size,
         borderRadius: Radii.md,
-        backgroundColor: '#F8F9FA',
+        backgroundColor: '#F1FBEA',
         borderWidth: 1,
         borderColor: BrandPalette.emeraldBorder,
         alignItems: 'center',
@@ -707,7 +707,7 @@ export default function NewBatchRecipeVerificationScreen() {
               )}
               {serverCheck.checked && !serverCheck.ok && serverCheck.errors.length > 0 && (
                 <View style={styles.errorBanner} testID="server-check-errors">
-                  <Ionicons name="alert-circle" size={19} color="#B84F00" />
+                  <Ionicons name="alert-circle" size={19} color="#075B25" />
                   <View style={{ flex: 1, gap: 3 }}>
                     {serverCheck.errors.map((e) => (
                       <Text key={e} style={styles.errorText}>{e}</Text>
@@ -792,10 +792,10 @@ export default function NewBatchRecipeVerificationScreen() {
                     <Ionicons
                       name={p.ok ? 'checkmark-circle' : 'alert-circle-outline'}
                       size={17}
-                      color={p.ok ? BrandPalette.emerald : '#FF7900'}
+                      color={p.ok ? BrandPalette.emerald : '#087B2E'}
                     />
                     <Text style={styles.prereqLabel}>{p.label}</Text>
-                    <Text style={[styles.prereqDetail, { color: p.ok ? BrandPalette.emeraldDark : '#FF7900' }]}>
+                    <Text style={[styles.prereqDetail, { color: p.ok ? BrandPalette.emeraldDark : '#087B2E' }]}>
                       {p.detail}
                     </Text>
                   </View>
@@ -804,7 +804,7 @@ export default function NewBatchRecipeVerificationScreen() {
 
               {readiness.warnings.map((w) => (
                 <View key={w} style={styles.infoNote}>
-                  <Ionicons name="information-circle-outline" size={16} color="#B84F00" />
+                  <Ionicons name="information-circle-outline" size={16} color="#075B25" />
                   <Text style={styles.infoNoteText}>{w}</Text>
                 </View>
               ))}
@@ -814,7 +814,7 @@ export default function NewBatchRecipeVerificationScreen() {
             <SectionTitle title="Step E · Verify & Start Production" />
             {submitError ? (
               <View style={styles.errorBanner} testID="batch-submit-error">
-                <Ionicons name="alert-circle" size={19} color="#B84F00" />
+                <Ionicons name="alert-circle" size={19} color="#075B25" />
                 <Text style={styles.errorBannerText}>{submitError}</Text>
               </View>
             ) : null}
@@ -880,7 +880,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 116, gap: 12 },
   guideBanner: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.emeraldBorder,
     borderRadius: Radii.lg,
@@ -896,13 +896,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1.2,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     borderRadius: Radii.lg,
     padding: 13,
   },
-  errorBannerText: { flex: 1, fontFamily: Fonts.sansBold, fontSize: 12, color: '#B84F00', lineHeight: 17 },
+  errorBannerText: { flex: 1, fontFamily: Fonts.sansBold, fontSize: 12, color: '#075B25', lineHeight: 17 },
   card: {
     backgroundColor: BrandPalette.white,
     borderWidth: 1,
@@ -937,7 +937,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
     borderRadius: Radii.md,
@@ -953,7 +953,7 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 9,
     borderRadius: Radii.md,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
     marginBottom: 5,
@@ -969,7 +969,7 @@ const styles = StyleSheet.create({
   pickerFoot: { fontFamily: Fonts.sans, fontSize: 10.5, color: BrandPalette.textMuted, textAlign: 'center', marginTop: 2 },
   prepPickleTitle: { fontFamily: Fonts.serif, fontSize: 18, color: BrandPalette.textDark },
   ingredientPreviewBox: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: BrandPalette.border,
@@ -991,7 +991,7 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 12,
     borderRadius: Radii.lg,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
   },
@@ -1016,7 +1016,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 12,
     borderRadius: Radii.md,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
   },
@@ -1030,12 +1030,12 @@ const styles = StyleSheet.create({
     borderRadius: Radii.lg,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     fontFamily: Fonts.sansBold,
     fontSize: 16,
     color: BrandPalette.textDark,
   },
-  qtyInputError: { borderColor: '#FF7900', backgroundColor: '#F8F9FA' },
+  qtyInputError: { borderColor: '#087B2E', backgroundColor: '#F1FBEA' },
   unitBox: {
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -1053,16 +1053,16 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 11,
     borderRadius: Radii.md,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
   },
   checkRowActive: { backgroundColor: BrandPalette.emeraldSoft, borderColor: BrandPalette.emerald },
-  checkRowWarn: { borderColor: '#FF7900' },
+  checkRowWarn: { borderColor: '#087B2E' },
   checkName: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: BrandPalette.textDark, flex: 1 },
   checkNameActive: { color: BrandPalette.emeraldDeep },
   checkMeta: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textSecondary },
-  errorText: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#B84F00' },
+  errorText: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#075B25' },
   reviewTopRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 },
   reviewPickleName: { fontFamily: Fonts.serif, fontSize: 17, color: BrandPalette.textDark },
   prereqRow: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 2 },
@@ -1072,12 +1072,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 7,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderRadius: Radii.md,
     padding: 9,
     marginTop: 4,
   },
-  infoNoteText: { flex: 1, fontFamily: Fonts.sans, fontSize: 11, color: '#B84F00', lineHeight: 15 },
+  infoNoteText: { flex: 1, fontFamily: Fonts.sans, fontSize: 11, color: '#075B25', lineHeight: 15 },
   footerBox: { marginTop: 4 },
   successCard: {
     backgroundColor: BrandPalette.white,
@@ -1104,7 +1104,7 @@ const styles = StyleSheet.create({
   snapLabel: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary },
   snapVal: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.textDark },
   nextActionBox: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: BrandPalette.emeraldBorder,
@@ -1116,7 +1116,7 @@ const styles = StyleSheet.create({
   nextActionText: { fontFamily: Fonts.sans, fontSize: 11.5, color: BrandPalette.textSecondary, lineHeight: 16 },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(255, 121, 0, 0.52)',
+    backgroundColor: 'rgba(8, 123, 46, 0.52)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 22,

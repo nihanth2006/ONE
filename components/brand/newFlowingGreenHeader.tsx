@@ -1,0 +1,67 @@
+import React from "react";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BrandColors, BrandLayout } from "@/constants/newBrandDesign";
+
+interface NewFlowingGreenHeaderProps {
+  children: React.ReactNode;
+  /** Compact variant for nested screens (smaller content row and wave). */
+  compact?: boolean;
+}
+
+/**
+ * Dark-to-fresh green header with an organic, curved wave bottom edge that melts into the mint canvas.
+ * The body and the wave use the same horizontal gradient so there is no visible seam.
+ */
+export default function NewFlowingGreenHeader({ children, compact = false }: NewFlowingGreenHeaderProps) {
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const waveH = compact ? BrandLayout.headerWaveHeightSmall : BrandLayout.headerWaveHeight;
+  const w = Math.max(width, 1);
+  // Soft double-curve: dips low on the left, rises and settles on the right.
+  const d = `M0 0 L${w} 0 L${w} ${waveH * 0.35} C ${w * 0.82} ${waveH * 1.05}, ${w * 0.62} ${waveH * 0.15}, ${w * 0.42} ${waveH * 0.62} C ${w * 0.24} ${waveH * 1.02}, ${w * 0.1} ${waveH * 0.9}, 0 ${waveH * 0.55} Z`;
+  return (
+    <View style={styles.root} testID="flowing-green-header">
+      <View style={{ paddingTop: Math.max(insets.top, 8) }}>
+        <View style={styles.bodyBg} pointerEvents="none">
+          <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 10">
+            <Defs>
+              <LinearGradient id="hb" x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor={BrandColors.deepGreen} />
+                <Stop offset="0.55" stopColor={BrandColors.brandGreen} />
+                <Stop offset="1" stopColor={BrandColors.freshGreen} />
+              </LinearGradient>
+            </Defs>
+            <Path d="M0 0H100V10H0Z" fill="url(#hb)" />
+          </Svg>
+        </View>
+        <View style={[styles.content, compact && styles.contentCompact]}>{children}</View>
+      </View>
+      <Svg width={w} height={waveH} style={styles.wave} pointerEvents="none">
+        <Defs>
+          <LinearGradient id="hw" x1="0" y1="0" x2={String(w)} y2="0" gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor={BrandColors.deepGreen} />
+            <Stop offset="0.55" stopColor={BrandColors.brandGreen} />
+            <Stop offset="1" stopColor={BrandColors.freshGreen} />
+          </LinearGradient>
+        </Defs>
+        <Path d={d} fill="url(#hw)" />
+      </Svg>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { zIndex: 40, backgroundColor: "transparent" },
+  bodyBg: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+  content: {
+    minHeight: BrandLayout.headerContentHeight,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  contentCompact: { minHeight: 52 },
+  wave: { marginTop: -1 },
+});

@@ -36,7 +36,7 @@ export function NewHorizontalBarChart({
   subtitle,
   data,
   primaryColor = BrandPalette.forest,
-  secondaryColor = '#FF7900',
+  secondaryColor = '#087B2E',
   primaryLabel = 'Primary',
   secondaryLabel = 'Secondary',
   showSecondary = false,
@@ -193,10 +193,10 @@ interface StockMovementChartProps {
 
 export function NewStockMovementChart({ movement }: StockMovementChartProps) {
   const items = [
-    { label: 'Opening', value: movement.openingStockKg, color: '#B84F00' },
+    { label: 'Opening', value: movement.openingStockKg, color: '#075B25' },
     { label: 'Received', value: movement.receivedKg, color: BrandPalette.emeraldDeep },
-    { label: 'Reserved', value: movement.reservedKg, color: '#B84F00' },
-    { label: 'Consumed', value: movement.consumedKg, color: '#B84F00' },
+    { label: 'Reserved', value: movement.reservedKg, color: '#075B25' },
+    { label: 'Consumed', value: movement.consumedKg, color: '#075B25' },
     { label: 'Returns', value: movement.returnsKg, color: BrandPalette.emeraldDeep },
     { label: 'Adjustments', value: movement.adjustmentsKg, color: BrandPalette.emeraldDeep },
     { label: 'Closing', value: movement.closingStockKg, color: BrandPalette.darkText },
@@ -239,13 +239,13 @@ type TrendSeriesKey =
   | 'rejectedAndWastedKg';
 
 const TREND_SERIES: Array<{ key: TrendSeriesKey; label: string; color: string }> = [
-  { key: 'procurementKg', label: 'Procurement', color: '#FFF4EA' },
-  { key: 'receivingKg', label: 'Receiving', color: '#B84F00' },
-  { key: 'consumptionKg', label: 'Raw Consumed', color: '#B84F00' },
-  { key: 'productionOutputKg', label: 'Pickle Output', color: '#B84F00' },
-  { key: 'finishedReleaseKg', label: 'QA Released', color: '#FFF4EA' },
-  { key: 'salesKg', label: 'Sales', color: '#B84F00' },
-  { key: 'rejectedAndWastedKg', label: 'Rejected/Waste', color: '#FFF4EA' },
+  { key: 'procurementKg', label: 'Procurement', color: '#F1FBEA' },
+  { key: 'receivingKg', label: 'Receiving', color: '#075B25' },
+  { key: 'consumptionKg', label: 'Raw Consumed', color: '#075B25' },
+  { key: 'productionOutputKg', label: 'Pickle Output', color: '#075B25' },
+  { key: 'finishedReleaseKg', label: 'QA Released', color: '#F1FBEA' },
+  { key: 'salesKg', label: 'Sales', color: '#075B25' },
+  { key: 'rejectedAndWastedKg', label: 'Rejected/Waste', color: '#F1FBEA' },
 ];
 
 export function NewHistoricalTrendsChart({ data }: { data: HistoricalTrendPoint[] }) {

@@ -196,7 +196,7 @@ export default function CustomerTasteResultsScreen() {
 
           {results && !results.hasPerfectTasteMatch && (
             <View style={styles.slimNotice}>
-              <Ionicons name="sparkles-outline" size={15} color="#B84F00" />
+              <Ionicons name="sparkles-outline" size={15} color="#075B25" />
               <Text style={styles.slimNoticeText}>
                 We couldn&apos;t find an exact match, but these pickles are closest to your taste.
               </Text>
@@ -226,7 +226,7 @@ export default function CustomerTasteResultsScreen() {
                   <Text style={styles.category}>{recommendation.product.category}</Text>
                   <View style={styles.badgeRow}>
                     <View style={styles.matchBadge}>
-                      <Ionicons name="sparkles" size={11} color="#17232D" />
+                      <Ionicons name="sparkles" size={11} color="#173B22" />
                       <Text style={styles.matchText}>{recommendation.matchPercentage}% match</Text>
                     </View>
                     {!recommendation.isAvailable && (
@@ -280,7 +280,7 @@ export default function CustomerTasteResultsScreen() {
                   }
                 >
                   <Text style={styles.detailsText}>Details</Text>
-                  <Ionicons name="chevron-forward" size={14} color="#17232D" />
+                  <Ionicons name="chevron-forward" size={14} color="#173B22" />
                 </Pressable>
               </View>
             </View>
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     borderWidth: 1,
     borderColor: CustomerThemePalette.warmBorder,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
   },
   editChipText: {
     fontFamily: Fonts.sansBold,
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     backgroundColor: 'rgba(248, 249, 250, 0.97)',
     paddingHorizontal: 11,
     paddingVertical: 8,
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 11.5,
     lineHeight: 16,
-    color: '#B84F00',
+    color: '#075B25',
   },
   slimNoticeNeutral: {
     flexDirection: 'row',
@@ -432,9 +432,9 @@ const styles = StyleSheet.create({
     width: 82,
     height: 94,
     borderRadius: Radii.md,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: 'rgba(255, 208, 166, 0.35)',
+    borderColor: 'rgba(191, 227, 178, 0.35)',
     overflow: 'hidden',
   },
   imagePlaceholder: {
@@ -459,21 +459,21 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     borderRadius: Radii.pill,
   },
-  matchText: { fontFamily: Fonts.sansBold, fontSize: 10.5, color: '#17232D' },
+  matchText: { fontFamily: Fonts.sansBold, fontSize: 10.5, color: '#173B22' },
   stockBadge: {
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: Radii.pill,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
   },
-  stockBadgeText: { fontFamily: Fonts.sansBold, fontSize: 10, color: '#B84F00' },
+  stockBadgeText: { fontFamily: Fonts.sansBold, fontSize: 10, color: '#075B25' },
   price: { marginTop: 6, fontFamily: Fonts.sansBold, fontSize: 14, color: CustomerThemePalette.ink },
   reasons: {
     marginTop: 9,
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingHorizontal: 6,
   },
-  detailsText: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#17232D' },
+  detailsText: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#173B22' },
   footerNote: {
     marginTop: 6,
     fontFamily: Fonts.sans,

@@ -657,7 +657,7 @@ const styles = StyleSheet.create({
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   infoText: { fontFamily: Fonts.sans, fontSize: 11, color: Burgundy.creamSoft },
   cardFooter: { flexDirection: 'row', gap: 8, marginTop: 4, alignItems: 'center' },
-  backdrop: { flex: 1, backgroundColor: 'rgba(255, 121, 0, 0.56)', justifyContent: 'flex-end', alignItems: 'center' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(8, 123, 46, 0.56)', justifyContent: 'flex-end', alignItems: 'center' },
   sheet: {
     width: '100%',
     maxWidth: 460,

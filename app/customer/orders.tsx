@@ -461,16 +461,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   batchPillAssigned: {
-    backgroundColor: 'rgba(255, 121, 0, 0.14)',
-    borderColor: 'rgba(255, 121, 0, 0.4)',
+    backgroundColor: 'rgba(8, 123, 46, 0.14)',
+    borderColor: 'rgba(8, 123, 46, 0.4)',
   },
   batchPillPending: {
-    backgroundColor: 'rgba(255, 121, 0, 0.14)',
-    borderColor: 'rgba(255, 121, 0, 0.35)',
+    backgroundColor: 'rgba(8, 123, 46, 0.14)',
+    borderColor: 'rgba(8, 123, 46, 0.35)',
   },
   batchPillText: { fontFamily: Fonts.sansBold, fontSize: 10 },
   batchPillTextAssigned: { color: BrandPalette.emeraldDeep },
-  batchPillTextPending: { color: '#B84F00' },
+  batchPillTextPending: { color: '#075B25' },
   btnRow: { flexDirection: 'row', gap: 8 },
   halfBtn: { flex: 1 },
 });

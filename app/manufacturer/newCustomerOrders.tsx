@@ -298,7 +298,7 @@ export default function ManufacturerCustomerOrdersScreen() {
             testID="admin-unmapped-orders-banner"
             style={styles.adminAlertBanner}
           >
-            <Ionicons name="git-branch-outline" size={20} color="#B84F00" />
+            <Ionicons name="git-branch-outline" size={20} color="#075B25" />
             <View style={{ flex: 1 }}>
               <Text style={styles.adminAlertTitle}>
                 {pendingResolutionCount} Unmapped {pendingResolutionCount === 1 ? 'Order Needs' : 'Orders Need'} Manufacturer Assignment
@@ -307,7 +307,7 @@ export default function ManufacturerCustomerOrdersScreen() {
                 Tap to review unmapped products & assign a verified Approved Manufacturer.
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#B84F00" />
+            <Ionicons name="chevron-forward" size={18} color="#075B25" />
           </Pressable>
         )}
 
@@ -927,7 +927,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
     borderRadius: 14,
@@ -954,7 +954,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
     borderRadius: 12,
@@ -973,7 +973,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: Radii.pill,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
   },
@@ -1037,23 +1037,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: Radii.sm,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
   },
-  routingBadgeText: { fontFamily: Fonts.sansBold, fontSize: 9, color: '#B84F00' },
+  routingBadgeText: { fontFamily: Fonts.sansBold, fontSize: 9, color: '#075B25' },
   adminAlertBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1.5,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     borderRadius: 16,
     padding: 13,
   },
-  adminAlertTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: '#B84F00' },
-  adminAlertSub: { fontFamily: Fonts.sans, fontSize: 11.5, color: '#17232D', marginTop: 1 },
+  adminAlertTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: '#075B25' },
+  adminAlertSub: { fontFamily: Fonts.sans, fontSize: 11.5, color: '#173B22', marginTop: 1 },
   orderDate: { fontFamily: Fonts.sans, fontSize: 11.5, color: BrandPalette.textMuted, marginTop: 2 },
   customerBlock: { gap: 3 },
   customerLine: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
@@ -1077,7 +1077,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 8,
-    backgroundColor: '#EAEAEA',
+    backgroundColor: '#D5EBCB',
   },
   itemLine: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: BrandPalette.textDark },
   batchTagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
@@ -1088,23 +1088,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   batchTagAssigned: {
-    backgroundColor: '#F8F9FA',
-    borderColor: '#FFD0A6',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#BFE3B2',
   },
   batchTagPending: {
-    backgroundColor: '#F8F9FA',
-    borderColor: '#FFD0A6',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#BFE3B2',
   },
   batchTagText: { fontFamily: Fonts.sansBold, fontSize: 10 },
-  batchTagTextAssigned: { color: '#17232D' },
-  batchTagTextPending: { color: '#B84F00' },
+  batchTagTextAssigned: { color: '#173B22' },
+  batchTagTextPending: { color: '#075B25' },
   trackingMiniBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(229, 106, 0, 0.08)',
+    borderTopColor: 'rgba(7, 91, 37, 0.08)',
   },
   trackingMiniText: { fontFamily: Fonts.sansMedium, fontSize: 11, color: BrandPalette.emeraldDeep, flex: 1 },
   orderFootRow: {
@@ -1121,7 +1121,7 @@ const styles = StyleSheet.create({
   openCtaText: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: BrandPalette.emeraldDeep },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(255, 121, 0, 0.56)',
+    backgroundColor: 'rgba(8, 123, 46, 0.56)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -1146,7 +1146,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#EAEAEA',
+    backgroundColor: '#D5EBCB',
     alignSelf: 'center',
     marginBottom: 4,
   },
@@ -1159,7 +1159,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1167,7 +1167,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1FBEA',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,

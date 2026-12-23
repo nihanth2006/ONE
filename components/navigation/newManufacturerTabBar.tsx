@@ -138,7 +138,7 @@ export function NewManufacturerTabBar({
                     }
                     size={19}
                     color={
-                      isFocused ? '#B84F00' : '#64748B'
+                      isFocused ? '#075B25' : '#4F6A57'
                     }
                   />
                   {route.name === 'newBusinessChat' && unreadChats > 0 && (
@@ -172,11 +172,11 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 8,
     paddingHorizontal: 4,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#087B2E',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  unreadBadgeText: { fontSize: 9, fontFamily: Fonts.sansBold, color: '#17232D' },
+  unreadBadgeText: { fontSize: 9, fontFamily: Fonts.sansBold, color: '#173B22' },
   floatingContainer: {
     position: 'absolute',
     left: 12,
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 30,
     borderWidth: 1,
-    borderColor: '#EAEAEA',
+    borderColor: '#D5EBCB',
     backgroundColor: 'rgba(255, 255, 255, 0.90)',
     paddingVertical: 6,
     paddingHorizontal: 6,
@@ -207,10 +207,10 @@ const styles = StyleSheet.create({
       web: {
         backdropFilter: 'blur(18px)',
         WebkitBackdropFilter: 'blur(18px)',
-        boxShadow: '0 10px 30px rgba(23, 35, 45, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
+        boxShadow: '0 10px 30px rgba(7, 91, 37, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
       } as any,
       default: {
-        shadowColor: '#17232D',
+        shadowColor: '#173B22',
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.12,
         shadowRadius: 16,
@@ -230,12 +230,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tabBtnActive: {
-    backgroundColor: '#FFF4EA',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     ...Platform.select({
-      web: { boxShadow: '0 4px 12px rgba(255, 121, 0, 0.18)' } as any,
-      default: { shadowColor: '#FF7900', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 3 },
+      web: { boxShadow: '0 4px 12px rgba(8, 123, 46, 0.18)' } as any,
+      default: { shadowColor: '#087B2E', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 3 },
     }),
   },
   tabPressed: {
@@ -248,11 +248,11 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: Fonts.sansMedium,
     fontSize: 10,
-    color: '#64748B',
+    color: '#4F6A57',
     marginTop: 2,
   },
   labelActive: {
-    color: '#B84F00',
+    color: '#075B25',
     fontFamily: Fonts.sansBold,
   },
   activeGoldBar: {
@@ -260,6 +260,6 @@ const styles = StyleSheet.create({
     width: 18,
     height: 2.5,
     borderRadius: 2,
-    backgroundColor: '#FF7900',
+    backgroundColor: '#087B2E',
   },
 });

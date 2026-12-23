@@ -1,4 +1,6 @@
+import { View } from 'react-native';
 import { Stack } from 'expo-router';
+import NewRoleNavigationOverlay from '@/components/navigation/newRoleNavigationOverlay';
 import { SupplierThemePalette } from '@/components/common/newSupplierThemeCanvas';
 import { useProtectedRoleGuard } from '@/services/newAuthSecurityGuard';
 
@@ -6,6 +8,7 @@ export default function SupplierLayout() {
   useProtectedRoleGuard('supplier');
 
   return (
+    <View style={{ flex: 1 }}>
     <Stack
       screenOptions={{
         headerShown: false,
@@ -44,5 +47,7 @@ export default function SupplierLayout() {
       <Stack.Screen name="newSupplierQuotations" />
       <Stack.Screen name="newGodownDetail" />
     </Stack>
+    <NewRoleNavigationOverlay role="supplier" />
+    </View>
   );
 }

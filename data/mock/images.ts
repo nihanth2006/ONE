@@ -1,3 +1,4 @@
+import { getBrandJarImage } from '@/constants/newBrandAssets';
 const LEGACY_GITHUB_LFS_PUBLIC_BASE =
   'https://media.githubusercontent.com/media/nihanth2006/PICKLE_BUS/main/public';
 
@@ -111,8 +112,18 @@ const PICKLE_PRO_IMAGE_PATHS = new Set<string>([
   '/assets/picklepro/mirapakaya.png',
 ]);
 
-export function getProductImageSource(uri: string) {
+export function getProductImageSource(uri: string): any {
+  // The six original jar photographs are bundled with the app and take priority over any remote copy.
+  const jar = getBrandJarImage({ image: uri });
+  if (jar) return jar;
   return { uri: resolvePublicAssetUrl(uri) };
+}
+
+/** Same as getProductImageSource but can use the product id / name for an exact match. */
+export function getProductImageSourceFor(product: { id?: string | null; name?: string | null; image?: string | null }): any {
+  const jar = getBrandJarImage(product);
+  if (jar) return jar;
+  return { uri: resolvePublicAssetUrl(product.image ?? '') };
 }
 
 export function getPickleProImage(name: string): string | undefined {

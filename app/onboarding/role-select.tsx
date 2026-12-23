@@ -66,7 +66,7 @@ export default function RoleSelectScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* TOP ZONE — EMERALD GREEN (#FF7900) */}
+        {/* TOP ZONE — EMERALD GREEN (#087B2E) */}
         <View
           style={[
             styles.emeraldTopZone,
@@ -88,7 +88,7 @@ export default function RoleSelectScreen() {
               accessibilityLabel="Back to Sign In"
               style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
             >
-              <Ionicons name="arrow-back" size={18} color="#17232D" />
+              <Ionicons name="arrow-back" size={18} color="#173B22" />
             </Pressable>
             <BrandMark light />
             <View style={styles.topSpacer} />
@@ -103,7 +103,7 @@ export default function RoleSelectScreen() {
           </View>
         </View>
 
-        {/* MIDDLE ZONE — BLUE (#FF7900) ROLE CARDS SECTION */}
+        {/* MIDDLE ZONE — BLUE (#087B2E) ROLE CARDS SECTION */}
         <View style={styles.blueMiddleZone}>
           <View style={styles.list}>
             {ROLE_FLOW_ITEMS.map((item) => {
@@ -186,7 +186,7 @@ export default function RoleSelectScreen() {
           </View>
         </View>
 
-        {/* BOTTOM ZONE — PURPLE (#FF7900) FOOTER */}
+        {/* BOTTOM ZONE — PURPLE (#087B2E) FOOTER */}
         <View style={styles.purpleBottomZone}>
           <Pressable
             onPress={() => router.replace('/auth/login')}
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   emeraldTopZone: {
     backgroundColor: 'rgba(255, 255, 255, 0.92)',
     borderBottomWidth: 1.5,
-    borderBottomColor: '#EAEAEA',
+    borderBottomColor: '#D5EBCB',
     paddingHorizontal: 20,
     paddingBottom: 20,
     borderBottomLeftRadius: 28,
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     height: 38,
     borderRadius: 19,
     borderWidth: 1,
-    borderColor: '#FFD0A6',
+    borderColor: '#BFE3B2',
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -249,25 +249,25 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 10,
     letterSpacing: 1.2,
-    color: '#B84F00',
+    color: '#075B25',
   },
   title: {
     fontFamily: Fonts.serif,
     fontSize: 27,
     lineHeight: 32,
-    color: '#17232D',
+    color: '#173B22',
   },
   subtitle: {
     fontFamily: Fonts.sans,
     fontSize: 12.5,
     lineHeight: 18,
-    color: '#64748B',
+    color: '#4F6A57',
   },
   blueMiddleZone: {
     marginHorizontal: 14,
     padding: 12,
     borderRadius: 24,
-    backgroundColor: 'rgba(255, 244, 234, 0.85)',
+    backgroundColor: 'rgba(241, 251, 234, 0.85)',
   },
   list: {
     gap: 12,

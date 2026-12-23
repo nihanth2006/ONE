@@ -311,7 +311,7 @@ export function HangingRopeCarousel({
                 ]}
               >
                 <LinearGradient
-                  colors={['#FF7900', '#FF7900', '#FFD0A6', '#FF7900', '#FF7900']}
+                  colors={['#087B2E', '#087B2E', '#BFE3B2', '#087B2E', '#087B2E']}
                   locations={[0, 0.24, 0.46, 0.78, 1]}
                   start={{ x: 0.5, y: 0 }}
                   end={{ x: 0.5, y: 1 }}
@@ -338,8 +338,8 @@ export function HangingRopeCarousel({
           <View pointerEvents="none" style={styles.centerStageGlowWrap}>
             <LinearGradient
               colors={[
-                'rgba(255, 121, 0, 0.28)',
-                'rgba(255, 121, 0, 0.14)',
+                'rgba(8, 123, 46, 0.28)',
+                'rgba(8, 123, 46, 0.14)',
                 'rgba(0, 0, 0, 0)',
               ]}
               style={styles.centerStageGlow}
@@ -478,10 +478,10 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     overflow: 'hidden',
     borderTopWidth: 0.7,
-    borderTopColor: 'rgba(255, 208, 166, 0.45)',
+    borderTopColor: 'rgba(191, 227, 178, 0.45)',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(100, 116, 139, 0.72)',
-    shadowColor: '#17232D',
+    shadowColor: '#173B22',
     shadowOffset: { width: 0, height: 5 },
     shadowOpacity: 0.58,
     shadowRadius: 5,
@@ -492,10 +492,10 @@ const styles = StyleSheet.create({
     top: -3,
     width: 3.5,
     height: 18,
-    backgroundColor: 'rgba(255, 121, 0, 0.52)',
+    backgroundColor: 'rgba(8, 123, 46, 0.52)',
     transform: [{ rotate: '28deg' }],
     borderRightWidth: 1,
-    borderRightColor: 'rgba(255, 208, 166, 0.34)',
+    borderRightColor: 'rgba(191, 227, 178, 0.34)',
   },
   centerStageGlowWrap: {
     position: 'absolute',

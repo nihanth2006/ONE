@@ -332,11 +332,11 @@ const styles = StyleSheet.create({
   heroNote: { fontFamily: Fonts.sans, fontSize: 11.5, color: Burgundy.creamSoft, marginTop: 2 },
   courierBox: {
     marginTop: 4,
-    backgroundColor: 'rgba(255, 121, 0, 0.14)',
+    backgroundColor: 'rgba(8, 123, 46, 0.14)',
     borderRadius: 10,
     padding: 9,
     borderWidth: 1,
-    borderColor: 'rgba(255, 121, 0, 0.34)',
+    borderColor: 'rgba(8, 123, 46, 0.34)',
     gap: 2,
   },
   courierText: { fontFamily: Fonts.sansBold, fontSize: 12, color: Burgundy.goldLight },

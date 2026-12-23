@@ -55,7 +55,7 @@ export default function NewOpenRequestsScreen() {
           <View style={[styles.metricCard, WebGlassStyle.card(20)]}>
             <FrostedBackdrop intensity={22} variant="default" highlightOpacity={0.2} />
             <Text style={styles.metricLabel}>ACTIVE</Text>
-            <Text style={[styles.metricVal, { color: '#B84F00' }]}>{active}</Text>
+            <Text style={[styles.metricVal, { color: '#075B25' }]}>{active}</Text>
           </View>
           <View style={[styles.metricCard, WebGlassStyle.card(20)]}>
             <FrostedBackdrop intensity={22} variant="default" highlightOpacity={0.2} />

@@ -15,19 +15,19 @@ import { Fonts, Radii, StatusTone } from '@/constants/theme';
 import { NewUserProfileAvatar } from '@/components/common/newUserProfileAvatar';
 
 export const ADMIN_APPROVAL_COLORS = {
-  primaryGreen: '#FF7900',
-  darkGreen: '#17232D',
-  warmCream: '#FFE4CC',
+  primaryGreen: '#087B2E',
+  darkGreen: '#173B22',
+  warmCream: '#DDF5D0',
   white: '#FFFFFF',
-  cardBorder: '#EAEAEA',
-  subtleDivider: '#EAEAEA',
-  goldBorder: 'rgba(255, 121, 0, 0.55)',
-  ink: '#17232D',
-  muted: '#64748B',
-  softMuted: '#64748B',
-  dangerBg: '#F8F9FA',
-  dangerBorder: '#FFD0A6',
-  dangerText: '#9A4100',
+  cardBorder: '#D5EBCB',
+  subtleDivider: '#D5EBCB',
+  goldBorder: 'rgba(8, 123, 46, 0.55)',
+  ink: '#173B22',
+  muted: '#4F6A57',
+  softMuted: '#4F6A57',
+  dangerBg: '#F1FBEA',
+  dangerBorder: '#BFE3B2',
+  dangerText: '#075B25',
 } as const;
 
 export type AdminApprovalSection = 'manufacturers' | 'suppliers';
@@ -35,17 +35,17 @@ export type AdminApprovalSection = 'manufacturers' | 'suppliers';
 function getBadgePalette(tone: StatusTone): { bg: string; border: string; text: string } {
   switch (tone) {
     case 'green':
-      return { bg: '#FFE4CC', border: '#FFD0A6', text: '#FF7900' };
+      return { bg: '#DDF5D0', border: '#BFE3B2', text: '#087B2E' };
     case 'amber':
-      return { bg: '#FFE4CC', border: '#FFD0A6', text: '#FF7900' };
+      return { bg: '#DDF5D0', border: '#BFE3B2', text: '#087B2E' };
     case 'blue':
-      return { bg: '#FFE4CC', border: '#FFD0A6', text: '#FF7900' };
+      return { bg: '#DDF5D0', border: '#BFE3B2', text: '#087B2E' };
     case 'red':
-      return { bg: '#FFF4EA', border: '#FFD0A6', text: '#FF7900' };
+      return { bg: '#F1FBEA', border: '#BFE3B2', text: '#087B2E' };
     case 'purple':
-      return { bg: '#F8F9FA', border: '#FFD0A6', text: '#FF7900' };
+      return { bg: '#F1FBEA', border: '#BFE3B2', text: '#087B2E' };
     default:
-      return { bg: '#F8F9FA', border: '#EAEAEA', text: '#FF7900' };
+      return { bg: '#F1FBEA', border: '#D5EBCB', text: '#087B2E' };
   }
 }
 
@@ -100,7 +100,7 @@ export function NewAdminApprovalsHeaderCard({
 
   return (
     <LinearGradient
-      colors={[ADMIN_APPROVAL_COLORS.primaryGreen, '#E56A00']}
+      colors={[ADMIN_APPROVAL_COLORS.primaryGreen, '#075B25']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.headerCard}
@@ -427,7 +427,7 @@ export function NewAdminApplicationCard({
 
 const cardShadow = Platform.select({
   ios: {
-    shadowColor: '#FF7900',
+    shadowColor: '#087B2E',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.08,
     shadowRadius: 10,
@@ -436,7 +436,7 @@ const cardShadow = Platform.select({
     elevation: 2,
   },
   default: {
-    shadowColor: '#FF7900',
+    shadowColor: '#087B2E',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.08,
     shadowRadius: 10,
@@ -544,7 +544,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   segmentLabelActive: {
-    color: '#B84F00',
+    color: '#075B25',
   },
   controlsRow: {
     flexDirection: 'row',
@@ -627,7 +627,7 @@ const styles = StyleSheet.create({
     borderColor: ADMIN_APPROVAL_COLORS.primaryGreen,
   },
   filterChipPressed: {
-    backgroundColor: '#EAEAEA',
+    backgroundColor: '#D5EBCB',
   },
   filterChipText: {
     fontFamily: Fonts.sansMedium,
@@ -774,7 +774,7 @@ const styles = StyleSheet.create({
   viewDetailsText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12.5,
-    color: '#B84F00',
+    color: '#075B25',
   },
   pressed: {
     opacity: 0.78,

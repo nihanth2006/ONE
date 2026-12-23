@@ -30,11 +30,11 @@ export function ToastBanner() {
   const isError = toastTone === 'error';
   const isInfo = toastTone === 'info';
   const iconName = isError ? 'alert-circle' : isInfo ? 'information-circle' : 'checkmark-circle';
-  const iconColor = isError ? '#FFFFFF' : isInfo ? '#FFD0A6' : '#FF7900';
+  const iconColor = isError ? '#FFFFFF' : isInfo ? '#BFE3B2' : '#087B2E';
   const borderColor = isError
-    ? 'rgba(255, 208, 166, 0.45)'
+    ? 'rgba(191, 227, 178, 0.45)'
     : isInfo
-    ? 'rgba(255, 208, 166, 0.4)'
+    ? 'rgba(191, 227, 178, 0.4)'
     : 'rgba(255, 255, 255, 0.14)';
 
   return (
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     minHeight: 46,
     borderRadius: Radii.pill,
-    backgroundColor: '#17232D',
+    backgroundColor: '#173B22',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.14)',
     paddingHorizontal: 16,
