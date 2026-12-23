@@ -1,3 +1,4 @@
+import NewJarShowcaseStrip from '@/components/brand/newJarShowcaseStrip';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -54,6 +55,7 @@ export default function NewManufacturerSectionsScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={EMERALD} colors={[EMERALD]} />}
       >
+        <NewJarShowcaseStrip caption="Twelve sections, six signature pickles" />
         <View style={styles.hero}>
           <Text style={styles.kicker}>MANUFACTURER WORKFLOW</Text>
           <Text style={styles.title}>Twelve sections, one flow</Text>

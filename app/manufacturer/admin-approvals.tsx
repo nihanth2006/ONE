@@ -1,3 +1,4 @@
+import NewJarShowcaseStrip from '@/components/brand/newJarShowcaseStrip';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -306,6 +307,7 @@ export default function AdminManufacturerApprovalsScreen() {
         }
       >
         <View style={styles.innerColumn}>
+          <NewJarShowcaseStrip caption="MA INTI PACHALLU approvals" />
           <NewAdminApprovalsHeaderCard
             activeSection="manufacturers"
             onSelectSection={handleSelectSection}

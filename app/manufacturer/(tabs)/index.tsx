@@ -1,3 +1,4 @@
+import NewJarShowcaseStrip from '@/components/brand/newJarShowcaseStrip';
 import React, { useCallback, useState } from 'react';
 import {
   Platform,
@@ -109,6 +110,8 @@ export default function ManufacturerDashboardScreen() {
           />
         }
       >
+        <NewJarShowcaseStrip />
+
         {/* Welcome + Business Identity + Verification Status */}
         <View style={styles.welcomeHeaderCard} testID="manufacturer-home-emerald-zone">
           <View style={styles.welcomeTopRow}>

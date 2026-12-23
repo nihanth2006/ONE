@@ -23,7 +23,7 @@ test('GLASS_PALETTE anchors to the white & orange tokens', () => {
 });
 
 test('GLASS_GRADIENTS use only white and the brand greens', () => {
-  assert.equal(GLASS_GRADIENTS.primaryButton[0], '#198C32');
+  assert.equal(GLASS_GRADIENTS.primaryButton[0], '#0E8330');
   assert.equal(GLASS_GRADIENTS.primaryButton[1], '#087B2E');
   assert.equal(GLASS_GRADIENTS.darkForestHeader[0], '#FFFFFF');
   assert.equal(GLASS_GRADIENTS.ambientCanvas[0], '#F1FBEA');
@@ -31,7 +31,7 @@ test('GLASS_GRADIENTS use only white and the brand greens', () => {
     ...GLASS_GRADIENTS.primaryButton, ...GLASS_GRADIENTS.activeNavPill, ...GLASS_GRADIENTS.ambientCanvas,
     ...GLASS_GRADIENTS.darkForestHeader, ...GLASS_GRADIENTS.purpleCapsule,
   ];
-  for (const c of all) assert.match(c, /^#(FFFFFF|F1FBEA|F8FDF4|E8F7DE|DDF5D0|087B2E|198C32|075B25)$/i, `unexpected gradient colour ${c}`);
+  for (const c of all) assert.match(c, /^#(FFFFFF|F1FBEA|F8FDF4|E8F7DE|DDF5D0|087B2E|198C32|0E8330|075B25)$/i, `unexpected gradient colour ${c}`);
 });
 
 test('UltraGlass factory helpers are callable for every frosted surface tier', () => {

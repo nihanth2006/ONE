@@ -1,0 +1,91 @@
+# MA INTI PACHALLU — Multi-role green UI transformation: audit, plan and test report
+
+Branch `claude/peaceful-bardeen-vt0dm8`. Frontend: React Native Expo + TypeScript only. Backend: Supabase only (no schema, RLS, auth, payment or Edge Function change was made).
+
+## 1. Audit findings (Phase 1)
+
+| Area | Finding |
+|---|---|
+| Stack | Expo SDK 58, expo-router 58, React Native 0.88, react-native-reanimated 4.7.1 (not needed: nav uses RN `Animated`), react-native-svg, expo-linear-gradient, expo-image, zustand. |
+| Theme | One token source (`constants/newGlossyTheme.ts`) aliased by `newTheme.ts`, `newGlassSystem.ts`, `theme.ts` (`Burgundy`, `Colors`, `BrandPalette`). The old orange `#FF7900` family lived in those aliases plus ~760 literals in 117 files. |
+| Header | `components/common/TopBar.tsx` used by 107 screens (white glass bar). |
+| Navigation | Customer / supplier / shop-owner used `BottomTabBar`, manufacturer used `newManufacturerTabBar`; tab bars only showed on tab screens, not on stack screens (cart, orders, ...). Admin has no tab group: admin screens live under `app/manufacturer/` and are gated by `isAdmin` in the Manufacturer "More" list. |
+| Logo | `BrandMark` re-typed the logo (jar + Telugu text). Replaced by the exact uploaded asset. |
+| Product images | `getProductImageSource(uri)` is the single resolver used by cart, orders, returns, tiles, carousel, gallery. Gallery slide 1 and the Explore carousel drew a CSS jar instead of a photo. |
+| Location | No location code existed. Home showed a hard-coded "Banjara Hills" and the store was seeded with fake addresses, cart and wishlist. |
+| Not installed | `expo-location` (added, `^58.0.24`). |
+
+## 2. Design system (Phase 2)
+
+New files (all prefixed `new`): `constants/newBrandDesign.ts` (colours, gradients, spacing, radii, shadows, icon sizes, header/nav dimensions), `constants/newBrandAssets.ts`, `components/brand/newBrandLogo.tsx`, `newFlowingGreenHeader.tsx`, `newBrandJarPhoto.tsx`, `newJarShowcaseStrip.tsx`, `newLocationSelector.tsx`, `components/navigation/newFloatingExpandableNavigation.tsx` (pill + PLUS/X button), `newRoleNavigationOverlay.tsx`, `services/newRoleNavigationRules.ts`, `newBrandProductImageRules.ts`, `newLocationRules.ts`, `newLocationService.ts`, `store/newLocationStore.ts`, `app/customer/newLocationPermission.tsx`.
+
+Existing shared components (`Button`, `StatusBadge`, `EmptyState`, `LoadingState`, `SearchBar`, `ConfirmDialog`, `SectionTitle`, `FilterChips`, `Card`) were **re-themed through the tokens** rather than duplicated, so every screen that already used them changed at once. Colours: Deep Green `#075B25`, Brand Green `#087B2E`, Fresh Green `#198C32`, Light Green `#DDF5D0`, Soft Mint `#F1FBEA`, White, Dark Text `#173B22`. Red/amber are kept only for real status (rejected/failed/pending).
+
+## 3. Role rollout (Phases 3-6)
+
+Because every role shares the tokens, `TopBar` and one navigation overlay, all four roles changed together:
+- Header: gradient + SVG wave, exact logo on the left (compact, logo-less variant on nested screens that have a back button), notification, cart (customer) and profile.
+- Navigation: collapsed PLUS by default; icon-only pill expands in 300 ms, PLUS rotates to X; selecting an item navigates, collapses and keeps the active state. Destinations are each role's existing routes. Admin approvals appears only when `isAdmin`. Hidden on checkout/payment/confirmation, the location permission screen and chat composers; lifted above the cart's pinned checkout bar.
+- Customer: six original jar photos used for the six real products (ids below); location flow; demo seeds removed.
+- Supplier / Manufacturer / Admin: same header and nav; a strip of the original jar photos on the home screens; manufacturer hub moved to the brand palette.
+
+Jar mapping (real `customer_products` ids): `prod-mango-thokku`, `prod-sweet-mango`, `prod-magaya`, `prod-chicken`, `prod-avakaya`, `prod-gongura`. Other products (`Boneless Chicken`, `Gongura Chicken`, `Green Mango Thokku`, ...) are deliberately **not** given these photos.
+
+
+## 4. Screen inventory
+
+### Customer (26 screens)
+
+`customer/addresses`, `customer/avakaya-story`, `customer/cart`, `customer/checkout`, `customer/complaints`, `customer/newCustomerAnalytics`, `customer/newLocationPermission`, `customer/newPaymentSuccess`, `customer/newSplashAnimation`, `customer/newStockNotifications`, `customer/order-confirmation`, `customer/orders`, `customer/payment`, `customer/returns`, `customer/settings`, `customer/support`, `customer/taste-feedback`, `customer/taste-results`, `customer/wishlist`, `customer/order/[id]`, `customer/tracking/[id]`, `customer/product/[id]`, `customer/(tabs)/explore`, `customer/(tabs)/index`, `customer/(tabs)/profile`, `customer/(tabs)/taste`
+
+### Supplier (34 screens)
+
+`supplier/analytics`, `supplier/incoming-requests`, `supplier/invoices`, `supplier/newAddIngredient`, `supplier/newDeliveryDetails`, `supplier/newDirectManufacturerChat`, `supplier/newFpoProfile`, `supplier/newGodownDetail`, `supplier/newGodowns`, `supplier/newIncomingRequestDetails`, `supplier/newIncomingRequests`, `supplier/newManageDelivery`, `supplier/newSupplierAuditLogs`, `supplier/newSupplierChatInbox`, `supplier/newSupplierHubDashboard`, `supplier/newSupplierInvoices`, `supplier/newSupplierOrderDetail`, `supplier/newSupplierProfile`, `supplier/newSupplierQuality`, `supplier/newSupplierQuotations`, `supplier/newSupplierSettings`, `supplier/newVerificationStatus`, `supplier/profile`, `supplier/publish-raw-material`, `supplier/quality`, `supplier/quotations`, `supplier/quotation/[id]`, `supplier/quality-certificates/[id]`, `supplier/order/[id]`, `supplier/dispatch/[id]`, `supplier/(tabs)/deliveries`, `supplier/(tabs)/index`, `supplier/(tabs)/more`, `supplier/(tabs)/orders`
+
+### Manufacturer (+ Admin / Super Admin screens) (70 screens)
+
+`manufacturer/admin-approvals`, `manufacturer/complaints`, `manufacturer/demand-forecasting`, `manufacturer/newAdminAnalytics`, `manufacturer/newAdminBusinessReadiness`, `manufacturer/newAdminIngredientCategories`, `manufacturer/newAdminOrderRouting`, `manufacturer/newAdminProductMapping`, `manufacturer/newAdminRecipeReview`, `manufacturer/newAdminSupplierApprovals`, `manufacturer/newBatchDetails`, `manufacturer/newBatchRecipeVerification`, `manufacturer/newCreateOpenRequest`, `manufacturer/newCustomerExploreStock`, `manufacturer/newCustomerOrderDetails`, `manufacturer/newCustomerOrders`, `manufacturer/newDeliveries`, `manufacturer/newDeliveryDetails`, `manufacturer/newIncomingShopRequests`, `manufacturer/newJarPackaging`, `manufacturer/newLeftoverStock`, `manufacturer/newMakeAvailable`, `manufacturer/newManufacturerChatConversation`, `manufacturer/newManufacturerChatInbox`, `manufacturer/newManufacturerReports`, `manufacturer/newMaterialReceiving`, `manufacturer/newMonthlySalesPlanner`, `manufacturer/newMrpPlanner`, `manufacturer/newMyIngredientRequests`, `manufacturer/newOpenRequestDetails`, `manufacturer/newOpenRequests`, `manufacturer/newOpeningStock`, `manufacturer/newOutStockManagement`, `manufacturer/newOutletAnalytics`, `manufacturer/newOutletDispatch`, `manufacturer/newOutletInvoices`, `manufacturer/newOutletOffers`, `manufacturer/newOutletOrders`, `manufacturer/newPickleOutletSales`, `manufacturer/newPreservationManagement`, `manufacturer/newProductCostInputs`, `manufacturer/newProductionManagement`, `manufacturer/newPurchaseOrderDetails`, `manufacturer/newPurchaseOrders`, `manufacturer/newQualityFinishedStock`, `manufacturer/newRawMaterialInventory`, `manufacturer/newRecipeDetails`, `manufacturer/newRecipeForm`, `manufacturer/newRecipeManagement`, `manufacturer/newRecipeTemplateDetails`, `manufacturer/newRecipeTemplates`, `manufacturer/newRegisteredShops`, `manufacturer/newSalesVerification`, `manufacturer/newSupplierHub`, `manufacturer/newSupplierIngredientDetails`, `manufacturer/newVerifiedBatches`, `manufacturer/onboarding-status`, `manufacturer/profile`, `manufacturer/settings`, `manufacturer/taste-approvals`, `manufacturer/taste-complaint-classification`, `manufacturer/taste-submissions`, `manufacturer/tools/cost-simulator`, `manufacturer/tools/notebook-digitization`, `manufacturer/(tabs)/index`, `manufacturer/(tabs)/more`, `manufacturer/(tabs)/newBusinessChat`, `manufacturer/(tabs)/newInventory`, `manufacturer/(tabs)/newManufacturerSections`, `manufacturer/(tabs)/notebook-digitization`
+
+### Shop owner (11 screens)
+
+`shop-owner/newIncomingRequests`, `shop-owner/newMyOrders`, `shop-owner/newMyShop`, `shop-owner/newPurchaseBills`, `shop-owner/newRequestPickles`, `shop-owner/(tabs)/index`, `shop-owner/(tabs)/newIncomingRequests`, `shop-owner/(tabs)/newMyOrders`, `shop-owner/(tabs)/newMyShop`, `shop-owner/(tabs)/newPurchaseBills`, `shop-owner/(tabs)/newRequestPickles`
+
+### Shared (all roles) (4 screens)
+
+`shared/chat-attachment`, `shared/chat`, `shared/conversations`, `shared/notifications`
+
+### Auth (2 screens)
+
+`auth/login`, `auth/register`
+
+### Onboarding (4 screens)
+
+`onboarding/index`, `onboarding/language`, `onboarding/role-select`, `onboarding/splash`
+
+### Root (2 screens)
+
+`index`, `reset-password`
+
+## 5. Testing performed (and its limits)
+
+**Passed**
+- `tsc --noEmit`: no new errors (only the known `@types/node`, test-file and `newRazorpayHelpers` noise).
+- Unit tests `npx tsx --test services/*.test.ts`: 510 / 511 pass. The one failure is the pre-existing `newTasteMatcher.test.ts`, which imports `bun:test`. New suites: jar mapping (4), role navigation (5), location rules (6), brand colour / WCAG contrast (4). Two older colour suites that asserted the old orange palette were rewritten for the green palette, not deleted.
+- Browser (Chromium, web export without Supabase env, because the build container cannot reach Supabase):
+  - 145 routes of all roles at 390x844: 0 page errors, 0 horizontal overflow.
+  - Customer home / explore / product / cart at 360x800, 375x812, 390x844, 393x873, 412x915, and manufacturer / supplier / admin / shop-owner pages at the same five sizes (40 page loads): no overflow, header and PLUS button present, expanded pill inside the viewport (>= 12 px margin), PLUS 16 px from the bottom, cart lifts it above the checkout bar.
+  - Landscape 844x390: header, nav and content render without overflow.
+  - PLUS expands to the icon pill and rotates to X; selecting an item collapses it; the admin item is present for admins and absent for a manufacturer.
+  - Location (emulated GPS, stubbed reverse-geocoder): permission screen shown once after login; allow -> Home shows "Image Gardens Road, Madhapur, Hyderabad 500081"; browser-denied -> clear error + manual path; geocoder failure -> no fake place; a manually chosen saved address is not replaced by a later GPS refresh and `selectedAddress` (checkout) follows the manual choice.
+
+**Not verified - please test on your side**
+- Native iOS / Android: the OS location dialogs, "services off", Open Settings, keyboard avoidance, animation smoothness on a device. Only the web path was run.
+- Real reverse-geocoding on web calls the public OpenStreetMap Nominatim endpoint from the browser (sends the device coordinates to it). It was stubbed in tests because the build container cannot reach it. Native uses the OS geocoder.
+- Screens against real Supabase data (the container cannot reach Supabase): populated lists, loaded product galleries, orders, chat. The colour-contrast probe only saw default / empty states, so a few text-on-green pairs in populated states may still need a tweak.
+- Razorpay checkout end to end (unchanged; not part of this work).
+- Checkout "delivery window" and payment-selection screens were re-themed by tokens but not individually click-tested.
+
+## 6. Repository notes
+- The seven brand assets (`assets/newbrand/*.webp`, 1.9 MB) are committed as normal git blobs through a scoped `.gitattributes` rule because `lfs.github.com` is blocked in the build session. The 191 existing LFS images were not touched.
+- `expo-location` was added with `npm install` (`expo install` needs a blocked host); `app.json` has the plugin, Android coarse/fine permissions and the iOS when-in-use string. No background location.
+- Removed seeded demo state from `useAppStore` (cart, wishlist, Banjara Hills addresses). Live data hydration is unchanged.
