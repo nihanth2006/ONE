@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  jarsIfAllPacked, parseKgInput, ingredientsNeedingConfirmation, evaluateStart, summariseQuantity,
+  jarsIfAllPacked, parseKgInput, unconfirmedIngredients, evaluateStart, summariseQuantity,
   validateFinishedQuantity, validatePackMix, parseBestBeforeDays, BATCH_STATUS_LABEL,
 } from './newSimpleProductionRules';
 
@@ -23,16 +23,17 @@ test('planned quantity input: only a positive KG number', () => {
   assert.equal(parseKgInput('abc').valid, false);
 });
 
-test('start is allowed once quantity is valid and every short ingredient is manually confirmed; no recipe/assignment/verification blocker exists', () => {
+test('start is allowed once quantity is valid and EVERY ingredient is ticked; recorded stock plays no part; no recipe/assignment/verification blocker exists', () => {
   const lines = [line('tomato', 'INSUFFICIENT'), line('salt', 'AVAILABLE')];
-  assert.deepEqual(ingredientsNeedingConfirmation(lines).map((l) => l.materialKey), ['tomato']);
+  assert.deepEqual(unconfirmedIngredients(lines, {}).map((l) => l.materialKey), ['tomato', 'salt']);
   const base = { hasDraft: true, quantityValid: true, hasRecipe: true, checked: true, serverOk: true, lines };
-  const blocked = evaluateStart({ ...base, confirmed: {} });
+  const blocked = evaluateStart({ ...base, confirmed: { salt: true } });
   assert.equal(blocked.canStart, false);
-  assert.match(blocked.reasons[0], /physically verified: TOMATO/);
-  assert.equal(evaluateStart({ ...base, confirmed: { tomato: true } }).canStart, true);
-  assert.equal(evaluateStart({ ...base, lines: [line('salt', 'AVAILABLE')], confirmed: {} }).canStart, true);
-  for (const r of [blocked.reasons.join(' ')]) assert.doesNotMatch(r, /assign|verified recipe|approval|No recipe exists/i);
+  assert.match(blocked.reasons[0], /Please confirm the ingredient: TOMATO/);
+  assert.equal(evaluateStart({ ...base, confirmed: { tomato: true, salt: true } }).canStart, true);
+  // a fully stocked ingredient still has to be ticked: the tick, not the stock, is the authority
+  assert.equal(evaluateStart({ ...base, lines: [line('salt', 'AVAILABLE')], confirmed: {} }).canStart, false);
+  for (const r of [blocked.reasons.join(' ')]) assert.doesNotMatch(r, /assign|verified recipe|approval|No recipe exists|stock|short|insufficient/i);
 });
 
 test('start is blocked without a draft, quantity or a completed check', () => {

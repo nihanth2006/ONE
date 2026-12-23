@@ -16,7 +16,7 @@ begin
   out := concat(out, E'\n3 production_check ok=', chk->>'ok', ' errors=', chk->'errors', ' ingredients=', jsonb_array_length(chk->'requirements'), ' shortages=', chk->>'shortages');
   begin perform public.new_start_production_from_draft((d1->>'draftId')::uuid, 40, '{}', 'Godown', ''); out := concat(out, E'\n4 FAIL started without physical confirmation');
   exception when others then out := concat(out, E'\n4 pass: blocked without confirmation -> ', sqlerrm); end;
-  select array_agg(e->>'materialKey') into keys from jsonb_array_elements(chk->'requirements') e where e->>'status' = 'INSUFFICIENT';
+  select array_agg(e->>'materialKey') into keys from jsonb_array_elements(chk->'requirements') e;   -- since new_mfg15 every ingredient must be ticked, whatever the recorded stock
   v := public.new_start_production_from_draft((d1->>'draftId')::uuid, 40, keys, 'Godown', '');
   bid := (v->>'batchId')::uuid; code := v->>'batchCode';
   out := concat(out, E'\n5 started batch ', code, ' (same as draft: ', code = d1->>'batchCode', ') manual confirmations=', jsonb_array_length(v->'manualConfirmations'));

@@ -79,7 +79,8 @@ test('screens: simplified wording present, removed blockers absent', () => {
   const start = read('app/manufacturer/newStartProduction.tsx');
   assert.match(start, /How much pickle do you want to produce\?/);
   assert.match(start, /Planned Batch Size: /);
-  assert.match(start, /I have physically verified that this ingredient is available\./);
+  assert.match(start, /STEP D · INGREDIENT CHECKLIST/);
+  assert.match(start, /Required: \{l\.required\} \{l\.unit\}/);
   assert.match(start, /VERIFY & START PRODUCTION/);
   assert.doesNotMatch(start, /Admin assignment|Batch Recipe Verification|new_my_assigned_products/);
   const banner = read('components/manufacturer/newBatchBanner.tsx');

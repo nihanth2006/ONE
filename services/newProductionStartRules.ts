@@ -23,10 +23,11 @@ export interface BatchReadinessInput {
   hasPrepSteps: boolean;
   ingredientCount: number;
   readyIngredientCount: number;
-  shortageIngredientCount: number;
+  /** @deprecated Recorded stock never blocks or warns on production; kept only so older callers still type-check. */
+  shortageIngredientCount?: number;
   /**
-   * Result of the server-side `new_production_check` (recipe data, preservation period, raw-material
-   * availability). No Admin assignment or recipe approval is required. When supplied, production can start only if `ok`.
+   * Result of the server-side `new_production_check` (recipe data and preservation period only; recorded stock is never
+   * a condition). No Admin assignment or recipe approval is required. When supplied, production can start only if `ok`.
    * `checked: false` means the check has not completed (loading or unreachable).
    */
   serverCheck?: { checked: boolean; ok: boolean; errors: string[] } | null;
@@ -124,17 +125,12 @@ export function evaluateBatchReadiness(input: BatchReadinessInput): BatchReadine
   if (!input.hasPrepSteps && input.hasProduct) {
     warnings.push('Preparation steps are not loaded for this pickle yet. Review your kitchen sheet before starting.');
   }
-  if (input.shortageIngredientCount > 0 && quantity.valid) {
-    warnings.push(
-      `${input.shortageIngredientCount} ingredient(s) show low or expired stock for ${quantity.value} KG.`
-    );
-  }
   const server = input.serverCheck;
   if (server) {
     if (server.checked && !server.ok) {
       for (const e of server.errors) if (e && !blockingReasons.includes(e)) blockingReasons.push(e);
     } else if (!server.checked && input.hasProduct && quantity.valid) {
-      blockingReasons.push('Checking the recipe and raw-material stock…');
+      blockingReasons.push('Checking the recipe…');
     }
   }
 
@@ -157,7 +153,7 @@ export function evaluateBatchReadiness(input: BatchReadinessInput): BatchReadine
     ...(server
       ? [
           {
-            label: 'Recipe & raw-material stock',
+            label: 'Recipe',
             ok: server.checked && server.ok,
             detail: !server.checked ? 'Checking…' : server.ok ? 'Ready' : `${server.errors.length} issue(s) to fix`,
           },
@@ -229,12 +225,9 @@ export function translateProductionStartError(err: unknown): TranslatedProductio
     };
   }
 
-  if (lower.includes('insufficient')) {
-    return {
-      userMessage: `Not enough raw material stock to start this batch. ${rawMessage}`,
-      category: 'stock',
-      technicalDetail: `[${code || 'NO_CODE'}] ${rawMessage}`,
-    };
+  if (lower.includes('please confirm')) {
+    // The manufacturer's ingredient confirmation is the only gate; the message never talks about stock levels.
+    return { userMessage: rawMessage, category: 'validation', technicalDetail: `[${code || 'NO_CODE'}] ${rawMessage}` };
   }
 
   if (

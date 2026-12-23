@@ -97,8 +97,9 @@ describe('New Batch Production Start Rules (Authorization, Validation, Errors)',
       code: 'P0001',
       message: 'Insufficient Chilli Powder: need 2, usable 0.5.',
     });
-    assert.equal(stockErr.category, 'stock');
-    assert.match(stockErr.userMessage, /Not enough raw material/i);
+    // recorded stock never produces a "not enough raw material" message any more
+    assert.notEqual(stockErr.category, 'stock');
+    assert.doesNotMatch(stockErr.userMessage, /Not enough raw material|insufficient|short/i);
 
     const networkErr = translateProductionStartError({
       code: '',

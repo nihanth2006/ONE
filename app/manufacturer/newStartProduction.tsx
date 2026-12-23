@@ -11,7 +11,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { supabase } from '@/lib/supabase';
 import { newMfgBackend } from '@/services/newMfgBackendService';
 import { fetchPicklePreparationSteps, type PicklePreparationStep } from '@/services/newPicklePreparationService';
-import { evaluateStart, ingredientsNeedingConfirmation, parseKgInput, type IngredientCheckLine } from '@/services/newSimpleProductionRules';
+import { evaluateStart, parseKgInput, unconfirmedIngredients, type IngredientCheckLine } from '@/services/newSimpleProductionRules';
 
 type Pickle = { id: string; name: string };
 type Draft = { draftId: string; batchCode: string; productId: string; productName: string; plannedKg: number | null; recipeId: string | null; recipeSource: string };
@@ -21,8 +21,9 @@ const EMPTY_CHECK: Check = { checked: false, ok: false, errors: [], lines: [], r
 
 /**
  * Start Production (Steps A–E). Selecting a pickle creates a server-side draft with its Batch ID straight away and links the pickle's recipe
- * automatically. No product assignment, recipe verification or approval is needed. Ingredients that are short in the digital stock need the
- * manufacturer's own "I have physically verified" confirmation, which is recorded but never creates or changes stock.
+ * automatically. No product assignment, recipe verification or approval is needed. The manufacturer ticks every ingredient of the checklist to
+ * confirm it is physically available; that tick is the only authority to start. Recorded stock never allows or blocks a batch, is not shown
+ * here, and a tick never creates or changes stock (the server consumes only what is recorded and keeps the rest as unrecorded use).
  */
 export default function NewStartProductionScreen() {
   const router = useRouter();
@@ -93,7 +94,7 @@ export default function NewStartProductionScreen() {
 
   const quantity = useMemo(() => parseKgInput(qty, 'quantity'), [qty]);
 
-  // Step C/D: save the plan on the draft and check ingredient availability (no blocking errors for shortages)
+  // Step C/D: save the plan on the draft and load the recipe's ingredient list for the quantity (recorded stock is not used)
   useEffect(() => {
     if (!draft || !quantity.valid) { setCheck(EMPTY_CHECK); return; }
     let cancelled = false;
@@ -105,19 +106,19 @@ export default function NewStartProductionScreen() {
       ]).then(([, res]: any[]) => {
         if (cancelled) return;
         setCheck({ checked: true, ok: Boolean(res?.ok), errors: Array.isArray(res?.errors) ? res.errors.map(String) : [], lines: Array.isArray(res?.requirements) ? res.requirements : [], recipeSource: String(res?.recipeSource ?? '') });
-      }).catch((e: any) => { if (!cancelled) setCheck({ checked: true, ok: false, errors: [e?.message ?? 'Could not check ingredient availability.'], lines: [], recipeSource: '' }); });
+      }).catch((e: any) => { if (!cancelled) setCheck({ checked: true, ok: false, errors: [e?.message ?? 'Could not load the ingredient checklist.'], lines: [], recipeSource: '' }); });
     }, 350);
     return () => { cancelled = true; clearTimeout(t); };
   }, [draft, quantity.valid, quantity.value]);
 
   const readiness = useMemo(() => evaluateStart({ hasDraft: !!draft, quantityValid: quantity.valid, hasRecipe: !!draft?.recipeId || check.recipeSource === 'LIBRARY', checked: check.checked, serverOk: check.ok, lines: check.lines, confirmed }), [draft, quantity.valid, check, confirmed]);
-  const short = useMemo(() => ingredientsNeedingConfirmation(check.lines), [check.lines]);
+  const unconfirmed = useMemo(() => unconfirmedIngredients(check.lines, confirmed), [check.lines, confirmed]);
 
   const start = async () => {
     if (!draft || !quantity.valid || starting || startedRef.current || !readiness.canStart) return;
     startedRef.current = true; setStarting(true); setError(null);
     try {
-      const keys = short.filter((l) => confirmed[l.materialKey]).map((l) => l.materialKey);
+      const keys = check.lines.filter((l) => confirmed[l.materialKey]).map((l) => l.materialKey);
       const r = await newMfgBackend.startProductionFromDraft(draft.draftId, quantity.value, keys, '', '');
       setStarted({ batchCode: r.batchCode, batchId: r.batchId });
       showToast(`Production started for batch ${r.batchCode}.`, 'success');
@@ -200,28 +201,22 @@ export default function NewStartProductionScreen() {
             {quantity.valid ? (
               <View style={[styles.card, WebGlassStyle.card(20)]}>
                 <FrostedBackdrop intensity={24} variant="default" highlightOpacity={0.18} />
-                <Text style={styles.step}>STEP D · INGREDIENT AVAILABILITY</Text>
+                <Text style={styles.step}>STEP D · INGREDIENT CHECKLIST</Text>
+                <Text style={styles.sub}>Tick each ingredient you have physically checked and have ready for this batch.</Text>
                 {!check.checked ? <ActivityIndicator color={Burgundy.goldLight} /> : null}
                 {check.checked && check.errors.map((m, i) => <Text key={i} style={styles.bad}>{m}</Text>)}
-                {check.lines.map((l) => {
-                  const isShort = l.status === 'INSUFFICIENT';
-                  return (
-                    <View key={l.materialKey} style={styles.ing}>
-                      <View style={styles.ingHead}>
+                {check.lines.map((l) => (
+                  <Pressable key={l.materialKey} style={styles.ing} onPress={() => setConfirmed((p) => ({ ...p, [l.materialKey]: !p[l.materialKey] }))} accessibilityRole="checkbox" accessibilityState={{ checked: !!confirmed[l.materialKey] }} testID={`confirm-${l.materialKey}`}>
+                    <View style={styles.checkRow}>
+                      <Ionicons name={confirmed[l.materialKey] ? 'checkbox' : 'square-outline'} size={24} color={Burgundy.goldLight} />
+                      <View style={{ flex: 1, gap: 2 }}>
                         <Text style={styles.ingName}>{l.materialName}</Text>
-                        <Text style={[styles.badge, isShort ? styles.badgeWarn : styles.badgeOk]}>{isShort ? 'Not in recorded stock' : 'Available'}</Text>
+                        <Text style={styles.meta}>Required: {l.required} {l.unit}</Text>
                       </View>
-                      <Text style={styles.meta}>Required {l.required} {l.unit} · available in recorded stock {l.available} {l.unit}</Text>
-                      {isShort ? (
-                        <Pressable style={styles.checkRow} onPress={() => setConfirmed((p) => ({ ...p, [l.materialKey]: !p[l.materialKey] }))} accessibilityRole="checkbox" accessibilityState={{ checked: !!confirmed[l.materialKey] }} testID={`confirm-${l.materialKey}`}>
-                          <Ionicons name={confirmed[l.materialKey] ? 'checkbox' : 'square-outline'} size={22} color={Burgundy.goldLight} />
-                          <Text style={styles.checkText}>I have physically verified that this ingredient is available.</Text>
-                        </Pressable>
-                      ) : null}
                     </View>
-                  );
-                })}
-                {short.length > 0 ? <Text style={styles.meta}>Your confirmation is recorded with the batch. It does not add to or change the digital raw-material stock.</Text> : null}
+                  </Pressable>
+                ))}
+                {check.lines.length > 0 ? <Text style={styles.meta}>Your confirmation is saved with the batch. It does not add to or change the recorded raw-material stock.</Text> : null}
               </View>
             ) : null}
 
@@ -234,7 +229,7 @@ export default function NewStartProductionScreen() {
                 <View style={styles.sumRow}><Text style={styles.label}>Pickle</Text><Text style={styles.value}>{draft.productName}</Text></View>
                 <View style={styles.sumRow}><Text style={styles.label}>Planned quantity</Text><Text style={styles.value}>{quantity.value} KG</Text></View>
                 <View style={styles.sumRow}><Text style={styles.label}>Recipe & steps</Text><Text style={styles.value}>{draft.recipeId || check.recipeSource ? 'Linked' : 'Missing'} · {steps.length} steps</Text></View>
-                <View style={styles.sumRow}><Text style={styles.label}>Ingredients</Text><Text style={styles.value}>{check.lines.length - short.length} in stock · {short.filter((l) => confirmed[l.materialKey]).length} confirmed manually{short.filter((l) => !confirmed[l.materialKey]).length ? ` · ${short.filter((l) => !confirmed[l.materialKey]).length} to confirm` : ''}</Text></View>
+                <View style={styles.sumRow}><Text style={styles.label}>Ingredients</Text><Text style={styles.value}>{check.lines.length - unconfirmed.length} of {check.lines.length} confirmed</Text></View>
                 {error ? <Text style={styles.bad}>{error}</Text> : null}
                 {!readiness.canStart && !started ? readiness.reasons.map((r, i) => <Text key={i} style={styles.meta}>• {r}</Text>) : null}
                 {started ? (
@@ -297,13 +292,8 @@ const styles = StyleSheet.create({
   stepNoText: { fontFamily: Fonts.sansBold, fontSize: 12, color: Burgundy.goldLight },
   stepText: { flex: 1, fontFamily: Fonts.sans, fontSize: 13, color: Burgundy.cream, lineHeight: 19 },
   ing: { gap: 4, paddingVertical: 8, borderTopWidth: 1, borderTopColor: Burgundy.glassBorder },
-  ingHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   ingName: { flex: 1, fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.cream },
-  badge: { fontFamily: Fonts.sansBold, fontSize: 10.5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radii.sm, overflow: 'hidden' },
-  badgeOk: { color: Burgundy.mintText, backgroundColor: Burgundy.mintBg },
-  badgeWarn: { color: Burgundy.blueText, backgroundColor: Burgundy.blueBg },
-  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
-  checkText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: 12.5, color: Burgundy.cream },
+  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 2 },
   sumRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   resume: { padding: 10, borderRadius: Radii.md, borderWidth: 1, borderColor: Burgundy.glassBorder, gap: 2 },
   modalWrap: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' },

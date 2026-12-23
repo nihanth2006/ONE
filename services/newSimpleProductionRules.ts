@@ -27,11 +27,15 @@ export function parseKgInput(raw: string, what = 'quantity'): QuantityParse {
   return { valid: true, value: n, error: null };
 }
 
-export interface IngredientCheckLine { materialKey: string; materialName: string; unit: string; required: number; available: number; shortfall: number; status: 'AVAILABLE' | 'INSUFFICIENT' }
+/**
+ * One recipe ingredient for a planned batch. Only the name and the required quantity matter to the manufacturer's checklist.
+ * The server may also return recorded-stock figures; they are informational for procurement planning and are NEVER used to allow or block production.
+ */
+export interface IngredientCheckLine { materialKey: string; materialName: string; unit: string; required: number; available?: number; shortfall?: number; status?: string }
 
-/** Ingredients whose recorded stock is short: each needs the manufacturer's "I have physically verified" confirmation before production can start. */
-export function ingredientsNeedingConfirmation(lines: ReadonlyArray<IngredientCheckLine>): IngredientCheckLine[] {
-  return lines.filter((l) => l.status === 'INSUFFICIENT');
+/** Ingredients the manufacturer has not ticked yet. The tick is the authority: recorded stock is never consulted. */
+export function unconfirmedIngredients(lines: ReadonlyArray<IngredientCheckLine>, confirmed: Readonly<Record<string, boolean>>): IngredientCheckLine[] {
+  return lines.filter((l) => !confirmed[l.materialKey]);
 }
 
 export interface StartReadiness { canStart: boolean; reasons: string[] }
@@ -39,10 +43,11 @@ export function evaluateStart(input: { hasDraft: boolean; quantityValid: boolean
   const reasons: string[] = [];
   if (!input.hasDraft) reasons.push('Select a pickle first.');
   if (!input.quantityValid) reasons.push('Enter how much pickle you want to produce.');
-  if (input.quantityValid && !input.checked) reasons.push('Checking ingredient availability…');
+  if (input.quantityValid && !input.checked) reasons.push('Loading the ingredient checklist…');
   if (input.checked && !input.serverOk) reasons.push('This pickle has no recipe data to produce from.');
-  const unconfirmed = ingredientsNeedingConfirmation(input.lines).filter((l) => !input.confirmed[l.materialKey]);
-  if (unconfirmed.length > 0) reasons.push(`Confirm you have physically verified: ${unconfirmed.map((l) => l.materialName).join(', ')}.`);
+  if (input.checked && input.serverOk && input.lines.length === 0) reasons.push('This recipe has no ingredients to confirm.');
+  const unconfirmed = unconfirmedIngredients(input.lines, input.confirmed);
+  if (unconfirmed.length > 0) reasons.push(`Please confirm ${unconfirmed.length === 1 ? 'the ingredient' : 'the ingredients'}: ${unconfirmed.map((l) => l.materialName).join(', ')}.`);
   return { canStart: reasons.length === 0, reasons };
 }
 

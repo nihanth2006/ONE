@@ -124,7 +124,7 @@ describe('Pickle Preparation Library (56 pickles · 224 steps)', () => {
     assert.equal(src.includes('STEP A · SELECT PICKLE'), true);
     assert.equal(src.includes('STEP B · PREPARATION STEPS'), true);
     assert.equal(src.includes('STEP C · PRODUCTION QUANTITY'), true);
-    assert.equal(src.includes('STEP D · INGREDIENT AVAILABILITY'), true);
+    assert.equal(src.includes('STEP D · INGREDIENT CHECKLIST'), true);
     assert.equal(src.includes('STEP E · VERIFY & START PRODUCTION'), true);
     assert.equal(src.includes('VERIFY & START PRODUCTION'), true);
     assert.equal(src.includes('fetchPicklePreparationSteps'), true);

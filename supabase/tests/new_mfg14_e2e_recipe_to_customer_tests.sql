@@ -12,7 +12,7 @@ declare
   mfg uuid := '179865f4-0840-435f-bba2-12f9e72fa51a'; sup uuid := '40e58cb6-308d-4370-bc2b-adfb2ee71cea'; cust uuid := '53e4598d-5f0d-47a2-a236-907439df54b3'; adm uuid := 'e3be672a-5562-474b-9e05-532fd4776809';
   lid uuid := 'caec32c7-7315-4f85-8803-24c202c73fed';
   rid uuid; conv text; qid text; po uuid; r record; n int; n2 int; jb int; v jsonb; chk jsonb; d jsonb; msg text; x numeric; y numeric;
-  rec1 uuid; rec2 uuid; bid uuid; code text; reqs_before int; ing jsonb; cpk numeric; mat numeric; pr30 numeric; pr40 numeric; stmt uuid; ord jsonb; oid text;
+  rec1 uuid; rec2 uuid; ckeys text[]; bid uuid; code text; reqs_before int; ing jsonb; cpk numeric; mat numeric; pr30 numeric; pr40 numeric; stmt uuid; ord jsonb; oid text;
   new_prices jsonb; evid text := 'Physical count PC-E2E-001, 23 Dec 2026, counted by E2E manufacturer';
 begin
   select count(*) into reqs_before from public.new_manufacturer_requirements where manufacturer_user_id = mfg;
@@ -76,8 +76,8 @@ begin
   select count(*) into n from public.new_manufacturer_requirements where manufacturer_user_id = mfg;
   perform pg_temp.t_ok('MFG-038','Inventory','Recording physical stock creates no supplier requests (no duplicates)','requirements unchanged (+1 only for the earlier test request)', format('before=%s after=%s', reqs_before, n), n = reqs_before + 1);
   perform public.new_batch_draft_set_plan((d->>'draftId')::uuid, 20, rec2);
-  begin perform public.new_start_production_from_draft((d->>'draftId')::uuid, 20, '{}', 'Godown E2E', ''); perform pg_temp.t_ok('MFG-039','Production','Cannot start while an ingredient is missing and not confirmed','Refused','Started (BUG)',false);
-  exception when others then perform pg_temp.t_ok('MFG-039','Production','Cannot start while an ingredient is missing and not confirmed','Refused', sqlerrm, true); end;
+  begin perform public.new_start_production_from_draft((d->>'draftId')::uuid, 20, '{}', 'Godown E2E', ''); perform pg_temp.t_ok('MFG-039','Production','Cannot start while the manufacturer has not ticked the ingredients','Refused','Started (BUG)',false);
+  exception when others then perform pg_temp.t_ok('MFG-039','Production','Cannot start while the manufacturer has not ticked the ingredients','Refused', sqlerrm, true); end;
   chk := public.new_production_check('prod-gongura', 40, rec2);
   select e->>'shortfall' into msg from jsonb_array_elements(chk->'requirements') e where e->>'materialKey' = 'gongura leaves (red-stem)';
   perform pg_temp.t_ok('MFG-040','Production','Insufficient-stock scenario: 40 kg batch needs 54.9 kg Gongura but 40 kg is on hand','Gongura INSUFFICIENT with a shortfall', format('gongura_shortfall=%s total_shortages=%s', msg, chk->>'shortages'), msg::numeric > 0);
@@ -87,7 +87,8 @@ begin
   select count(*) into n from public.new_raw_material_stock where material_key = 'garlic cloves';
   perform pg_temp.t_ok('MFG-042','Inventory','Stock view shows one row per ingredient (no duplicate ingredient rows)','1 row for garlic cloves', n::text, n = 1);
   select sum(on_hand_quantity) into x from public.new_raw_material_lots where manufacturer_user_id = mfg;
-  v := public.new_start_production_from_draft((d->>'draftId')::uuid, 20, '{}', 'Godown E2E', 'E2E batch');
+  select array_agg(e->>'materialKey') into ckeys from jsonb_array_elements(chk->'requirements') e;   -- since new_mfg15 the manufacturer ticks every ingredient
+  v := public.new_start_production_from_draft((d->>'draftId')::uuid, 20, ckeys, 'Godown E2E', 'E2E batch');
   bid := (v->>'batchId')::uuid; code := v->>'batchCode';
   select * into r from public.new_production_batches where id = bid;
   perform pg_temp.t_ok('MFG-043','Production','Create batch from the draft: unique batch ID, recipe version 2 and snapshot attached','Batch code = draft code, status IN_PRODUCTION, recipe rev 2 + snapshot', format('code=%s same_as_draft=%s status=%s recipe_is_rev2=%s snapshot=%s planned=%s', code, code = d->>'batchCode', r.status, r.recipe_id = rec2 and (select revision from public.new_recipes where id = rec2) = 2, r.recipe_snapshot_id is not null, r.planned_output_kg), code = d->>'batchCode' and r.status = 'IN_PRODUCTION' and r.recipe_id = rec2 and (select revision from public.new_recipes where id = rec2) = 2 and r.recipe_snapshot_id is not null);
@@ -98,7 +99,7 @@ begin
   perform pg_temp.t_ok('MFG-045','Production','Raw materials are consumed exactly once at start (FIFO lots)','consumption total = stock decrease = recipe requirement', format('consumed=%s stock_decrease=%s lines=%s required=%s', y, x - mat, n, (select sum((e->>'required')::numeric) from jsonb_array_elements(chk->'requirements') e)), abs(y - (x - mat)) < 0.0005 and abs(y - (select sum((e->>'required')::numeric) from jsonb_array_elements(chk->'requirements') e)) < 0.0005);
   select count(*) into n from public.new_batch_lot_consumption c join public.new_raw_material_lots lt on lt.id = c.lot_id where c.batch_id = bid and lt.purchase_order_id = po;
   perform pg_temp.t_ok('MFG-046','Data consistency','Batch consumption traces back to the supplier PO lot (PO -> lot -> batch)','>= 1 consumption row linked to the PO', n::text, n >= 1);
-  v := public.new_start_production_from_draft((d->>'draftId')::uuid, 20, '{}', 'Godown E2E', 'E2E batch');
+  v := public.new_start_production_from_draft((d->>'draftId')::uuid, 20, ckeys, 'Godown E2E', 'E2E batch');
   select count(*) into n from public.new_production_batches where batch_code = code; select coalesce(sum(quantity),0) into x from public.new_batch_lot_consumption where batch_id = bid;
   perform pg_temp.t_ok('MFG-047','Production','Starting twice does not create a second batch or consume stock twice','alreadyStarted, 1 batch, consumption unchanged', format('alreadyStarted=%s batches=%s consumed=%s', v->>'alreadyStarted', n, x), (v->>'alreadyStarted')::boolean and n = 1 and x = y);
   d := public.new_batch_draft_open('prod-tomato');
