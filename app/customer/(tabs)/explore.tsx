@@ -1,3 +1,4 @@
+import { pickPurchasableSize } from '@/services/newSizeStockRules';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Platform,
@@ -257,26 +258,25 @@ export default function CustomerExploreScreen() {
     activeProduct &&
       (activeProduct.isAvailable === false || activeProduct.manualOutOfStock === true)
   );
-  const activeSizeStock = activeProduct?.sizeStockMap?.[activeProduct.weightLabel];
-  const canPurchaseActive = Boolean(
-    activeProduct && !isActiveOutOfStock && !(activeSizeStock !== undefined && activeSizeStock <= 0)
-  );
+  // Sell the default size when it has jars; otherwise the smallest size that does (e.g. only 1 kg jars were pushed).
+  const activeSale = activeProduct ? pickPurchasableSize(activeProduct) : null;
+  const canPurchaseActive = Boolean(activeProduct && !isActiveOutOfStock && activeSale);
   const isActiveSubscribed = Boolean(
     activeProduct && stockAlertProductIds.includes(activeProduct.id)
   );
 
   // Same cart action and size/price the product screen uses for the default size.
   const handleAddActiveToCart = useCallback(() => {
-    if (!activeProduct || !canPurchaseActive) return;
-    addToCart(activeProduct, activeProduct.weightLabel, activeProduct.price, 1);
+    if (!activeProduct || !canPurchaseActive || !activeSale) return;
+    addToCart(activeProduct, activeSale.label, activeSale.price, 1);
     showToast(`${getDisplayName(activeProduct)} added to cart`);
-  }, [activeProduct, canPurchaseActive, addToCart, showToast, getDisplayName]);
+  }, [activeProduct, activeSale, canPurchaseActive, addToCart, showToast, getDisplayName]);
 
   const handleBuyActiveNow = useCallback(() => {
-    if (!activeProduct || !canPurchaseActive || isNavigatingOut) return;
-    addToCart(activeProduct, activeProduct.weightLabel, activeProduct.price, 1);
+    if (!activeProduct || !canPurchaseActive || isNavigatingOut || !activeSale) return;
+    addToCart(activeProduct, activeSale.label, activeSale.price, 1);
     router.push('/customer/checkout');
-  }, [activeProduct, canPurchaseActive, isNavigatingOut, addToCart, router]);
+  }, [activeProduct, activeSale, canPurchaseActive, isNavigatingOut, addToCart, router]);
 
   const handleNotifyActiveProduct = useCallback(async () => {
     if (!activeProduct) return;
@@ -483,7 +483,7 @@ export default function CustomerExploreScreen() {
                   </Text>
                   <View style={styles.metaDot} />
                   <Text style={styles.metaPrice}>
-                    {formatINR(activeProduct.price)} · {activeProduct.weightLabel}
+                    {formatINR(activeSale?.price ?? activeProduct.price)} · {activeSale?.label ?? activeProduct.weightLabel}
                   </Text>
                 </View>
 

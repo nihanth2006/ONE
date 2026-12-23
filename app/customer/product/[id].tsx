@@ -1,3 +1,4 @@
+import { firstInStockSizeLabel, sizeStockFor } from '@/services/newSizeStockRules';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -53,7 +54,7 @@ export default function CustomerProductDetailScreen() {
   const product = id ? products.find((p) => p.id === id) : products[0];
 
   const [selectedSize, setSelectedSize] = useState(
-    product?.sizes[0]?.label ?? product?.weightLabel ?? '250 g'
+    product ? firstInStockSizeLabel(product) : '250 g'
   );
   const [quantity, setQuantity] = useState(1);
   const [openSection, setOpenSection] = useState<string | null>('ingredients');
@@ -84,9 +85,7 @@ export default function CustomerProductDetailScreen() {
 
   useEffect(() => {
     if (product) {
-      setSelectedSize(
-        product.sizes[0]?.label ?? product.weightLabel
-      );
+      setSelectedSize(firstInStockSizeLabel(product));
       setQuantity(1);
       setOpenSection('ingredients');
     }
@@ -115,7 +114,7 @@ export default function CustomerProductDetailScreen() {
       label: product.weightLabel,
       price: product.price,
     };
-  const sizeStockCount = product.sizeStockMap?.[currentOption.label];
+  const sizeStockCount = sizeStockFor(product.sizeStockMap, currentOption.label);
   const isProductUnavailable =
     product.isAvailable === false || product.manualOutOfStock === true;
   const isSizeOutOfStock =
@@ -279,7 +278,7 @@ export default function CustomerProductDetailScreen() {
           <View style={styles.sizeRow}>
             {product.sizes.map((sz) => {
               const active = sz.label === selectedSize;
-              const stockForSz = product.sizeStockMap?.[sz.label];
+              const stockForSz = sizeStockFor(product.sizeStockMap, sz.label);
               const soldOut = stockForSz !== undefined && stockForSz <= 0;
               return (
                 <Pressable
