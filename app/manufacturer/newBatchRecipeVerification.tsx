@@ -24,6 +24,7 @@ import { getPickleProImage, getProductImageSource } from '@/data/mock/images';
 import { supabase } from '@/lib/supabase';
 import { newMfgBackend } from '@/services/newMfgBackendService';
 import { useNewRecipes } from '@/services/newRecipeBackendService';
+import { copyTemplateToDraft } from '@/services/newRecipeTemplateService';
 import {
   fetchPicklePreparationSteps,
   formatPreparationStepNumber,
@@ -85,6 +86,9 @@ export default function NewBatchRecipeVerificationScreen() {
 
   const [selectedProductId, setSelectedProductId] = useState<string>(params.productId || '');
   const [showPicklePicker, setShowPicklePicker] = useState(false);
+  const [selectedRecipeId, setSelectedRecipeId] = useState<string>('');
+  const [libraryTemplateId, setLibraryTemplateId] = useState<string | null>(null);
+  const [copyingLibrary, setCopyingLibrary] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [productImages, setProductImages] = useState<Record<string, string>>({});
 
@@ -104,13 +108,14 @@ export default function NewBatchRecipeVerificationScreen() {
   const [lotsLoading, setLotsLoading] = useState(true);
   const [lotsError, setLotsError] = useState<string | null>(null);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
-  // Server-side gate (assignment + verified recipe + preservation period + ingredient stock).
+  // Server-side check (recipe data, preservation period, raw-material availability). No Admin assignment or recipe approval is required.
   const [serverCheck, setServerCheck] = useState<{
     checked: boolean;
     ok: boolean;
     errors: string[];
+    warnings: string[];
     requirements: { materialKey: string; materialName: string; unit: string; required: number; available: number; shortfall: number; status: 'AVAILABLE' | 'INSUFFICIENT' }[];
-  }>({ checked: false, ok: false, errors: [], requirements: [] });
+  }>({ checked: false, ok: false, errors: [], warnings: [], requirements: [] });
   const [createdBatchSnapshot, setCreatedBatchSnapshot] = useState<{
     batchId: string;
     pickleName: string;
@@ -119,6 +124,39 @@ export default function NewBatchRecipeVerificationScreen() {
     eligibleDate?: string;
     createdAt: string;
   } | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshRecipes();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+  );
+
+  useEffect(() => {
+    let alive = true;
+    setLibraryTemplateId(null);
+    setSelectedRecipeId('');
+    if (!supabase || !selectedProductId) return;
+    supabase.from('new_recipe_templates').select('id').eq('product_id', selectedProductId).neq('status', 'RETIRED').limit(1)
+      .then(({ data }) => { if (alive) setLibraryTemplateId(data?.[0]?.id ? String(data[0].id) : null); });
+    return () => { alive = false; };
+  }, [selectedProductId]);
+
+  const handleUseLibraryRecipe = async () => {
+    if (!libraryTemplateId || copyingLibrary) return;
+    setCopyingLibrary(true);
+    try {
+      const id = await copyTemplateToDraft(libraryTemplateId, 'Copied from the recipe library by the manufacturer');
+      await refreshRecipes();
+      setSelectedRecipeId(id);
+      showToast('Library recipe copied to your recipes. Review it and add the maturation days.', 'success');
+      router.push({ pathname: '/manufacturer/newRecipeForm', params: { productId: selectedProductId, returnTo: 'batch' } } as any);
+    } catch (e: any) {
+      showToast(e?.message ?? 'Could not copy the library recipe.', 'error');
+    } finally {
+      setCopyingLibrary(false);
+    }
+  };
 
   const loadProductImages = useCallback(async () => {
     if (!supabase) return;
@@ -242,8 +280,9 @@ export default function NewBatchRecipeVerificationScreen() {
   const currentVer = useMemo(() => {
     const versions = recipeRecord?.versions ?? [];
     if (versions.length === 0) return null;
-    return versions.find((v) => v.status === 'Approved') ?? versions[0];
-  }, [recipeRecord]);
+    // Any of the manufacturer's own recipes can be used; no approval is needed. The newest one is the default.
+    return versions.find((v) => v.recipeId === selectedRecipeId) ?? versions[0];
+  }, [recipeRecord, selectedRecipeId]);
 
   const quantityCheck = useMemo(() => validateProductionQuantity(plannedKg), [plannedKg]);
   const parsedKg = quantityCheck.valid ? quantityCheck.value : 0;
@@ -251,20 +290,21 @@ export default function NewBatchRecipeVerificationScreen() {
   // Ask the server whether this batch may start. Debounced; re-runs when stock reloads.
   useEffect(() => {
     if (!activeProductId || !quantityCheck.valid) {
-      setServerCheck({ checked: false, ok: false, errors: [], requirements: [] });
+      setServerCheck({ checked: false, ok: false, errors: [], warnings: [], requirements: [] });
       return;
     }
     let cancelled = false;
     setServerCheck((prev) => ({ ...prev, checked: false }));
     const timer = setTimeout(() => {
       newMfgBackend
-        .productionCheck(activeProductId, quantityCheck.value)
+        .productionCheck(activeProductId, quantityCheck.value, currentVer?.recipeId ?? null)
         .then((res: any) => {
           if (cancelled) return;
           setServerCheck({
             checked: true,
             ok: Boolean(res?.ok),
             errors: Array.isArray(res?.errors) ? res.errors.map(String) : [],
+            warnings: Array.isArray(res?.warnings) ? res.warnings.map(String) : [],
             requirements: Array.isArray(res?.requirements) ? res.requirements : [],
           });
         })
@@ -274,6 +314,7 @@ export default function NewBatchRecipeVerificationScreen() {
             checked: true,
             ok: false,
             errors: [translateProductionStartError(e).userMessage],
+            warnings: [],
             requirements: [],
           });
         });
@@ -282,7 +323,7 @@ export default function NewBatchRecipeVerificationScreen() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [activeProductId, quantityCheck.valid, quantityCheck.value, lots]);
+  }, [activeProductId, quantityCheck.valid, quantityCheck.value, lots, currentVer?.recipeId]);
 
   const ingredientLines = useMemo(() => {
     if (!currentVer) return [];
@@ -352,7 +393,7 @@ export default function NewBatchRecipeVerificationScreen() {
     setStarting(true);
     setSubmitError(null);
     try {
-      const res = await newMfgBackend.startProduction(recipeRecord.productId, quantityCheck.value);
+      const res = await newMfgBackend.startProduction(recipeRecord.productId, quantityCheck.value, '', '', undefined, currentVer?.recipeId ?? null);
       const batchCode = String(res?.batchCode ?? res?.batchId ?? '').trim();
       if (!batchCode) {
         throw new Error('The server did not return a batch ID.');
@@ -595,6 +636,42 @@ export default function NewBatchRecipeVerificationScreen() {
                 <StatusBadge label={recipeVersionLabel} tone={currentVer ? 'green' : 'grey'} />
               </View>
 
+              {(recipeRecord.versions?.length ?? 0) > 1 ? (
+                <View style={{ gap: 6 }}>
+                  <Text style={styles.subHeading}>Choose which of your recipes to use</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                    {recipeRecord.versions.map((v) => (
+                      <Pressable
+                        key={v.recipeId ?? v.versionNumber}
+                        onPress={() => setSelectedRecipeId(v.recipeId ?? '')}
+                        style={[styles.pickerItem, (currentVer?.recipeId ?? '') === (v.recipeId ?? '') && styles.pickerItemActive, { paddingVertical: 6, paddingHorizontal: 10 }]}
+                        accessibilityRole="button"
+                      >
+                        <Text style={styles.checkName}>{`Recipe v${v.versionNumber}`}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </View>
+              ) : null}
+
+              {!currentVer ? (
+                <Text style={styles.checkInstruction}>
+                  This pickle has no recipe on your account yet. Create your own recipe, or start from the library recipe, then enter the quantity.
+                </Text>
+              ) : null}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                <Button
+                  title={currentVer ? 'Edit my recipe' : 'Create new recipe'}
+                  compact
+                  variant="secondary"
+                  testID="new-batch-recipe-btn"
+                  onPress={() => router.push({ pathname: '/manufacturer/newRecipeForm', params: { productId: recipeRecord.productId, returnTo: 'batch' } } as any)}
+                />
+                {libraryTemplateId && !currentVer ? (
+                  <Button title={copyingLibrary ? 'Copying…' : 'Use library recipe'} compact variant="secondary" disabled={copyingLibrary} onPress={handleUseLibraryRecipe} testID="new-batch-library-btn" />
+                ) : null}
+              </View>
+
               {currentVer && currentVer.ingredients.length > 0 ? (
                 <View style={styles.ingredientPreviewBox}>
                   <Text style={styles.subHeading}>Ingredients (per 1 KG)</Text>
@@ -685,7 +762,7 @@ export default function NewBatchRecipeVerificationScreen() {
 
               {serverCheck.checked && serverCheck.requirements.length > 0 && (
                 <View style={{ gap: 6, marginTop: 4 }} testID="server-ingredient-validation">
-                  <Text style={styles.subHeading}>Ingredient Validation (verified recipe)</Text>
+                  <Text style={styles.subHeading}>Raw-material availability (oldest unexpired stock is used first)</Text>
                   {serverCheck.requirements.map((r) => (
                     <View key={r.materialKey} style={[styles.checkRow, r.status === 'INSUFFICIENT' && styles.checkRowWarn]}>
                       <View style={{ flex: 1, gap: 3 }}>
@@ -702,6 +779,13 @@ export default function NewBatchRecipeVerificationScreen() {
                         </Text>
                       </View>
                     </View>
+                  ))}
+                </View>
+              )}
+              {serverCheck.checked && serverCheck.warnings.length > 0 && (
+                <View style={{ gap: 3 }} testID="server-check-warnings">
+                  {serverCheck.warnings.map((w) => (
+                    <Text key={w} style={styles.checkInstruction}>{w}</Text>
                   ))}
                 </View>
               )}

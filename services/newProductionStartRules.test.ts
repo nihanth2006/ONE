@@ -83,7 +83,7 @@ describe('New Batch Production Start Rules (Authorization, Validation, Errors)',
       message: 'This product is not assigned to your manufacturing unit.',
     });
     assert.equal(assignmentErr.category, 'assignment');
-    assert.match(assignmentErr.userMessage, /not assigned to your manufacturing unit/i);
+    assert.doesNotMatch(assignmentErr.userMessage, /not assigned|administrator/i);
     assert.match(assignmentErr.technicalDetail, /42501/);
 
     const authErr = translateProductionStartError({
@@ -112,7 +112,7 @@ describe('New Batch Production Start Rules (Authorization, Validation, Errors)',
       message: 'null value in column "recipe_id" of relation "new_batch_preservation" violates not-null constraint',
     });
     assert.equal(presNullErr.category, 'validation');
-    assert.match(presNullErr.userMessage, /re-approve the recipe/i);
+    assert.match(presNullErr.userMessage, /complete it and try again/i);
     assert.match(presNullErr.technicalDetail, /23502/);
   });
 
@@ -125,13 +125,14 @@ describe('New Batch Production Start Rules (Authorization, Validation, Errors)',
     assert.equal(pending.canStart, false);
     const noRecipe = evaluateBatchReadiness({
       ...base,
-      serverCheck: { checked: true, ok: false, errors: ['There is no verified recipe for this pickle. Submit the recipe for approval first.'] },
+      serverCheck: { checked: true, ok: false, errors: ['No recipe exists for this pickle yet. Choose a recipe from the library or create your own recipe first.'] },
     });
     assert.equal(noRecipe.canStart, false);
-    assert.match(noRecipe.blockingReasons[0], /no verified recipe/i);
+    assert.match(noRecipe.blockingReasons[0], /no recipe exists/i);
+    assert.doesNotMatch(noRecipe.blockingReasons[0], /verified|assigned|administrator/i);
     const ok = evaluateBatchReadiness({ ...base, serverCheck: { checked: true, ok: true, errors: [] } });
     assert.equal(ok.canStart, true);
-    assert.equal(translateProductionStartError({ code: 'P0001', message: 'There is no verified recipe for this pickle.' }).category, 'recipe');
+    assert.equal(translateProductionStartError({ code: 'P0001', message: 'No recipe exists for this pickle yet.' }).category, 'recipe');
     assert.equal(translateProductionStartError({ code: 'P0001', message: 'An identical batch was just started.' }).category, 'duplicate');
   });
 

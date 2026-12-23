@@ -6,8 +6,8 @@ import { newMfgBackend } from './newMfgBackendService';
 import type { PickleRecipeRecord, RecipeIngredient, RecipeVersion } from './newRecipeService';
 
 const STATUS_LABEL: Record<string, RecipeVersion['status']> = {
-  DRAFT: 'Draft',
-  SUBMITTED: 'Pending Approval',
+  DRAFT: 'Active',
+  SUBMITTED: 'Active',
   APPROVED: 'Approved',
   REJECTED: 'Rejected',
   ARCHIVED: 'Archived',
@@ -24,20 +24,14 @@ export async function loadRecipeRecords(): Promise<PickleRecipeRecord[]> {
   ]);
   const byProduct = new Map<string, any[]>();
   // Keep ALL non-archived versions per product so Stage 5 and Recipe Details show the true history.
-  // Order: APPROVED first, then SUBMITTED, DRAFT, REJECTED; within same status, newest revision first.
-  const rank: Record<string, number> = { APPROVED: 0, SUBMITTED: 1, DRAFT: 2, REJECTED: 3 };
   for (const r of rec.data ?? []) {
     const list = byProduct.get(r.product_id) ?? [];
     list.push(r);
     byProduct.set(r.product_id, list);
   }
+  // Newest revision first: the manufacturer's most recent recipe is the default. Approval status no longer ranks recipes.
   for (const list of byProduct.values()) {
-    list.sort((a, b) => {
-      const ra = rank[a.status] ?? 9;
-      const rb = rank[b.status] ?? 9;
-      if (ra !== rb) return ra - rb;
-      return Number(b.revision ?? 0) - Number(a.revision ?? 0);
-    });
+    list.sort((a, b) => Number(b.revision ?? 0) - Number(a.revision ?? 0));
   }
   return (prod.data ?? []).map((p: any) => {
     const rows = byProduct.get(p.id) ?? [];
@@ -111,7 +105,21 @@ export function useNewRecipes() {
   return { records, loading, refresh, getByProductId };
 }
 
-/** Manufacturer saves a draft (or edits their open draft) and optionally submits it for admin approval. */
+/** Saves the manufacturer's own recipe. It is usable for production immediately: no Admin approval or verification. */
+export async function saveRecipeDirect(args: {
+  productId: string;
+  shelfLifeDays: number | null;
+  maturationDays: number | null;
+  processNotes: string;
+  ingredients: { materialName: string; quantityPerKg: number; unit?: string }[];
+  evidenceReference?: string;
+}): Promise<string> {
+  const id = await newMfgBackend.recipeSave(args.productId, args.shelfLifeDays, args.maturationDays, args.processNotes, args.ingredients);
+  if (args.evidenceReference && args.evidenceReference.trim().length >= 10) await newMfgBackend.recipeSetEvidence(id, args.evidenceReference.trim());
+  return id;
+}
+
+/** Legacy path kept for older screens: saves a draft and optionally submits it for admin review (no longer required for production). */
 export async function saveRecipeForApproval(args: {
   productId: string;
   shelfLifeDays: number | null;

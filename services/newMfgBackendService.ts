@@ -29,9 +29,14 @@ export const newMfgBackend = {
   recipeReview: (recipeId: string, approve: boolean, reason?: string) => rpc<string>('new_recipe_review', { p_recipe_id: recipeId, p_approve: approve, p_reason: reason ?? null }),
 
   // Production + QC
-  productionCheck: (productId: string, plannedKg: number) => rpc<any>('new_production_check', { p_product_id: productId, p_planned_kg: plannedKg }),
-  startProduction: (productId: string, plannedKg: number, storageLocation = '', notes = '', productionDate?: string) =>
-    rpc<any>('new_start_production', { p_product_id: productId, p_planned_kg: plannedKg, p_storage_location: storageLocation, p_notes: notes, ...(productionDate ? { p_production_date: productionDate } : {}) }),
+  /** No Admin assignment or recipe approval is needed. recipeId picks one of the manufacturer's own recipes; omitted = the latest one. */
+  productionCheck: (productId: string, plannedKg: number, recipeId?: string | null) =>
+    rpc<any>('new_production_check', { p_product_id: productId, p_planned_kg: plannedKg, ...(recipeId ? { p_recipe_id: recipeId } : {}) }),
+  startProduction: (productId: string, plannedKg: number, storageLocation = '', notes = '', productionDate?: string, recipeId?: string | null) =>
+    rpc<any>('new_start_production', { p_product_id: productId, p_planned_kg: plannedKg, p_storage_location: storageLocation, p_notes: notes, ...(productionDate ? { p_production_date: productionDate } : {}), ...(recipeId ? { p_recipe_id: recipeId } : {}) }),
+  /** Shelf life is entered by the manufacturer with its basis; required before QC approval and publishing. Never defaulted. */
+  batchSetShelfLife: (batchId: string, days: number, basis: string) =>
+    rpc<{ batchId: string; shelfLifeDays: number }>('new_batch_set_shelf_life', { p_batch_id: batchId, p_days: days, p_basis: basis }),
   completeProduction: (batchId: string, producedKg: number, wastageKg = 0) =>
     rpc<any>('new_complete_production', { p_batch_id: batchId, p_produced_kg: producedKg, p_wastage_kg: wastageKg }),
   batchReadyForQc: (batchId: string) => rpc<any>('new_batch_ready_for_qc', { p_batch_id: batchId }),

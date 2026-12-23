@@ -81,7 +81,7 @@ export default function NewPreservationManagementScreen() {
                 {verified ? ` · recorded ${pres.actual_duration_days} days at ${pres.actual_temperature_c}°C` : ' · actual duration and temperature not yet recorded'}
               </Text>
               <Text style={styles.muted}>
-                Recipe-recommended maturation: {b.recipe_id ? `${b.maturation_days} days` : 'not specified (no verified recipe)'} · Validated shelf life: {b.shelf_life_days != null ? `${b.shelf_life_days} days` : 'not specified'}
+                Recipe-recommended maturation: {b.recipe_id ? `${b.maturation_days} days` : 'not specified (no recipe linked)'} · Shelf life: {b.shelf_life_days != null ? `${b.shelf_life_days} days` : 'not recorded yet'}
               </Text>
               <Text style={styles.muted}>Stock is not sellable until preservation is verified and the batch passes QC.</Text>
               {b.status !== 'IN_PRODUCTION' ? <NewBatchMaturationPanel batchId={b.id} onChanged={load} /> : null}

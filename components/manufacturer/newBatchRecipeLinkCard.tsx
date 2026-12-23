@@ -6,8 +6,8 @@ import { useAppStore } from '@/store/useAppStore';
 import { linkVerifiedRecipe } from '@/services/newPreservationRecordService';
 
 /**
- * For a batch that was started without a recipe (so it has no validated shelf life). The manufacturer confirms in writing that the batch was produced
- * to their VERIFIED recipe; the server then attaches that recipe and copies its validated shelf life. Nothing is typed in or defaulted here.
+ * For an older batch that was started without a recipe. The manufacturer confirms in writing that the batch was produced
+ * to their own recipe; the server attaches it and copies the recipe's shelf life. Nothing is defaulted here.
  */
 export default function NewBatchRecipeLinkCard({ batchId, onLinked }: { batchId: string; onLinked?: () => void }) {
   const showToast = useAppStore((s) => s.showToast);
@@ -15,27 +15,27 @@ export default function NewBatchRecipeLinkCard({ batchId, onLinked }: { batchId:
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const submit = async () => {
-    if (text.trim().length < 10) { showToast('Confirm in writing (at least 10 characters) that this batch was produced to the verified recipe.'); return; }
+    if (text.trim().length < 10) { showToast('Confirm in writing (at least 10 characters) that this batch was produced to your recipe.'); return; }
     setBusy(true);
     const res = await linkVerifiedRecipe(batchId, text.trim());
     setBusy(false);
     if (res.error) { showToast(res.error); return; }
-    showToast('Verified recipe linked: its validated shelf life now applies to this batch.');
+    showToast('Recipe linked to this batch.', 'success');
     setOpen(false); setText(''); onLinked?.();
   };
   return (
     <View style={styles.box}>
-      <Text style={styles.warn}>No verified recipe is linked to this batch, so it has no validated shelf life and finished stock cannot be released.</Text>
-      <Text style={styles.muted}>Select a lab-verified recipe in Recipe & Ingredient Validation (admin validates the shelf life), then link it here. The shelf life is always taken from the verified recipe, never entered by hand.</Text>
+      <Text style={styles.warn}>No recipe is linked to this batch, so it has no shelf life and finished stock cannot be released.</Text>
+      <Text style={styles.muted}>Create or save your recipe for this pickle (with its shelf life), then link it here.</Text>
       {open ? (
         <View style={{ gap: 8 }}>
-          <TextInput value={text} onChangeText={setText} multiline placeholder="Confirm this batch was produced to the verified recipe (required)" placeholderTextColor={Burgundy.creamMuted} style={styles.input} />
+          <TextInput value={text} onChangeText={setText} multiline placeholder="Confirm this batch was produced to your recipe (required)" placeholderTextColor={Burgundy.creamMuted} style={styles.input} />
           <View style={styles.row}>
-            <Button title="Link verified recipe" compact loading={busy} onPress={submit} />
+            <Button title="Link my recipe" compact loading={busy} onPress={submit} />
             <Button title="Cancel" compact variant="ghost" onPress={() => { setOpen(false); setText(''); }} />
           </View>
         </View>
-      ) : <Button title="Link verified recipe" compact variant="secondary" onPress={() => setOpen(true)} />}
+      ) : <Button title="Link my recipe" compact variant="secondary" onPress={() => setOpen(true)} />}
     </View>
   );
 }

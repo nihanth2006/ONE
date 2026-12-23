@@ -25,8 +25,8 @@ export interface BatchReadinessInput {
   readyIngredientCount: number;
   shortageIngredientCount: number;
   /**
-   * Result of the server-side `new_production_check` (assignment, verified recipe, snapshot,
-   * preservation period, ingredient stock). When supplied, production can start only if `ok`.
+   * Result of the server-side `new_production_check` (recipe data, preservation period, raw-material
+   * availability). No Admin assignment or recipe approval is required. When supplied, production can start only if `ok`.
    * `checked: false` means the check has not completed (loading or unreachable).
    */
   serverCheck?: { checked: boolean; ok: boolean; errors: string[] } | null;
@@ -134,7 +134,7 @@ export function evaluateBatchReadiness(input: BatchReadinessInput): BatchReadine
     if (server.checked && !server.ok) {
       for (const e of server.errors) if (e && !blockingReasons.includes(e)) blockingReasons.push(e);
     } else if (!server.checked && input.hasProduct && quantity.valid) {
-      blockingReasons.push('Waiting for the server to verify the recipe and ingredient stock.');
+      blockingReasons.push('Checking the recipe and raw-material stock…');
     }
   }
 
@@ -157,9 +157,9 @@ export function evaluateBatchReadiness(input: BatchReadinessInput): BatchReadine
     ...(server
       ? [
           {
-            label: 'Verified recipe, assignment & stock',
+            label: 'Recipe & raw-material stock',
             ok: server.checked && server.ok,
-            detail: !server.checked ? 'Checking…' : server.ok ? 'Verified' : `${server.errors.length} issue(s) to fix`,
+            detail: !server.checked ? 'Checking…' : server.ok ? 'Ready' : `${server.errors.length} issue(s) to fix`,
           },
         ]
       : []),
@@ -188,15 +188,15 @@ export function translateProductionStartError(err: unknown): TranslatedProductio
     lower.includes('not assigned to your manufacturing unit') ||
     (code === '42501' && lower.includes('assigned'))
   ) {
+    // Legacy servers only: assignment is no longer required, so never tell the manufacturer to wait for an administrator.
     return {
-      userMessage:
-        'This pickle is not assigned to your manufacturing unit. Ask the administrator to assign it before you start production.',
+      userMessage: 'This batch could not be started for this pickle. Please try again, or contact support if it continues.',
       category: 'assignment',
       technicalDetail: `[${code || 'NO_CODE'}] ${rawMessage}`,
     };
   }
 
-  if (lower.includes('verified recipe') || lower.includes('approval snapshot') || lower.includes('preservation period') || lower.includes('validated shelf life')) {
+  if (code !== '23502' && (lower.includes('recipe') || lower.includes('approval snapshot') || lower.includes('preservation period') || lower.includes('maturation') || lower.includes('shelf life'))) {
     return {
       userMessage: rawMessage,
       category: 'recipe',
@@ -243,7 +243,7 @@ export function translateProductionStartError(err: unknown): TranslatedProductio
   ) {
     return {
       userMessage:
-        'The batch could not be saved because its recipe details are incomplete. Ask the administrator to re-approve the recipe.',
+        'The batch could not be saved because its recipe details are incomplete. Open the recipe, complete it and try again.',
       category: 'validation',
       technicalDetail: `[${code || 'NO_CODE'}] ${rawMessage}`,
     };

@@ -4,6 +4,7 @@ import { Burgundy, Fonts, Radii } from '@/constants/theme';
 import { Button } from '@/components/common/Button';
 import { useAppStore } from '@/store/useAppStore';
 import NewBatchRecipeLinkCard from '@/components/manufacturer/newBatchRecipeLinkCard';
+import NewBatchShelfLifeCard from '@/components/manufacturer/newBatchShelfLifeCard';
 import {
   addObservation, loadPreservation, parseOptionalNumber, validateVerification, verifyPreservationComplete,
   type NewPreservationBatchInfo, type NewPreservationObservation, type NewPreservationRecord,
@@ -68,12 +69,14 @@ export default function NewBatchMaturationPanel({ batchId, onChanged }: { batchI
       ) : null}
 
       <Text style={styles.muted}>
-        Reference (not the recorded values): recipe-recommended maturation {batch && batch.recipeId ? `${batch.maturationDays} days` : 'not specified — no verified recipe linked'}
-        {' · validated shelf life '}{batch?.shelfLifeDays != null ? `${batch.shelfLifeDays} days` : 'not specified'}
+        Reference (not the recorded values): recipe-recommended maturation {batch && batch.recipeId ? `${batch.maturationDays} days` : 'not specified — no recipe linked'}
+        {' · shelf life '}{batch?.shelfLifeDays != null ? `${batch.shelfLifeDays} days` : 'not recorded yet'}
         {req.processNotes ? ` · process notes: ${req.processNotes}` : ''}
       </Text>
       {batch && batch.shelfLifeDays == null && batch.status !== 'QC_APPROVED' && batch.status !== 'QC_REJECTED'
-        ? <NewBatchRecipeLinkCard batchId={batchId} onLinked={() => { void load(); onChanged?.(); }} /> : null}
+        ? (batch.recipeId
+            ? <NewBatchShelfLifeCard batchId={batchId} onSaved={() => { void load(); onChanged?.(); }} />
+            : <NewBatchRecipeLinkCard batchId={batchId} onLinked={() => { void load(); onChanged?.(); }} />) : null}
 
       {obs.length === 0 ? <Text style={styles.muted}>No inspection observations logged (optional).</Text> : null}
       {obs.map((o) => (

@@ -8,19 +8,18 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/common/Button';
 import { useAppStore } from '@/store/useAppStore';
 import { supabase } from '@/lib/supabase';
-import { saveRecipeForApproval } from '@/services/newRecipeBackendService';
+import { saveRecipeDirect } from '@/services/newRecipeBackendService';
 
 type Row = { name: string; qty: string; unit: string };
 const UNITS = ['kg', 'g', 'l', 'ml', 'pcs'];
 
-/** Manufacturer enters the recipe; an administrator approves it. Quantities are per 1 kg of finished pickle. */
+/** The manufacturer enters their own recipe and can use it for production immediately (no Admin approval). Quantities are per 1 kg of finished pickle. */
 export default function NewRecipeFormScreen() {
   const router = useRouter();
-  const { productId } = useLocalSearchParams<{ productId?: string }>();
+  const { productId, returnTo } = useLocalSearchParams<{ productId?: string; returnTo?: string }>();
   const showToast = useAppStore((s) => s.showToast);
   const [productName, setProductName] = useState('');
   const [status, setStatus] = useState<string | null>(null);
-  const [reviewNote, setReviewNote] = useState<string | null>(null);
   const [shelfLife, setShelfLife] = useState('');
   const [maturation, setMaturation] = useState('');
   const [evidence, setEvidence] = useState('');
@@ -39,32 +38,30 @@ export default function NewRecipeFormScreen() {
     setProductName(p.data?.name ?? '');
     const cur: any = r.data?.[0];
     if (cur) {
-      setStatus(cur.status); setReviewNote(cur.rejection_reason ?? null);
+      setStatus(cur.status);
       setShelfLife(cur.shelf_life_days == null ? '' : String(cur.shelf_life_days)); setMaturation(cur.maturation_days == null ? '' : String(cur.maturation_days)); setEvidence(cur.evidence_reference ?? ''); setNotes(cur.process_notes ?? '');
       setRows((cur.new_recipe_ingredients ?? []).map((i: any) => ({ name: i.material_name, qty: String(Number(i.quantity_per_kg)), unit: i.unit })));
     }
   }, [productId]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
-  const locked = status === 'SUBMITTED';
+  const locked = false;
   const setRow = (i: number, patch: Partial<Row>) => setRows((rs) => rs.map((r, k) => (k === i ? { ...r, ...patch } : r)));
 
-  const save = async (submit: boolean) => {
-    // Blank stays blank: an unknown shelf life or maturation is never turned into a number.
+  const save = async () => {
+    // Blank stays blank: an unknown shelf life is never turned into a number.
     const shelf = shelfLife.trim() === '' ? null : parseInt(shelfLife, 10); const mat = maturation.trim() === '' ? null : parseInt(maturation, 10);
     const ingredients = rows.filter((r) => r.name.trim() || r.qty.trim()).map((r) => ({ materialName: r.name.trim(), quantityPerKg: Number(r.qty), unit: r.unit }));
     if (!productId) { showToast('Choose a product first.'); return; }
-    if (shelf !== null && !(shelf > 0)) { showToast('Shelf life must be a whole number of days above 0.'); return; }
-    if (mat !== null && (Number.isNaN(mat) || mat < 0)) { showToast('Maturation days must be 0 or more.'); return; }
-    if (submit && (shelf === null || mat === null)) { showToast('Shelf life and maturation must both be validated values before you can submit. Save as a draft until you have them.'); return; }
-    if (submit && evidence.trim().length < 10) { showToast('Add the evidence reference (lab report, specification or trial record) for these values.'); return; }
+    if (shelf !== null && (Number.isNaN(shelf) || shelf < 1 || shelf > 1095)) { showToast('Shelf life must be between 1 and 1095 days.'); return; }
+    if (mat !== null && (Number.isNaN(mat) || mat < 0 || mat > 365)) { showToast('Maturation days must be between 0 and 365.'); return; }
     if (ingredients.length === 0 || ingredients.some((i) => !i.materialName || !(i.quantityPerKg > 0))) { showToast('Every ingredient needs a name and a quantity above 0.'); return; }
     setBusy(true);
     try {
-      await saveRecipeForApproval({ productId, shelfLifeDays: shelf, maturationDays: mat, processNotes: notes.trim(), ingredients, submit, evidenceReference: evidence.trim() });
-      showToast(submit ? 'Recipe submitted for admin approval.' : 'Draft saved.');
-      if (submit) router.back(); else await load();
-    } catch (e: any) { showToast(e?.message ?? 'Could not save the recipe.'); }
+      await saveRecipeDirect({ productId, shelfLifeDays: shelf, maturationDays: mat, processNotes: notes.trim(), ingredients, evidenceReference: evidence.trim() });
+      showToast(mat === null || mat < 1 ? 'Recipe saved. Add the maturation days before you start production.' : 'Recipe saved. You can use it for production now.', 'success');
+      if (returnTo === 'batch' && mat !== null && mat >= 1) router.back(); else await load();
+    } catch (e: any) { showToast(e?.message ?? 'Could not save the recipe.', 'error'); }
     finally { setBusy(false); }
   };
 
@@ -75,17 +72,15 @@ export default function NewRecipeFormScreen() {
         <View style={styles.card}>
           <FrostedBackdrop />
           <View style={styles.row}><Text style={[styles.title, { flex: 1 }]}>{productName || 'Product'}</Text>
-            {status ? <StatusBadge label={status === 'SUBMITTED' ? 'Pending approval' : status.charAt(0) + status.slice(1).toLowerCase()} tone={status === 'APPROVED' ? 'green' : status === 'REJECTED' ? 'red' : 'amber'} /> : null}</View>
-          {status === 'APPROVED' ? <Text style={styles.muted}>This recipe is approved. Saving changes creates a new draft; the approved recipe stays in use until the new one is approved.</Text> : null}
-          {status === 'REJECTED' && reviewNote ? <Text style={styles.warn}>Rejected: {reviewNote}</Text> : null}
-          {locked ? <Text style={styles.muted}>Under admin review. You can edit it after the review.</Text> : null}
-          <Text style={styles.muted}>Shelf life and maturation must come from validated evidence. Leave them blank until you have it: a blank value is kept as PENDING VALIDATION and the recipe cannot be submitted.</Text>
-          <Text style={styles.label}>Shelf life (days)</Text>
+            {status ? <StatusBadge label={status === 'APPROVED' ? 'Earlier approved version' : 'Ready to use'} tone="green" /> : null}</View>
+          {status === 'APPROVED' ? <Text style={styles.muted}>Saving changes creates a new version of this recipe; the earlier version and all batches made from it stay on record.</Text> : <Text style={styles.muted}>Your recipe is saved on your account and can be used for production straight away. No administrator approval is needed.</Text>}
+          <Text style={styles.muted}>Maturation days are needed to start production. Shelf life is needed before quality approval and before stock goes to customers; leave it blank if you do not have it yet.</Text>
+          <Text style={styles.label}>Shelf life (days, optional now)</Text>
           <TextInput editable={!locked} value={shelfLife} onChangeText={setShelfLife} keyboardType="number-pad" placeholder="e.g. 365" placeholderTextColor={Burgundy.creamMuted} style={styles.input} />
-          <Text style={styles.label}>Maturation before QC (days)</Text>
-          <TextInput editable={!locked} value={maturation} onChangeText={setMaturation} keyboardType="number-pad" placeholder="Validated days (0 only if validated as none)" placeholderTextColor={Burgundy.creamMuted} style={styles.input} />
-          <Text style={styles.label}>Evidence reference for these values</Text>
-          <TextInput editable={!locked} value={evidence} onChangeText={setEvidence} placeholder="e.g. Lab report no., specification title, trial record" placeholderTextColor={Burgundy.creamMuted} style={styles.input} />
+          <Text style={styles.label}>Preservation / maturation before QC (days)</Text>
+          <TextInput editable={!locked} value={maturation} onChangeText={setMaturation} keyboardType="number-pad" placeholder="e.g. 7" placeholderTextColor={Burgundy.creamMuted} style={styles.input} />
+          <Text style={styles.label}>Basis for these values (optional)</Text>
+          <TextInput editable={!locked} value={evidence} onChangeText={setEvidence} placeholder="e.g. trial record, lab report no. (10+ characters to save)" placeholderTextColor={Burgundy.creamMuted} style={styles.input} />
           <Text style={styles.label}>Process notes</Text>
           <TextInput editable={!locked} value={notes} onChangeText={setNotes} multiline placeholder="Preparation and preservation steps" placeholderTextColor={Burgundy.creamMuted} style={[styles.input, { minHeight: 90, textAlignVertical: 'top', paddingTop: 10 }]} />
         </View>
@@ -109,12 +104,7 @@ export default function NewRecipeFormScreen() {
           <Text style={styles.muted}>Use the same material names you buy, so stock checks can match them to your raw material lots.</Text>
         </View>
 
-        {!locked ? (
-          <View style={{ gap: 8 }}>
-            <Button title={busy ? 'Saving…' : 'Save draft'} fullWidth variant="secondary" disabled={busy} onPress={() => save(false)} />
-            <Button title={busy ? 'Submitting…' : 'Submit for admin approval'} fullWidth disabled={busy} onPress={() => save(true)} />
-          </View>
-        ) : null}
+        <Button title={busy ? 'Saving…' : 'Save recipe and use it'} fullWidth disabled={busy} onPress={save} testID="recipe-save-btn" />
       </ScrollView>
     </BurgundyCanvas>
   );

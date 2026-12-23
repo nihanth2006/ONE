@@ -12,6 +12,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { formatWeight } from '@/utils/format';
 import { supabase } from '@/lib/supabase';
 import { newMfgBackend } from '@/services/newMfgBackendService';
+import NewBatchShelfLifeCard from '@/components/manufacturer/newBatchShelfLifeCard';
 import NewBatchRecipeLinkCard from '@/components/manufacturer/newBatchRecipeLinkCard';
 
 interface QcForm {
@@ -168,7 +169,7 @@ export default function NewQualityFinishedStockScreen() {
         </View>
 
         {batches.length === 0 && !loading ? (
-          <EmptyState icon="shield-checkmark-outline" title="No production batches" description="Start production from a verified recipe to create a batch." />
+          <EmptyState icon="shield-checkmark-outline" title="No production batches" description="Start production with your recipe to create a batch." />
         ) : (
           <View style={styles.list}>
             {batches.map((b) => {
@@ -253,14 +254,14 @@ export default function NewQualityFinishedStockScreen() {
                         </Text>
                       )}
                       <Text style={styles.meta} testID={`qc-shelf-${b.id}`}>
-                        Validated shelf life: {b.shelf_life_days != null ? `${b.shelf_life_days} days (from the verified recipe)` : 'NOT SET'}
+                        Shelf life: {b.shelf_life_days != null ? `${b.shelf_life_days} days` : 'NOT RECORDED'}
                       </Text>
                       {b.shelf_life_days == null ? (
                         <View style={{ backgroundColor: '#F1FBEA', borderWidth: 1, borderColor: '#087B2E', borderRadius: Radii.md, padding: 10, gap: 6 }} testID={`qc-shelf-blocker-${b.id}`}>
                           <Text style={{ fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#075B25' }}>
-                            Release blocked: {b.recipe_id ? 'the recipe linked to this batch has no validated shelf life. Validate it in Recipe Review & Validation.' : 'this batch has no verified recipe, so no validated shelf life exists.'}
+                            Release blocked: record a shelf life for this batch first.
                           </Text>
-                          {!b.recipe_id ? <NewBatchRecipeLinkCard batchId={b.id} onLinked={() => { void loadBatches(); }} /> : null}
+                          {b.recipe_id ? <NewBatchShelfLifeCard batchId={b.id} onSaved={() => { void loadBatches(); }} /> : <NewBatchRecipeLinkCard batchId={b.id} onLinked={() => { void loadBatches(); }} />}
                         </View>
                       ) : null}
                       <View style={styles.scoresGrid}>
