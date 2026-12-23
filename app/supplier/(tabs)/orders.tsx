@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import {
   OpsCard, OpsChips, OpsCode, OpsError, OpsMuted, OpsRow, OpsScreen, OpsTitle, dateOnly, inr, opsStyles,
 } from '@/components/common/newSupplierOpsUi';
-import { View } from 'react-native';
+import { View } from '@/theme/newThemedReactNative';
 import { useAppStore } from '@/store/useAppStore';
 import { newSupplierOpsService, type SupplierPo, type SupplierShipment } from '@/services/newSupplierOpsService';
 import { classifySupplierOrder, type SupplierOrderBucket } from '@/services/newSupplierOpsRules';

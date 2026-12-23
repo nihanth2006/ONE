@@ -8,7 +8,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Fonts, Radii } from '@/constants/theme';

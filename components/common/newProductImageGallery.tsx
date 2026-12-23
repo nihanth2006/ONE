@@ -10,7 +10,7 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';

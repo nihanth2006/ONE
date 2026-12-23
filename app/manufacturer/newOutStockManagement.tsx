@@ -8,7 +8,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';

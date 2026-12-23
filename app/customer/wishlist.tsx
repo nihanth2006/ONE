@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Burgundy, Fonts, Radii } from '@/constants/theme';
 import {

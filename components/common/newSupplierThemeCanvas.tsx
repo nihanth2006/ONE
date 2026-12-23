@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from '@/theme/newThemedReactNative';
 import { NewGlossyBackground } from './newGlossyBackground';
 import { BrandPalette } from '@/constants/newTheme';
 import { SUPPLIER_THEME_BACKGROUND_URI } from '@/services/newSupplierThemeRules';

@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { Linking, View } from 'react-native';
+import { Linking, View } from '@/theme/newThemedReactNative';
 import { Button } from '@/components/common/Button';
 import { useAppStore } from '@/store/useAppStore';
 import { StatusBadge } from '@/components/common/StatusBadge';

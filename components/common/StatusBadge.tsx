@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { Ionicons } from '@expo/vector-icons';
 import { Fonts, Radii, StatusColors, StatusTone, UltraGlass } from '@/constants/theme';
 

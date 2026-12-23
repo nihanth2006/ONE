@@ -10,7 +10,7 @@ import {
   Text,
   View,
   useWindowDimensions,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

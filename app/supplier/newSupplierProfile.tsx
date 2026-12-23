@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { View } from 'react-native';
+import { View } from '@/theme/newThemedReactNative';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/common/Button';
 import { OpsCard, OpsError, OpsH, OpsMuted, OpsRow, OpsScreen, OpsTitle, opsStyles } from '@/components/common/newSupplierOpsUi';

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { AccessibilityInfo, StyleProp, StyleSheet, View, ViewStyle } from '@/theme/newThemedReactNative';
 import { BrandPalette, Radii, Shadows, UltraGlass } from '@/constants/theme';
 import {
   DEFAULT_DROPLET_PARTICLES,

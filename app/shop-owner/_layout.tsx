@@ -1,15 +1,17 @@
-import { View } from 'react-native';
+import { View } from '@/theme/newThemedReactNative';
+import { useThemedColor } from '@/theme/newUseThemedColor';
 import { Stack } from 'expo-router';
 import NewRoleNavigationOverlay from '@/components/navigation/newRoleNavigationOverlay';
 import { Colors } from '@/constants/theme';
 
 export default function ShopOwnerLayout() {
+  const stackBg = useThemedColor(Colors.cream);
   return (
     <View style={{ flex: 1 }}>
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: Colors.cream },
+        contentStyle: { backgroundColor: stackBg },
       }}
     >
       <Stack.Screen name="(tabs)" />

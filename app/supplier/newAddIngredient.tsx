@@ -8,7 +8,7 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, WebGlassStyle } from '@/constants/theme';

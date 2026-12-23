@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { Ionicons } from '@expo/vector-icons';
 import { BrandPalette, Fonts, Radii } from '@/constants/theme';
 import type { OrderBatchAllocationSummary } from '@/services/newCustomerOrderRules';

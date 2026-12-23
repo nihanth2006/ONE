@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import type { ScrollViewInstance } from 'react-native';
+import { ScrollView, StyleSheet, View } from '@/theme/newThemedReactNative';
+import type { ScrollViewInstance } from '@/theme/newThemedReactNative';
 import { Image } from 'expo-image';
 import { Radii, WebGlassStyle } from '@/constants/theme';
 import {

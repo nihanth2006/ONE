@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, View } from '@/theme/newThemedReactNative';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/common/Button';

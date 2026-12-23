@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "@/theme/newThemedReactNative";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { BrandColors, BrandShadows } from "@/constants/newBrandDesign";

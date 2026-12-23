@@ -7,7 +7,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { NewLocationChip, NewLocationSheet, useDeliveryLocationLabel } from '@/components/brand/newLocationSelector';
 import { useNewLocationStore } from '@/store/newLocationStore';
 import { useRouter } from 'expo-router';

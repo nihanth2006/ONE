@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Platform } from '@/theme/newThemedReactNative';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import {
   fetchSupabaseEdgeBinary,

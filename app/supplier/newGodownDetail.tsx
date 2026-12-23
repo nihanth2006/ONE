@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Image, Pressable, View } from 'react-native';
+import { Image, Pressable, View } from '@/theme/newThemedReactNative';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';

@@ -7,11 +7,30 @@ const config = getDefaultConfig(__dirname);
 // Avoid tslib@1.x's ESM wrapper (tslib/modules/index.js) which tries to destructure
 // tslib.default from CJS ../tslib.js and throws in Metro/Hermes web bundles.
 const tslibEs6Path = path.join(path.dirname(require.resolve('tslib')), 'tslib.es6.js');
+const THEMED_MODULES = {
+  'react-native': 'newThemedReactNative.tsx',
+  '@expo/vector-icons': 'newThemedVectorIcons.tsx',
+  'expo-linear-gradient': 'newThemedLinearGradient.tsx',
+  'expo-image': 'newThemedExpoImage.tsx',
+  'react-native-safe-area-context': 'newThemedSafeAreaContext.tsx',
+};
 const prevResolveRequest = config.resolver?.resolveRequest;
 
 config.resolver = {
   ...config.resolver,
   resolveRequest: (context, moduleName, platform) => {
+    // Global light / dark theme: app-source imports of these modules are served by themed wrappers in /theme
+    // (render-time colour mapping). Libraries in node_modules and the wrappers themselves keep the real modules.
+    // NOTE: on web Expo's transformer rewrites named 'react-native' imports to react-native-web deep imports before
+    // this resolver runs, so app source imports '@/theme/newThemedReactNative' explicitly (guarded by
+    // services/newThemeImportGuard.test.ts). The 'react-native' entry below only covers require() calls.
+    const themedTarget = THEMED_MODULES[moduleName];
+    if (themedTarget) {
+      const origin = (context.originModulePath || '').split(path.sep).join('/');
+      if (origin && !origin.includes('/node_modules/') && !origin.includes('/theme/newThemed')) {
+        return { filePath: path.join(__dirname, 'theme', themedTarget), type: 'sourceFile' };
+      }
+    }
     if (moduleName === 'tslib' || moduleName === 'tslib/modules/index.js') {
       return {
         filePath: tslibEs6Path,

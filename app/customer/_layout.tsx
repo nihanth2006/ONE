@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { View } from '@/theme/newThemedReactNative';
 import { Stack } from 'expo-router';
 import NewRoleNavigationOverlay from '@/components/navigation/newRoleNavigationOverlay';
 import { useProtectedRoleGuard } from '@/services/newAuthSecurityGuard';

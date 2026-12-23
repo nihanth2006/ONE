@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from '@/theme/newThemedReactNative';
 import {
   BrandPalette,
   GLASS_PALETTE,

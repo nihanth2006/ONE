@@ -1,4 +1,4 @@
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from '@/theme/newThemedReactNative';
 
 /**
  * Customer styles (legacy 'royal' names) — values now follow the single Glossy White & Orange theme.

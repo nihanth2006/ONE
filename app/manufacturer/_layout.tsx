@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { View } from 'react-native';
+import { useThemedColor } from '@/theme/newUseThemedColor';
+import { View } from '@/theme/newThemedReactNative';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import NewRoleNavigationOverlay from '@/components/navigation/newRoleNavigationOverlay';
 import { Colors } from '@/constants/theme';
@@ -37,13 +38,15 @@ export default function ManufacturerLayout() {
     }
   }, [isLoggedInSupabaseMfg, isApproved, pathname, router]);
 
+  const stackBg = useThemedColor(isAdmin ? Colors.cream : ManufacturerThemePalette.creamBase);
+
   return (
     <View style={{ flex: 1 }}>
     <Stack
       screenOptions={{
         headerShown: false,
         contentStyle: {
-          backgroundColor: isAdmin ? Colors.cream : ManufacturerThemePalette.creamBase,
+          backgroundColor: stackBg,
         },
       }}
     >

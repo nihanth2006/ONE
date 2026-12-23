@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
 import { Burgundy, Fonts, Radii } from '@/constants/theme';
 import { Button } from '@/components/common/Button';
 import { useAppStore } from '@/store/useAppStore';

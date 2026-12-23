@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BackHandler, Platform } from 'react-native';
+import { BackHandler, Platform } from '@/theme/newThemedReactNative';
 import { usePathname, useRouter } from 'expo-router';
 import { useAppStore } from '@/store/useAppStore';
 import {

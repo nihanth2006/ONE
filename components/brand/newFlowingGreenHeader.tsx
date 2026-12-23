@@ -1,22 +1,29 @@
 import React from "react";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "@/theme/newThemedReactNative";
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BrandColors, BrandLayout } from "@/constants/newBrandDesign";
+import { BrandLayout } from "@/constants/newBrandDesign";
+import { HeaderGradients } from "@/constants/newThemePalette";
+import { useIsDark } from "@/store/newThemeStore";
+import NewHangingBulbSwitch, { BULB_WIDGET_WIDTH } from "@/components/brand/newHangingBulbSwitch";
 
 interface NewFlowingGreenHeaderProps {
   children: React.ReactNode;
   /** Compact variant for nested screens (smaller content row and wave). */
   compact?: boolean;
+  /** The hanging-bulb theme switch (top-right). On by default so every role and screen has the same switch. */
+  showBulb?: boolean;
 }
 
 /**
  * Dark-to-fresh green header with an organic, curved wave bottom edge that melts into the mint canvas.
  * The body and the wave use the same horizontal gradient so there is no visible seam.
  */
-export default function NewFlowingGreenHeader({ children, compact = false }: NewFlowingGreenHeaderProps) {
+export default function NewFlowingGreenHeader({ children, compact = false, showBulb = true }: NewFlowingGreenHeaderProps) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const dark = useIsDark();
+  const [g0, g1, g2] = HeaderGradients[dark ? "dark" : "light"];
   const waveH = compact ? BrandLayout.headerWaveHeightSmall : BrandLayout.headerWaveHeight;
   const w = Math.max(width, 1);
   // Soft double-curve: dips low on the left, rises and settles on the right.
@@ -28,22 +35,27 @@ export default function NewFlowingGreenHeader({ children, compact = false }: New
           <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 10">
             <Defs>
               <LinearGradient id="hb" x1="0" y1="0" x2="1" y2="0">
-                <Stop offset="0" stopColor={BrandColors.deepGreen} />
-                <Stop offset="0.55" stopColor={BrandColors.brandGreen} />
-                <Stop offset="1" stopColor={BrandColors.freshGreen} />
+                <Stop offset="0" stopColor={g0} />
+                <Stop offset="0.55" stopColor={g1} />
+                <Stop offset="1" stopColor={g2} />
               </LinearGradient>
             </Defs>
             <Path d="M0 0H100V10H0Z" fill="url(#hb)" />
           </Svg>
         </View>
-        <View style={[styles.content, compact && styles.contentCompact]}>{children}</View>
+        <View style={[styles.content, compact && styles.contentCompact, showBulb && { paddingRight: 14 + BULB_WIDGET_WIDTH - 6 }]}>{children}</View>
+        {showBulb ? (
+          <View style={[styles.bulbSlot, { top: Math.max(insets.top, 8) }]} pointerEvents="box-none">
+            <NewHangingBulbSwitch />
+          </View>
+        ) : null}
       </View>
       <Svg width={w} height={waveH} style={styles.wave} pointerEvents="none">
         <Defs>
           <LinearGradient id="hw" x1="0" y1="0" x2={String(w)} y2="0" gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={BrandColors.deepGreen} />
-            <Stop offset="0.55" stopColor={BrandColors.brandGreen} />
-            <Stop offset="1" stopColor={BrandColors.freshGreen} />
+            <Stop offset="0" stopColor={g0} />
+            <Stop offset="0.55" stopColor={g1} />
+            <Stop offset="1" stopColor={g2} />
           </LinearGradient>
         </Defs>
         <Path d={d} fill="url(#hw)" />
@@ -64,4 +76,5 @@ const styles = StyleSheet.create({
   },
   contentCompact: { minHeight: 52 },
   wave: { marginTop: -1 },
+  bulbSlot: { position: "absolute", right: 0, top: 0, width: BULB_WIDGET_WIDTH + 4, height: 64, zIndex: 60 },
 });

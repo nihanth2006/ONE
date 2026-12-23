@@ -5,7 +5,7 @@ import {
   Pressable,
   StyleSheet,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';

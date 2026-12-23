@@ -1,5 +1,8 @@
 import React, { useEffect } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { useThemedColor } from '@/theme/newUseThemedColor';
+import NewPreLoginBulbOverlay from '@/components/brand/newPreLoginBulbOverlay';
+import NewThemeTransitionVeil from '@/components/brand/newThemeTransitionVeil';
+import { Platform, StyleSheet, View } from '@/theme/newThemedReactNative';
 import { SplashScreen, Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -31,6 +34,7 @@ export default function RootLayout() {
   const customerUser = useAppStore((s) => s.customerUser);
   const role = useAppStore((s) => s.role);
   const setLanguage = useAppStore((s) => s.setLanguage);
+  const stackBg = useThemedColor(Colors.cream);
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -160,7 +164,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <StatusBar style="light" />
         <View style={styles.frame}>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.cream } }}>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: stackBg } }}>
             <Stack.Screen name="index" />
             <Stack.Screen name="onboarding/splash" />
             <Stack.Screen name="onboarding/index" />
@@ -177,8 +181,10 @@ export default function RootLayout() {
             <Stack.Screen name="shared/chat" />
             <Stack.Screen name="shared/chat-attachment" />
           </Stack>
+          <NewPreLoginBulbOverlay />
           <ToastBanner />
         </View>
+        <NewThemeTransitionVeil />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

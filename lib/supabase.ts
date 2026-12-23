@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { Platform } from 'react-native';
+import { Platform } from '@/theme/newThemedReactNative';
 
 const supabaseUrl = (
   process.env.EXPO_PUBLIC_SUPABASE_URL ||

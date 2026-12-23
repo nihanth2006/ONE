@@ -1,4 +1,4 @@
-import { ImageSourcePropType } from "react-native";
+import { ImageSourcePropType } from "@/theme/newThemedReactNative";
 import { BrandJarKey, resolveJarKey } from "@/services/newBrandProductImageRules";
 
 /**

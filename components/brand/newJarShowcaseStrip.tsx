@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "@/theme/newThemedReactNative";
 import { Image } from "expo-image";
 import { BrandColors, BrandShadows } from "@/constants/newBrandDesign";
 import { BrandJarKey } from "@/services/newBrandProductImageRules";

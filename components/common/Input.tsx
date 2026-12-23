@@ -7,7 +7,7 @@ import {
   TextInputProps,
   View,
   ViewStyle,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import {
   BrandPalette,
   Fonts,

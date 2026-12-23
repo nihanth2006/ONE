@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
 import { Ionicons } from '@expo/vector-icons';
 import {
   BrandPalette,

@@ -1,7 +1,7 @@
 // Live delivery sync for the manufacturer. A supplier stage change (new_shipments / history / PO) triggers ONE debounced refetch
 // of the authoritative record. Reconnects with backoff, refetches after every (re)connect and when the app returns to the foreground.
 import { useEffect, useRef } from 'react';
-import { AppState } from 'react-native';
+import { AppState } from '@/theme/newThemedReactNative';
 import { createUniqueRealtimeTopic, supabase } from '@/lib/supabase';
 import { buildDeliveryRealtimeSpecs, createCoalescer, isFailedChannelStatus, reconnectDelayMs } from './newDeliveryRealtimeRules';
 

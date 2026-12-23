@@ -6,7 +6,7 @@ import {
   StyleSheet,
   Text,
   ViewStyle,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   BrandPalette,

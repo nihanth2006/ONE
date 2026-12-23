@@ -9,7 +9,7 @@ import {
   TextInput,
   useWindowDimensions,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { NewGlossyBackground } from '@/components/common/newGlossyBackground';

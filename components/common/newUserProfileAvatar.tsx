@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, Platform, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { Image, Platform, StyleProp, StyleSheet, View, ViewStyle } from '@/theme/newThemedReactNative';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import {

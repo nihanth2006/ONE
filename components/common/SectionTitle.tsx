@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { usePathname } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BrandPalette, Fonts } from '@/constants/theme';

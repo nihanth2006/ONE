@@ -7,7 +7,7 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { Ionicons } from '@expo/vector-icons';
 import {
   BrandPalette,

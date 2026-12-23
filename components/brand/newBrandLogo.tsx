@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleProp, ViewStyle } from "react-native";
+import { StyleProp, ViewStyle } from "@/theme/newThemedReactNative";
 import { Image } from "expo-image";
 import { BrandAssets, getBrandLogoSource } from "@/constants/newBrandAssets";
 

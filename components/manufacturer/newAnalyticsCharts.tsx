@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import Svg, { Line, Rect, Text as SvgText } from 'react-native-svg';
 import { BrandPalette, Fonts, Radii } from '@/constants/theme';
 import type {
