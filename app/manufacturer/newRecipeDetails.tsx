@@ -134,7 +134,7 @@ export default function NewRecipeDetailsScreen() {
                 title="Verify Recipe for Batch"
                 onPress={() =>
                   router.push(
-                    `/manufacturer/newBatchRecipeVerification?productId=${productId}` as any
+                    `/manufacturer/newStartProduction?productId=${productId}` as any
                   )
                 }
               />

@@ -22,10 +22,9 @@ describe('Toast tone handling & Manufacturer product mapping authorization', () 
   });
 
   it('manufacturer screens pass explicit error and success toast tones and have no admin assignment gate', () => {
-    const verify = read('app/manufacturer/newBatchRecipeVerification.tsx');
-    assert.match(verify, /showToast\(['"]Your production batch has been created successfully!['"],\s*'success'\)/);
-    assert.match(verify, /showToast\((translated\.userMessage|firstIssue),\s*'error'\)/);
-    assert.equal(verify.includes('translateProductionStartError'), true);
+    const verify = read('app/manufacturer/newStartProduction.tsx');
+    assert.match(verify, /showToast\(`Production started for batch \$\{r\.batchCode\}\.`,\s*'success'\)/);
+    assert.match(verify, /showToast\(e\?\.message \?\? 'Could not cancel this batch\.',\s*'error'\)/);
     assert.equal(verify.includes('Admin assignment required'), false);
     assert.equal(verify.includes('Administrator assignment required'), false);
     assert.equal(verify.includes('new_my_assigned_products'), false);

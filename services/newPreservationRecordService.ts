@@ -8,6 +8,7 @@ export interface NewPreservationRecord {
   recipeId: string | null;
   recipeSnapshotId: string | null;
   preservationStartDate: string;
+  expectedCompletionDate?: string | null;
   requirements: { processNotes?: string; shelfLifeDays?: number; maturationDays?: number };
   status: 'PRESERVING' | 'COMPLETED';
   completedOn: string | null;
@@ -56,7 +57,7 @@ export async function loadPreservation(batchId: string): Promise<{ record: NewPr
   return {
     batch: bb ? { status: bb.status, productionDate: bb.production_date, recipeId: bb.recipe_id ?? null, maturationDays: bb.maturation_days ?? 0, shelfLifeDays: bb.shelf_life_days ?? null } : null,
     record: r ? {
-      batchId: r.batch_id, recipeId: r.recipe_id ?? null, recipeSnapshotId: r.recipe_snapshot_id ?? null, preservationStartDate: r.preservation_start_date,
+      batchId: r.batch_id, recipeId: r.recipe_id ?? null, recipeSnapshotId: r.recipe_snapshot_id ?? null, preservationStartDate: r.preservation_start_date, expectedCompletionDate: r.expected_completion_date ?? null,
       requirements: r.requirements ?? {}, status: r.status, completedOn: r.completed_on, completionNotes: r.completion_notes,
       actualDurationDays: r.actual_duration_days ?? null, actualTemperatureC: r.actual_temperature_c != null ? Number(r.actual_temperature_c) : null,
       verifiedAt: r.verified_at ?? null, verifiedBy: r.completed_by ?? null,

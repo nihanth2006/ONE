@@ -22,12 +22,12 @@ export const SECTION_DEFINITIONS: ReadonlyArray<SectionDefinition> = [
   { id: 'receiving', number: 4, title: 'Material Receiving', short: 'Receiving', description: 'Record actual, accepted and rejected quantities. Only accepted stock is added.', route: '/manufacturer/newMaterialReceiving', icon: 'download-outline' },
   { id: 'raw_inventory', number: 5, title: 'Raw Material Inventory', short: 'Raw Inventory', description: 'Lots, stock levels and expiry of received ingredients.', route: '/manufacturer/newRawMaterialInventory', icon: 'layers-outline' },
   { id: 'recipe_library', number: 6, title: 'Recipe Library', short: 'Recipes', description: 'Every pickle recipe with ingredients and stock availability.', route: '/manufacturer/newRecipeTemplates', icon: 'book-outline' },
-  { id: 'production', number: 7, title: 'Production Management', short: 'Production', description: 'Start batches from a verified recipe; ingredients are deducted from stock.', route: '/manufacturer/newProductionManagement', icon: 'flame-outline' },
-  { id: 'preservation', number: 8, title: 'Preservation & Maturation', short: 'Preservation', description: 'Verify the actual preservation duration and temperature yourself.', route: '/manufacturer/newPreservationManagement', icon: 'sunny-outline' },
-  { id: 'quality', number: 9, title: 'Quality & Quantity Recording', short: 'Quality', description: 'Record quality scores for each matured batch.', route: '/manufacturer/newQualityFinishedStock', icon: 'shield-checkmark-outline' },
-  { id: 'packaging', number: 10, title: 'Jar Packaging', short: 'Packaging', description: 'Pack the finished quantity into 100 g, 250 g, 500 g and 1 kg jars.', route: '/manufacturer/newJarPackaging', icon: 'cube-outline' },
+  { id: 'production', number: 7, title: 'Production Management', short: 'Production', description: 'Select a pickle, enter the KG and start. Batch ID, recipe and steps are filled in for you.', route: '/manufacturer/newProductionManagement', icon: 'flame-outline' },
+  { id: 'preservation', number: 8, title: 'Preservation & Maturation', short: 'Preservation', description: 'Record the preservation dates and confirm when maturation is complete.', route: '/manufacturer/newPreservationManagement', icon: 'sunny-outline' },
+  { id: 'quality', number: 9, title: 'Quality & Quantity Recording', short: 'Quality', description: 'Enter how much finished pickle each matured batch actually produced.', route: '/manufacturer/newQualityFinishedStock', icon: 'shield-checkmark-outline' },
+  { id: 'packaging', number: 10, title: 'Packaging Calculator', short: 'Packaging', description: 'Pack the finished quantity into 250 g, 500 g and 1 kg jars.', route: '/manufacturer/newJarPackaging', icon: 'cube-outline' },
   { id: 'history_reports', number: 11, title: 'Manufacturer History & Reports', short: 'Reports', description: 'Production, preservation, packaging and stock reports.', route: '/manufacturer/newManufacturerReports', icon: 'bar-chart-outline' },
-  { id: 'finished_goods', number: 12, title: 'Finished Goods Availability', short: 'Finished Goods', description: 'Make packed batches available to customers.', route: '/manufacturer/newMakeAvailable', icon: 'ribbon-outline' },
+  { id: 'finished_goods', number: 12, title: 'Finished Goods Availability', short: 'Finished Goods', description: 'Push packed jars to customer stock.', route: '/manufacturer/newMakeAvailable', icon: 'ribbon-outline' },
 ] as const;
 
 export interface SectionExtras {
@@ -57,10 +57,10 @@ export function buildSections(dash: Record<string, any> | null | undefined, extr
     recipe_library: { count: num(extras.recipeTemplatesCount), label: 'recipes in the library', action: false },
     production: { count: num(batches.IN_PRODUCTION), label: 'batches in production', action: false },
     preservation: { count: num(batches.MATURING), label: 'batches awaiting preservation verification', action: num(batches.MATURING) > 0 },
-    quality: { count: num(d.qcPending), label: 'batches awaiting quality check', action: num(d.qcPending) > 0 },
-    packaging: { count: num(extras.packagingPendingCount), label: 'approved batches to pack', action: num(extras.packagingPendingCount) > 0 },
+    quality: { count: num(d.qcPending), label: 'batches awaiting finished quantity', action: num(d.qcPending) > 0 },
+    packaging: { count: num(extras.packagingPendingCount), label: 'batches ready to pack', action: num(extras.packagingPendingCount) > 0 },
     history_reports: { count: num(d.totalBatches), label: 'batches on record', action: false },
-    finished_goods: { count: num(extras.readyToPublishCount), label: 'packed batches ready to make available', action: num(extras.readyToPublishCount) > 0 },
+    finished_goods: { count: num(extras.readyToPublishCount), label: 'packed batches ready to push', action: num(extras.readyToPublishCount) > 0 },
   };
   return SECTION_DEFINITIONS.map((s) => ({ ...s, count: spec[s.id].count, countLabel: spec[s.id].label, needsAction: spec[s.id].action }));
 }

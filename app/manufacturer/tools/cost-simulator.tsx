@@ -352,7 +352,7 @@ export default function CostSimulatorScreen() {
   const handleConfirmAndGenerateBatch = () => {
     setShowApprovalModal(false);
     showToast('Open Recipe Verification to start a production batch from FIFO stock.');
-    router.push('/manufacturer/newBatchRecipeVerification' as any);
+    router.push('/manufacturer/newStartProduction' as any);
   };
 
 

@@ -46,9 +46,27 @@ export const newMfgBackend = {
   /** jars = { "100": n, "250": n, "500": n, "1000": n } (key = grams). Server re-validates with exact numeric arithmetic. */
   packingSave: (batchId: string, finishedKg: string, jars: Record<string, number>) =>
     rpc<{ batchId: string; finishedKg: number; packedKg: number; remainingKg: number; jars: Record<string, number> }>('new_batch_packing_save', { p_batch_id: batchId, p_finished_kg: finishedKg, p_jars: jars }),
-  publishCheck: (batchId: string) => rpc<{ ready: boolean; alreadyPublished: boolean; blockers: string[]; packedKg?: number | null; jars?: Record<string, number> | null }>('new_batch_publish_check', { p_batch_id: batchId }),
-  /** The manufacturer's explicit final action. No admin approval, no auto-publish. */
-  publishBatch: (batchId: string) => rpc<{ batchId: string; batchCode: string; productId: string; sizesPublished: number; jarsPublished: number; publishedAt: string }>('new_batch_publish', { p_batch_id: batchId }),
+  publishCheck: (batchId: string, bestBeforeDays?: number | null) =>
+    rpc<{ ready: boolean; alreadyPublished: boolean; needsBestBefore?: boolean; blockers: string[]; packedKg?: number | null; jars?: Record<string, number> | null }>('new_batch_publish_check', { p_batch_id: batchId, ...(bestBeforeDays ? { p_shelf_life_days: bestBeforeDays } : {}) }),
+  /** The manufacturer's explicit final action. No admin approval, no auto-publish. A best-before period is sent only when the batch has none on record (never defaulted). */
+  publishBatch: (batchId: string, bestBeforeDays?: number | null) =>
+    rpc<{ batchId: string; batchCode: string; productId: string; sizesPublished: number; jarsPublished: number; publishedAt: string }>('new_batch_publish', { p_batch_id: batchId, ...(bestBeforeDays ? { p_shelf_life_days: bestBeforeDays } : {}) }),
+
+  // Simplified manufacturer workflow (migrations new_mfg13_*): server-generated draft batch id, manual physical-stock confirmation, simple preservation and quantity.
+  /** Selecting a pickle: returns the SAME draft (and batch id) if one is already open; links the library recipe automatically. */
+  batchDraftOpen: (productId: string) =>
+    rpc<{ draftId: string; batchCode: string; status: string; productId: string; productName: string; plannedKg: number | null; recipeId: string | null; recipeSource: string; createdAt: string; resumed: boolean }>('new_batch_draft_open', { p_product_id: productId }),
+  batchDraftSetPlan: (draftId: string, plannedKg: number | null, recipeId?: string | null) =>
+    rpc<{ draftId: string; batchCode: string; plannedKg: number | null; recipeId: string | null }>('new_batch_draft_set_plan', { p_draft_id: draftId, p_planned_kg: plannedKg, ...(recipeId ? { p_recipe_id: recipeId } : {}) }),
+  batchDraftCancel: (draftId: string, reason = '') => rpc<{ draftId: string; batchCode: string; status: string }>('new_batch_draft_cancel', { p_draft_id: draftId, p_reason: reason }),
+  startProductionFromDraft: (draftId: string, plannedKg: number, confirmedKeys: string[], storageLocation = '', notes = '') =>
+    rpc<{ batchId: string; batchCode: string; status: string; recipeId?: string; manualConfirmations?: any[]; alreadyStarted: boolean }>('new_start_production_from_draft', { p_draft_id: draftId, p_planned_kg: plannedKg, p_confirmed_keys: confirmedKeys, p_storage_location: storageLocation, p_notes: notes }),
+  preservationSaveDates: (batchId: string, start: string, expected?: string | null) =>
+    rpc<any>('new_preservation_save_dates', { p_batch_id: batchId, p_start: start, p_expected: expected || null }),
+  preservationConfirm: (batchId: string, start: string | null, expected: string | null, completed: string | null, notes = '') =>
+    rpc<{ batchId: string; status: string; completedOn: string; batchStatus: string; alreadyCompleted: boolean }>('new_preservation_confirm_simple', { p_batch_id: batchId, p_start: start, p_expected: expected, p_completed: completed, p_notes: notes }),
+  confirmQuantity: (batchId: string, finishedKg: number, wastageKg = 0) =>
+    rpc<{ batchId: string; batchCode: string; plannedKg: number; finishedKg: number; differenceKg: number; wastageKg: number; batchStatus: string }>('new_batch_confirm_quantity', { p_batch_id: batchId, p_finished_kg: finishedKg, p_wastage_kg: wastageKg }),
 
   // Raw stock (adjust / waste / return need a reason; stock can never go negative)
   rawStockAction: (lotId: string, action: 'ADJUST' | 'WASTE' | 'RETURN', quantity: number, reason: string) =>

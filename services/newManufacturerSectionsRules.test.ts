@@ -8,7 +8,7 @@ describe('12-section manufacturer workflow', () => {
     assert.deepEqual(SECTION_DEFINITIONS.map((s) => s.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     assert.deepEqual(SECTION_DEFINITIONS.map((s) => s.title), [
       'Procurement & Supplier Requests', 'Business Chat & Payments', 'Live Deliveries', 'Material Receiving', 'Raw Material Inventory', 'Recipe Library',
-      'Production Management', 'Preservation & Maturation', 'Quality & Quantity Recording', 'Jar Packaging', 'Manufacturer History & Reports', 'Finished Goods Availability',
+      'Production Management', 'Preservation & Maturation', 'Quality & Quantity Recording', 'Packaging Calculator', 'Manufacturer History & Reports', 'Finished Goods Availability',
     ]);
     assert.equal(new Set(SECTION_DEFINITIONS.map((s) => s.route)).size, 12);
   });

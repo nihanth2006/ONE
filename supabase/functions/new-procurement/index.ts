@@ -110,11 +110,16 @@ Deno.serve(async (req) => {
         if (poErr) throw rpcError(poErr);
         if (po) return json(200, { ok: true, alreadyExisted: true, purchaseOrder: po });
 
-        throw new HttpError(
-          409,
-          'No purchase order exists for this requirement. Purchase orders are created when a supplier quotation is accepted.',
-          { code: 'NO_PURCHASE_ORDER' },
-        );
+        // No purchase order yet: create it from the supplier's confirmed/fulfilled requirement (idempotent in the database).
+        const { data: created, error: createErr } = await userClient.rpc('new_po_from_requirement', { p_requirement_id: v.value });
+        if (createErr) throw rpcError(createErr);
+        const { data: createdPo, error: createdErr } = await userClient
+          .from('new_purchase_orders')
+          .select('*')
+          .eq('id', (created as any)?.purchaseOrderId)
+          .maybeSingle();
+        if (createdErr) throw rpcError(createdErr);
+        return json(200, { ok: true, alreadyExisted: Boolean((created as any)?.alreadyExisted), purchaseOrder: createdPo });
       }
 
       case 'list_inventory': {

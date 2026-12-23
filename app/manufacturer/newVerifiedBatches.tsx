@@ -53,7 +53,7 @@ export default function NewVerifiedBatchesScreen() {
             <Button
               title="Verify a Batch Now"
               compact
-              onPress={() => router.push('/manufacturer/newBatchRecipeVerification')}
+              onPress={() => router.push('/manufacturer/newStartProduction')}
             />
           </View>
         ) : (

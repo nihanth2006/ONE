@@ -1,319 +1,125 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
-import { BurgundyCanvas } from '@/components/common/BurgundyCanvas';
-import { FrostedBackdrop } from '@/components/common/FrostedBackdrop';
+import React, { useCallback, useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Burgundy, BurgundyCanvas, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
 import { TopBar } from '@/components/common/TopBar';
-import { StatusBadge } from '@/components/common/StatusBadge';
+import { FrostedBackdrop } from '@/components/common/FrostedBackdrop';
 import { Button } from '@/components/common/Button';
 import { EmptyState } from '@/components/common/EmptyState';
+import NewBatchBanner from '@/components/manufacturer/newBatchBanner';
 import { useAppStore } from '@/store/useAppStore';
-import { formatWeight } from '@/utils/format';
 import { supabase } from '@/lib/supabase';
 import { newMfgBackend } from '@/services/newMfgBackendService';
-import NewBatchShelfLifeCard from '@/components/manufacturer/newBatchShelfLifeCard';
-import NewBatchRecipeLinkCard from '@/components/manufacturer/newBatchRecipeLinkCard';
+import { BATCH_STATUS_LABEL, summariseQuantity, validateFinishedQuantity } from '@/services/newSimpleProductionRules';
 
-interface QcForm {
-  taste: string;
-  aroma: string;
-  texture: string;
-  color: string;
-  ph: string;
-  notes: string;
-  producedKg: string;
-  wastageKg: string;
-}
-
-const EMPTY_FORM: QcForm = { taste: '', aroma: '', texture: '', color: '', ph: '', notes: '', producedKg: '', wastageKg: '0' };
+type Row = {
+  id: string; batch_code: string; product_name: string; planned_output_kg: number; produced_kg: number | null; wastage_kg: number | null; status: string;
+  new_batch_preservation: { status: string } | { status: string }[] | null;
+  new_batch_publications: { id: string }[] | null;
+};
+type Form = { finished: string; wastage: string };
 
 /**
- * Step 7 — Quality check & finished stock.
- * QC records the quality result only. Finished stock is created later, by the manufacturer's explicit Make Available action
- * (new_batch_publish), after jar packaging is recorded and every release check passes.
+ * Quality & Quantity Recording. One question per batch: how much finished pickle did you actually produce?
+ * Nothing else is asked on this screen. The confirmed finished weight is what packaging uses.
  */
 export default function NewQualityFinishedStockScreen() {
   const router = useRouter();
-  const [batches, setBatches] = useState<any[]>([]);
-  const [preservationByBatch, setPreservationByBatch] = useState<Record<string, { status: string; completed_on: string | null; actual_duration_days: number | null; actual_temperature_c: number | null; verified_at: string | null }>>({});
-  const [sizesByProduct, setSizesByProduct] = useState<Record<string, { label: string; grams: number }[]>>({});
-  const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [confirmApproveId, setConfirmApproveId] = useState<string | null>(null);
-  const [forms, setForms] = useState<Record<string, QcForm>>({});
+  const params = useLocalSearchParams<{ batchId?: string }>();
   const showToast = useAppStore((s) => s.showToast);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [forms, setForms] = useState<Record<string, Form>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const formOf = (id: string): QcForm => forms[id] ?? EMPTY_FORM;
-  const patchForm = (id: string, patch: Partial<QcForm>) =>
-    setForms((prev) => ({ ...prev, [id]: { ...(prev[id] ?? EMPTY_FORM), ...patch } }));
-
-  const loadBatches = useCallback(async () => {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    const { data } = await supabase.from('new_production_batches').select('*').order('created_at', { ascending: false });
-    const list = data ?? [];
-    setBatches(list);
-    const productIds = Array.from(new Set(list.map((b: any) => b.product_id)));
-    const batchIds = list.map((b: any) => b.id);
-    const [prodsRes, presRes] = await Promise.all([
-      productIds.length > 0
-        ? supabase.from('customer_products').select('id, sizes').in('id', productIds)
-        : Promise.resolve({ data: [] as any[] }),
-      batchIds.length > 0
-        ? supabase.from('new_batch_preservation').select('batch_id, status, completed_on, actual_duration_days, actual_temperature_c, verified_at').in('batch_id', batchIds)
-        : Promise.resolve({ data: [] as any[] }),
-    ]);
-    const map: Record<string, { label: string; grams: number }[]> = {};
-    for (const p of prodsRes.data ?? []) map[p.id] = Array.isArray(p.sizes) ? p.sizes : [];
-    setSizesByProduct(map);
-    const pMap: Record<string, { status: string; completed_on: string | null; actual_duration_days: number | null; actual_temperature_c: number | null; verified_at: string | null }> = {};
-    for (const pr of presRes.data ?? []) {
-      pMap[String(pr.batch_id)] = {
-        status: String(pr.status),
-        completed_on: pr.completed_on ? String(pr.completed_on) : null,
-        actual_duration_days: pr.actual_duration_days ?? null,
-        actual_temperature_c: pr.actual_temperature_c != null ? Number(pr.actual_temperature_c) : null,
-        verified_at: pr.verified_at ? String(pr.verified_at) : null,
-      };
-    }
-    setPreservationByBatch(pMap);
+  const load = useCallback(async () => {
+    if (!supabase) { setLoading(false); return; }
+    const { data, error } = await supabase
+      .from('new_production_batches')
+      .select('id, batch_code, product_name, planned_output_kg, produced_kg, wastage_kg, status, new_batch_preservation(status), new_batch_publications(id)')
+      .in('status', ['IN_PRODUCTION', 'MATURING', 'QC_PENDING', 'NEEDS_REVIEW', 'QC_APPROVED'])
+      .order('created_at', { ascending: false }).limit(100);
+    if (error) showToast(error.message, 'error'); else setRows((data ?? []) as any);
     setLoading(false);
-  }, []);
+  }, [showToast]);
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
 
-  useEffect(() => {
-    loadBatches();
-  }, [loadBatches]);
+  const visible = useMemo(() => rows.filter((r) => (r.new_batch_publications ?? []).length === 0 && (!params.batchId || r.id === params.batchId)), [rows, params.batchId]);
+  const presDone = (r: Row) => { const p: any = Array.isArray(r.new_batch_preservation) ? r.new_batch_preservation[0] : r.new_batch_preservation; return p?.status === 'COMPLETED'; };
+  const formOf = (r: Row): Form => forms[r.id] ?? {
+    finished: r.status === 'QC_APPROVED' && r.produced_kg != null ? String(Number(r.produced_kg) - Number(r.wastage_kg ?? 0)) : '',
+    wastage: r.status === 'QC_APPROVED' && r.wastage_kg ? String(Number(r.wastage_kg)) : '',
+  };
+  const patch = (r: Row, p: Partial<Form>) => setForms((prev) => ({ ...prev, [r.id]: { ...formOf(r), ...p } }));
 
-  useFocusEffect(
-    useCallback(() => {
-      loadBatches();
-    }, [loadBatches])
-  );
-
-  const run = async (id: string, fn: () => Promise<string>) => {
-    setBusyId(id);
+  const confirm = async (r: Row) => {
+    const f = formOf(r);
+    const v = validateFinishedQuantity(Number(r.planned_output_kg), f.finished, f.wastage);
+    if (!v.ok) { setErrors((p) => ({ ...p, [r.id]: v.errors[0] })); return; }
+    setErrors((p) => { const n = { ...p }; delete n[r.id]; return n; });
+    setBusy(r.id);
     try {
-      showToast(await fn(), 'success');
-      await loadBatches();
-    } catch (e: any) {
-      showToast(e?.message || 'Action failed.', 'error');
-    } finally {
-      setBusyId(null);
-    }
+      const res = await newMfgBackend.confirmQuantity(r.id, v.finishedKg, v.wastageKg);
+      showToast(`${res.batchCode}: ${res.finishedKg} KG finished confirmed. Continue to packaging.`, 'success');
+      setForms((p) => { const n = { ...p }; delete n[r.id]; return n; });
+      await load();
+    } catch (e: any) { setErrors((p) => ({ ...p, [r.id]: e?.message ?? 'Could not confirm the quantity.' })); } finally { setBusy(null); }
   };
-
-  const handleComplete = (b: any) => {
-    const f = formOf(b.id);
-    const kg = Number(f.producedKg);
-    if (!kg || kg <= 0) return showToast('Enter the actual produced quantity (kg).', 'error');
-    if (Number(f.wastageKg || 0) < 0) return showToast('Wastage cannot be negative.', 'error');
-    if (Number(f.wastageKg || 0) > kg) return showToast('Wasted quantity cannot be more than the total produced quantity.', 'error');
-    return run(b.id, async () => {
-      await newMfgBackend.completeProduction(b.id, kg, Number(f.wastageKg || 0));
-      return 'Production recorded. Verify the actual preservation duration and temperature in Preservation & Maturation.';
-    });
-  };
-
-  const handleInspect = (b: any, result: 'APPROVED' | 'REJECTED' | 'NEEDS_REVIEW') => {
-    const f = formOf(b.id);
-    return run(b.id, async () => {
-      await newMfgBackend.qcInspect(
-        b.id,
-        result,
-        { taste: Number(f.taste), aroma: Number(f.aroma), texture: Number(f.texture), color: Number(f.color), ph: Number(f.ph) },
-        f.notes
-      );
-      return result === 'APPROVED'
-        ? `Batch ${b.batch_code} quality approved. Next: record jar packaging, then Push to Customer Stock.`
-        : `Batch ${b.batch_code} marked ${result === 'REJECTED' ? 'rejected' : 'needs review'}. Nothing was released.`;
-    });
-  };
-
-  const scoreInput = (b: any, key: 'taste' | 'aroma' | 'texture' | 'color' | 'ph', label: string) => (
-    <View style={styles.inputGroup} key={key}>
-      <Text style={styles.inputLabel}>{label}</Text>
-      <TextInput
-        style={styles.input}
-        placeholder={key === 'ph' ? 'e.g. 3.6' : '1-5'}
-        placeholderTextColor="#4F6A57"
-        keyboardType="numeric"
-        value={formOf(b.id)[key]}
-        onChangeText={(v) => patchForm(b.id, { [key]: v } as Partial<QcForm>)}
-      />
-    </View>
-  );
 
   return (
     <BurgundyCanvas style={styles.root}>
-      <TopBar title="9. Quality & Quantity Recording" showBack />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={[styles.heroCard, WebGlassStyle.elevated(24)]}>
-          <FrostedBackdrop intensity={28} variant="elevated" highlightOpacity={0.24} />
-          <Text style={styles.heroKicker}>SECTION 9 · QUALITY & QUANTITY RECORDING</Text>
-          <Text style={styles.heroTitle}>Quality & Quantity Recording</Text>
-          <Text style={styles.heroSub}>
-            Record the quality result for each batch. Jar packaging and Push to Customer Stock are separate steps after approval.
-          </Text>
-          <View style={{ marginTop: 4, alignSelf: 'flex-start' }}>
-            <Button
-              title="View Customer Shop Stock →"
-              compact
-              variant="secondary"
-              onPress={() => router.push('/manufacturer/newCustomerExploreStock')}
-            />
-          </View>
-        </View>
-
-        {batches.length === 0 && !loading ? (
-          <EmptyState icon="shield-checkmark-outline" title="No production batches" description="Start production with your recipe to create a batch." />
-        ) : (
-          <View style={styles.list}>
-            {batches.map((b) => {
-              const st = String(b.status);
-              const f = formOf(b.id);
-              const sizes = sizesByProduct[b.product_id] ?? [];
-              const busy = busyId === b.id;
-              const tone = st === 'QC_APPROVED' ? 'green' : st === 'QC_REJECTED' ? 'red' : 'amber';
-              return (
-                <View key={b.id} style={[styles.card, WebGlassStyle.card(20)]}>
-                  <FrostedBackdrop intensity={24} variant="default" highlightOpacity={0.18} />
-                  <View style={styles.topRow}>
-                    <View style={styles.idWrap}>
-                      <Text style={styles.batchId}>{b.batch_code}</Text>
-                      <Text style={styles.dateText}>Produced {b.production_date}</Text>
+      <TopBar title="Quality & Quantity Recording" showBack />
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        {!loading && visible.length === 0 ? (
+          <EmptyState icon="scale-outline" title="No batches to record" description="Start a production batch and confirm its preservation. It will then appear here." />
+        ) : null}
+        {visible.map((r) => {
+          const f = formOf(r);
+          const done = presDone(r);
+          const confirmedQty = r.status === 'QC_APPROVED';
+          const v = validateFinishedQuantity(Number(r.planned_output_kg), f.finished, f.wastage);
+          const sum = v.finishedKg > 0 ? summariseQuantity(Number(r.planned_output_kg), v.finishedKg, v.wastageKg) : null;
+          return (
+            <View key={r.id} style={{ gap: 10 }}>
+              <NewBatchBanner heading="BATCH" batchCode={r.batch_code} pickleName={r.product_name} statusLabel={BATCH_STATUS_LABEL[r.status] ?? r.status} plannedKg={Number(r.planned_output_kg)}
+                extra={[{ label: 'Preservation', value: done ? 'Completed' : 'Not completed yet' }]} />
+              <View style={[styles.card, WebGlassStyle.card(20)]}>
+                <FrostedBackdrop intensity={24} variant="default" highlightOpacity={0.18} />
+                {!done ? (
+                  <>
+                    <Text style={styles.meta}>Preservation and maturation must be confirmed before the finished quantity is recorded.</Text>
+                    <Button title="Open Preservation & Maturation →" compact onPress={() => router.push('/manufacturer/newPreservationManagement' as any)} />
+                  </>
+                ) : (
+                  <>
+                    <Text style={styles.label}>How much finished pickle did you actually produce?</Text>
+                    <View style={styles.qtyRow}>
+                      <TextInput style={[styles.input, { flex: 1 }]} value={f.finished} onChangeText={(t) => patch(r, { finished: t })} keyboardType="decimal-pad" placeholder="e.g. 43" placeholderTextColor="#4F6A57" testID={`finished-${r.id}`} />
+                      <Text style={styles.unit}>KG</Text>
                     </View>
-                    <StatusBadge label={st.replace(/_/g, ' ')} tone={tone as any} />
-                  </View>
-                  <View style={styles.details}>
-                    <Text style={styles.pickleName}>{b.product_name}</Text>
-                    <Text style={styles.meta}>
-                      Planned {formatWeight(Number(b.planned_output_kg))}
-                      {b.produced_kg != null ? ` · Produced ${formatWeight(Number(b.produced_kg))}` : ''}
-                    </Text>
-                  </View>
-
-                  {st === 'IN_PRODUCTION' && (
-                    <View style={styles.formSection}>
-                      <View style={styles.row2}>
-                        <View style={styles.inputGroup}>
-                          <Text style={styles.inputLabel}>Produced (kg)</Text>
-                          <TextInput style={styles.input} keyboardType="numeric" value={f.producedKg} onChangeText={(v) => patchForm(b.id, { producedKg: v })} />
-                        </View>
-                        <View style={styles.inputGroup}>
-                          <Text style={styles.inputLabel}>Wastage (kg)</Text>
-                          <TextInput style={styles.input} keyboardType="numeric" value={f.wastageKg} onChangeText={(v) => patchForm(b.id, { wastageKg: v })} />
-                        </View>
-                      </View>
-                      {Number(f.producedKg) > 0 ? (
-                        <Text style={styles.meta} testID={`finished-qty-${b.id}`}>
-                          Finished quantity = produced − wasted = {Math.max(Number(f.producedKg) - Number(f.wastageKg || 0), 0)} kg
-                        </Text>
-                      ) : null}
-                      <Button title={busy ? 'Saving…' : 'Record production output'} compact disabled={busy} onPress={() => handleComplete(b)} />
+                    <Text style={styles.label}>Production wastage (KG) — optional</Text>
+                    <View style={styles.qtyRow}>
+                      <TextInput style={[styles.input, { flex: 1 }]} value={f.wastage} onChangeText={(t) => patch(r, { wastage: t })} keyboardType="decimal-pad" placeholder="0" placeholderTextColor="#4F6A57" />
+                      <Text style={styles.unit}>KG</Text>
                     </View>
-                  )}
-
-                  {st === 'MATURING' && (
-                    <View style={styles.formSection}>
-                      <Text style={styles.meta}>
-                        Preservation Status: PRESERVING — awaiting manufacturer verification
-                      </Text>
-                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                        <Button
-                          title="Open Preservation & Maturation"
-                          compact
-                          variant="secondary"
-                          onPress={() => router.push('/manufacturer/newPreservationManagement' as any)}
-                        />
-                        <Text style={styles.dateText}>Enter the actual preservation duration and temperature and confirm completion there; quality control opens once preservation is verified.</Text>
+                    {sum ? (
+                      <View style={styles.sum} testID={`qty-summary-${r.id}`}>
+                        <Text style={styles.meta}>Planned / processed: {sum.plannedKg} KG</Text>
+                        <Text style={styles.meta}>Actual finished: {sum.finishedKg} KG</Text>
+                        <Text style={styles.meta}>Difference: {sum.differenceKg} KG</Text>
+                        <Text style={styles.value}>Finished Quantity: {sum.finishedKg} KG</Text>
                       </View>
-                    </View>
-                  )}
-
-                  {(st === 'QC_PENDING' || st === 'NEEDS_REVIEW') && (
-                    <View style={styles.formSection}>
-                      {preservationByBatch[b.id]?.status !== 'COMPLETED' ? (
-                        <View style={{ backgroundColor: '#F1FBEA', borderWidth: 1, borderColor: '#087B2E', borderRadius: Radii.md, padding: 10, gap: 6 }}>
-                          <Text style={{ fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#075B25' }}>
-                            Preservation has not been manually verified. Enter the actual duration and temperature before approving stock release.
-                          </Text>
-                          <Button
-                            title="Verify Preservation →"
-                            compact
-                            variant="secondary"
-                            onPress={() => router.push('/manufacturer/newPreservationManagement' as any)}
-                          />
-                        </View>
-                      ) : (
-                        <Text style={styles.meta} testID={`qc-preservation-${b.id}`}>
-                          Preservation: COMPLETED · {preservationByBatch[b.id]?.actual_duration_days ?? '?'} days · {preservationByBatch[b.id]?.actual_temperature_c ?? '?'}°C · verified by Manufacturer{preservationByBatch[b.id]?.verified_at ? ` at ${new Date(preservationByBatch[b.id]!.verified_at!).toLocaleString()}` : ''}
-                        </Text>
-                      )}
-                      <Text style={styles.meta} testID={`qc-shelf-${b.id}`}>
-                        Shelf life: {b.shelf_life_days != null ? `${b.shelf_life_days} days` : 'NOT RECORDED'}
-                      </Text>
-                      {b.shelf_life_days == null ? (
-                        <View style={{ backgroundColor: '#F1FBEA', borderWidth: 1, borderColor: '#087B2E', borderRadius: Radii.md, padding: 10, gap: 6 }} testID={`qc-shelf-blocker-${b.id}`}>
-                          <Text style={{ fontFamily: Fonts.sansBold, fontSize: 11.5, color: '#075B25' }}>
-                            Release blocked: record a shelf life for this batch first.
-                          </Text>
-                          {b.recipe_id ? <NewBatchShelfLifeCard batchId={b.id} onSaved={() => { void loadBatches(); }} /> : <NewBatchRecipeLinkCard batchId={b.id} onLinked={() => { void loadBatches(); }} />}
-                        </View>
-                      ) : null}
-                      <View style={styles.scoresGrid}>
-                        {scoreInput(b, 'taste', 'Taste (1-5)')}
-                        {scoreInput(b, 'aroma', 'Aroma (1-5)')}
-                        {scoreInput(b, 'texture', 'Texture (1-5)')}
-                        {scoreInput(b, 'color', 'Colour (1-5)')}
-                        {scoreInput(b, 'ph', 'pH')}
-                      </View>
-                      <View style={{ gap: 4 }}>
-                        <Text style={styles.inputLabel}>Notes (required unless approving)</Text>
-                        <TextInput style={styles.input} value={f.notes} onChangeText={(v) => patchForm(b.id, { notes: v })} />
-                      </View>
-                      <Text style={styles.meta} testID={`qc-qty-summary-${b.id}`}>
-                        Produced {Number(b.produced_kg ?? 0)} kg − wasted {Number(b.wastage_kg ?? 0)} kg = finished {Math.max(Number(b.produced_kg ?? 0) - Number(b.wastage_kg ?? 0), 0)} kg. Jar sizes are recorded in Jar Packaging after quality is approved.
-                      </Text>
-                      {confirmApproveId === b.id ? (
-                        <View style={{ gap: 8 }} testID={`approve-confirm-${b.id}`}>
-                          <Text style={styles.meta}>
-                            This records the quality approval. Nothing becomes visible to customers until you record jar packaging and choose Push to Customer Stock.
-                          </Text>
-                          <View style={styles.qcButtonsRow}>
-                            <Button
-                              title={busy ? 'Saving…' : 'Confirm quality approval'}
-                              compact
-                              disabled={busy}
-                              onPress={async () => { await handleInspect(b, 'APPROVED'); setConfirmApproveId(null); }}
-                            />
-                            <Button title="Cancel" compact variant="secondary" disabled={busy} onPress={() => setConfirmApproveId(null)} />
-                          </View>
-                        </View>
-                      ) : null}
-                      <View style={styles.qcButtonsRow}>
-                        <Button title="Approve quality" compact disabled={busy || confirmApproveId === b.id || b.shelf_life_days == null || preservationByBatch[b.id]?.status !== 'COMPLETED'} onPress={() => setConfirmApproveId(b.id)} />
-                        <Button title="Needs review" compact variant="secondary" disabled={busy} onPress={() => handleInspect(b, 'NEEDS_REVIEW')} />
-                        <Button title="Reject" compact variant="secondary" disabled={busy} onPress={() => handleInspect(b, 'REJECTED')} />
-                      </View>
-                    </View>
-                  )}
-
-                  {st === 'QC_APPROVED' && (
-                    <View style={styles.footerRow}>
-                      <Text style={styles.releasedText}>Quality approved — not yet visible to customers.</Text>
-                      <Button title="Jar Packaging →" compact onPress={() => router.push('/manufacturer/newJarPackaging' as any)} />
-                    </View>
-                  )}
-                  {st === 'QC_REJECTED' && <Text style={styles.meta}>Rejected — nothing was released.</Text>}
-                </View>
-              );
-            })}
-          </View>
-        )}
+                    ) : null}
+                    {errors[r.id] ? <Text style={styles.bad}>{errors[r.id]}</Text> : null}
+                    <Button title={busy === r.id ? 'Confirming…' : confirmedQty ? 'UPDATE PRODUCTION QUANTITY' : 'CONFIRM PRODUCTION QUANTITY'} fullWidth loading={busy === r.id} disabled={busy === r.id || !v.ok} onPress={() => confirm(r)} testID={`confirm-qty-${r.id}`} />
+                    {confirmedQty ? <Button title="Packaging Calculator →" variant="secondary" compact onPress={() => router.push('/manufacturer/newJarPackaging' as any)} /> : null}
+                  </>
+                )}
+              </View>
+            </View>
+          );
+        })}
       </ScrollView>
     </BurgundyCanvas>
   );
@@ -321,69 +127,14 @@ export default function NewQualityFinishedStockScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 110 },
-  heroCard: {
-    backgroundColor: Burgundy.glassElevated,
-    borderRadius: Radii.xl,
-    padding: 18,
-    gap: 8,
-    borderWidth: 1,
-    borderColor: Burgundy.glassBorderStrong,
-    marginBottom: 16,
-    overflow: 'hidden',
-    position: 'relative',
-    ...Shadows.card,
-  },
-  heroKicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1.1, color: Burgundy.goldLight },
-  heroTitle: { fontFamily: Fonts.serif, fontSize: 22, color: Burgundy.cream },
-  heroSub: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamSoft, lineHeight: 18 },
-  list: { gap: 12 },
-  card: {
-    backgroundColor: Burgundy.glass,
-    borderWidth: 1,
-    borderColor: Burgundy.glassBorderBright,
-    borderRadius: Radii.xl,
-    padding: 16,
-    gap: 12,
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  idWrap: { gap: 2 },
-  batchId: { fontFamily: Fonts.sansBold, fontSize: 14, color: Burgundy.goldLight },
-  dateText: { fontFamily: Fonts.sans, fontSize: 11, color: Burgundy.creamMuted },
-  details: { gap: 3 },
-  pickleName: { fontFamily: Fonts.serif, fontSize: 17, color: Burgundy.cream },
-  meta: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.cream },
-  formSection: { flexDirection: 'column', gap: 10, marginTop: 4 },
-  row2: { flexDirection: 'row', gap: 10 },
-  scoresGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  scoreCell: { width: '48%', gap: 4 },
-  qcButtonsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: 'rgba(100, 116, 139, 0.08)' },
-  inputGroup: { flex: 1, minWidth: 120, gap: 4 },
-  inputLabel: { fontFamily: Fonts.sans, fontSize: 11, color: Burgundy.creamMuted },
-  input: {
-    backgroundColor: Burgundy.glassInput,
-    borderWidth: 1,
-    borderColor: Burgundy.glassBorder,
-    borderRadius: Radii.md,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    color: Burgundy.cream,
-    fontFamily: Fonts.sansMedium,
-    fontSize: 14,
-  },
-  releasedBox: { backgroundColor: 'rgba(8, 123, 46, 0.2)', padding: 10, borderRadius: Radii.md },
-  releasedText: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.mintText },
-  footerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(191, 227, 178, 0.15)',
-    paddingTop: 10,
-    marginTop: 4,
-  },
-  valLabel: { fontFamily: Fonts.sans, fontSize: 10, color: Burgundy.creamMuted },
-  valText: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.goldLight },
+  scroll: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 116, gap: 16 },
+  card: { backgroundColor: Burgundy.glass, borderWidth: 1, borderColor: Burgundy.glassBorderBright, borderRadius: Radii.xl, padding: 16, gap: 10, overflow: 'hidden', position: 'relative' },
+  label: { fontFamily: Fonts.sansMedium, fontSize: 13, color: Burgundy.cream },
+  meta: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted, lineHeight: 17 },
+  value: { fontFamily: Fonts.sansBold, fontSize: 14, color: Burgundy.goldLight },
+  bad: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#075B25' },
+  qtyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  unit: { fontFamily: Fonts.sansBold, fontSize: 14, color: Burgundy.goldLight },
+  input: { backgroundColor: Burgundy.glassInput, borderWidth: 1, borderColor: Burgundy.glassBorder, borderRadius: Radii.md, paddingHorizontal: 12, paddingVertical: 10, color: Burgundy.cream, fontFamily: Fonts.sansMedium, fontSize: 15 },
+  sum: { gap: 3, padding: 10, borderRadius: Radii.md, borderWidth: 1, borderColor: Burgundy.glassBorder },
 });

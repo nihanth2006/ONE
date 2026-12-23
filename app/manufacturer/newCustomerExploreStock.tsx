@@ -92,10 +92,10 @@ export default function NewCustomerExploreStockScreen() {
       >
         <View style={[styles.heroCard, WebGlassStyle.elevated(24)]}>
           <FrostedBackdrop intensity={28} variant="elevated" highlightOpacity={0.24} />
-          <Text style={styles.heroKicker}>LIVE SHOP SYNC · LINKED TO STEP 7</Text>
+          <Text style={styles.heroKicker}>LIVE SHOP SYNC · FINISHED STOCK</Text>
           <Text style={styles.heroTitle}>Customer Shop Stock</Text>
           <Text style={styles.heroSub}>
-            When finished jars pass Quality Check in Step 7, they automatically appear as available in the customer shop.
+            Jars you push to customer stock appear here and in the customer shop. Batch-level available, reserved, outlet and sold counts are in Inventory.
           </Text>
         </View>
 

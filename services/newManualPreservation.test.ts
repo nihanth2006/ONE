@@ -66,17 +66,17 @@ test('shelf life is separate: only copied from a VALIDATED recipe, never default
 
 test('screens show recorded values, the QC screen blocks release without shelf life, and no screen compares dates to today for preservation', () => {
   const panel = read('components/manufacturer/newBatchMaturationPanel.tsx');
-  assert.match(panel, /Preservation Status: /);
-  assert.match(panel, /Recorded Duration: /);
-  assert.match(panel, /Recorded Temperature: /);
-  assert.match(panel, /Verified By: Manufacturer/);
-  assert.match(panel, /Verified At: /);
+  assert.match(panel, /Preservation: /);
+  assert.match(panel, /Actual completion date/);
+  assert.match(panel, /I confirm that preservation and maturation is completed/);
+  assert.doesNotMatch(panel, /Actual temp|Actual days|Recorded Temperature|Recorded Duration/, 'no technical parameters are asked');
   const pres = read('app/manufacturer/newPreservationManagement.tsx');
   assert.doesNotMatch(pres, /eligible_date|QC from|to QC|QC eligible/);
   const qc = read('app/manufacturer/newQualityFinishedStock.tsx');
   assert.doesNotMatch(qc, /MATURATION_COMPLETE|eligible_date/);
-  assert.match(qc, /b\.shelf_life_days == null/);
-  assert.match(qc, /Release blocked:/);
+  assert.match(qc, /How much finished pickle did you actually produce\?/);
+  assert.match(qc, /CONFIRM PRODUCTION QUANTITY/);
+  assert.doesNotMatch(qc, /Release blocked|shelf life|shelf_life|taste|aroma|texture|colour rating|\bpH\b/i, 'no ratings, pH or shelf-life entry on the quantity screen');
 });
 
 test('every status name is COMPLETED across the app (no leftover MATURATION_COMPLETE)', () => {

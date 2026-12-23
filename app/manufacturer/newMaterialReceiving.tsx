@@ -180,7 +180,7 @@ export default function NewMaterialReceivingScreen() {
   };
 
   const handleConfirmCreatePo = async () => {
-    if (!activePo?.sourceRequirementId) return;
+    if (!activePo?.sourceRequirementId || actionBusy) return;
     setActionBusy(true);
     const res = await newPurchaseOrderWorkflow.createPurchaseOrderFromRequirement(activePo.sourceRequirementId);
     setActionBusy(false);
@@ -190,8 +190,8 @@ export default function NewMaterialReceivingScreen() {
     }
     showToast(
       res.alreadyExisted
-        ? `Linked to existing Purchase Order #${res.poId}.`
-        : `Purchase Order #${res.poId} created and linked!`
+        ? `This requirement is already linked to Purchase Order ${res.poNumber ?? ''}.`.replace('  ', ' ')
+        : `Purchase Order ${res.poNumber ?? ''} created and linked to this requirement.`.replace('  ', ' ')
     );
     await loadQueue(res.poId);
   };
@@ -485,11 +485,13 @@ export default function NewMaterialReceivingScreen() {
             {!activePo.hasPurchaseOrder && activePo.canConfirmPo ? (
               <View style={styles.actionWrap}>
                 <Text style={styles.label}>
-                  Supplier accepted this requirement. Confirm to generate the linked Purchase Order before dispatch & receiving.
+                  {activePo.receivingStatusLabel === 'Fulfilled by Supplier'
+                    ? 'The supplier has marked this requirement fulfilled, but you have not recorded receiving it yet. Create the linked Purchase Order, then enter what you physically received.'
+                    : 'The supplier has confirmed this requirement. Create the linked Purchase Order to track delivery and receiving.'}
                 </Text>
                 <View style={{ marginTop: 10 }}>
                   <Button
-                    title={actionBusy ? 'Creating Purchase Order...' : 'Confirm & Create Purchase Order'}
+                    title={actionBusy ? 'Creating Purchase Order...' : 'Create Purchase Order'}
                     loading={actionBusy}
                     fullWidth
                     onPress={handleConfirmCreatePo}

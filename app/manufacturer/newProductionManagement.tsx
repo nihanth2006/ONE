@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/common/Button';
 import { useAppStore } from '@/store/useAppStore';
 import { supabase } from '@/lib/supabase';
+import { BATCH_STATUS_LABEL } from '@/services/newSimpleProductionRules';
 
 type Batch = {
   id: string; batch_code: string; product_name: string; planned_output_kg: number; produced_kg: number | null;
@@ -16,13 +17,10 @@ type Batch = {
   new_batch_lot_consumption: { quantity: number; material_key: string; new_raw_material_lots: { lot_code: string; unit: string; material_name: string } | null }[];
 };
 
-const STATUS_LABEL: Record<string, string> = {
-  IN_PRODUCTION: 'In production', MATURING: 'Maturing', QC_PENDING: 'Awaiting QC',
-  NEEDS_REVIEW: 'QC needs review', QC_APPROVED: 'QC approved', QC_REJECTED: 'QC rejected',
-};
+const STATUS_LABEL = BATCH_STATUS_LABEL;
 const tone = (s: string) => (s === 'QC_APPROVED' ? 'green' : s === 'QC_REJECTED' ? 'red' : s === 'IN_PRODUCTION' ? 'blue' : 'amber');
 
-/** Production batches, straight from the backend. Starting a batch (recipe + stock check) is done on the verification screen. */
+/** Production batches, straight from the backend. Starting a batch is done on the Start Production screen. */
 export default function NewProductionManagementScreen() {
   const router = useRouter();
   const showToast = useAppStore((s) => s.showToast);
@@ -46,13 +44,13 @@ export default function NewProductionManagementScreen() {
     <BurgundyCanvas>
       <TopBar title="Production Batches" showBack avatarText="PB" />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Button title="+ Start New Batch" fullWidth onPress={() => router.push('/manufacturer/newBatchRecipeVerification' as any)} />
+        <Button title="+ Start New Batch" fullWidth onPress={() => router.push('/manufacturer/newStartProduction' as any)} />
         {!loading && batches.length === 0 ? (
           <View style={styles.card}>
             <FrostedBackdrop />
             <Ionicons name="flame-outline" size={34} color={Burgundy.creamMuted} />
             <Text style={styles.title}>No production batches yet</Text>
-            <Text style={styles.muted}>Tap "Start New Batch" above to choose a pickle, review preparation steps, and enter your batch quantity in KG.</Text>
+            <Text style={styles.muted}>Tap "Start New Batch" above, select a pickle and enter the KG. The Batch ID is generated for you.</Text>
           </View>
         ) : null}
         {batches.map((b) => (
@@ -64,12 +62,11 @@ export default function NewProductionManagementScreen() {
             </View>
             <Text style={styles.title}>{b.product_name}</Text>
             <Text style={styles.muted}>
-              Planned {Number(b.planned_output_kg)} kg
-              {b.produced_kg != null ? ` · produced ${Number(b.produced_kg)} kg · wastage ${Number(b.wastage_kg)} kg` : ' · output not recorded yet'}
+              Planned {Number(b.planned_output_kg)} KG
+              {b.status === 'QC_APPROVED' && b.produced_kg != null ? ` · finished ${Number(b.produced_kg) - Number(b.wastage_kg ?? 0)} KG` : ' · finished quantity not recorded yet'}
             </Text>
             <Text style={styles.muted}>
-              Started {b.production_date} · QC eligible from {b.eligible_date}
-              {b.status === 'MATURING' && b.eligible_date > today ? ' (maturation in progress)' : ''}
+              Started {b.production_date}
             </Text>
             {b.new_batch_lot_consumption?.length ? (
               <Text style={styles.muted}>
@@ -93,9 +90,9 @@ export default function NewProductionManagementScreen() {
                   step === 'IN_PRODUCTION'
                     ? '1. Started'
                     : step === 'MATURING'
-                    ? '2. Preservation & Maturation'
+                    ? '2. Preservation'
                     : step === 'QC_PENDING'
-                    ? '3. Quality Check'
+                    ? '3. Quantity Confirmed'
                     : b.status === 'QC_REJECTED'
                     ? '4. Rejected'
                     : '4. Customer Stock';
@@ -125,43 +122,15 @@ export default function NewProductionManagementScreen() {
                 );
               })}
             </View>
-            {b.status === 'IN_PRODUCTION' ? (
-              <Button
-                title="Record Production Output →"
-                compact
-                onPress={() => router.push('/manufacturer/newQualityFinishedStock' as any)}
-              />
-            ) : b.status === 'MATURING' ? (
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <View style={{ flex: 1 }}>
-                  <Button
-                    title="Preservation & Maturation →"
-                    compact
-                    onPress={() => router.push('/manufacturer/newPreservationManagement' as any)}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Button
-                    title="Open QC"
-                    compact
-                    variant="secondary"
-                    onPress={() => router.push('/manufacturer/newQualityFinishedStock' as any)}
-                  />
-                </View>
-              </View>
+            {b.status === 'IN_PRODUCTION' || b.status === 'MATURING' ? (
+              <Button title="Preservation & Maturation →" compact onPress={() => router.push('/manufacturer/newPreservationManagement' as any)} />
             ) : b.status === 'QC_PENDING' || b.status === 'NEEDS_REVIEW' ? (
-              <Button
-                title="Perform Quality Check →"
-                compact
-                onPress={() => router.push('/manufacturer/newQualityFinishedStock' as any)}
-              />
+              <Button title="Record finished quantity →" compact onPress={() => router.push({ pathname: '/manufacturer/newQualityFinishedStock', params: { batchId: b.id } } as any)} />
             ) : b.status === 'QC_APPROVED' ? (
-              <Button
-                title="View Customer Shop Stock →"
-                compact
-                variant="secondary"
-                onPress={() => router.push('/manufacturer/newCustomerExploreStock' as any)}
-              />
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View style={{ flex: 1 }}><Button title="Packaging Calculator →" compact onPress={() => router.push('/manufacturer/newJarPackaging' as any)} /></View>
+                <View style={{ flex: 1 }}><Button title="Finished Stock" compact variant="secondary" onPress={() => router.push('/manufacturer/newMakeAvailable' as any)} /></View>
+              </View>
             ) : null}
           </View>
         ))}

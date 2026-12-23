@@ -65,10 +65,10 @@ test('screens: recipe can be created and used without approval; batch screen pas
   const form = read('app/manufacturer/newRecipeForm.tsx');
   assert.doesNotMatch(form, /Submit for admin approval|Under admin review|Pending approval/);
   assert.match(form, /Save recipe and use it/);
-  const batch = read('app/manufacturer/newBatchRecipeVerification.tsx');
-  assert.match(batch, /Create new recipe/);
-  assert.match(batch, /productionCheck\(activeProductId, quantityCheck\.value, currentVer\?\.recipeId/);
-  assert.doesNotMatch(batch, /Verified recipe|verified recipe/);
+  const batch = read('app/manufacturer/newStartProduction.tsx');
+  assert.match(batch, /batchDraftOpen\(productId\)/);
+  assert.match(batch, /productionCheck\(draft\.productId, quantity\.value, draft\.recipeId\)/);
+  assert.doesNotMatch(batch, /Verified recipe|verified recipe|No recipe exists for this pickle yet/);
   const svc = read('services/newMfgBackendService.ts');
   assert.match(svc, /p_recipe_id: recipeId/);
   assert.match(svc, /new_batch_set_shelf_life/);

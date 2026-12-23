@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
+import { ScrollView, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Burgundy, BurgundyCanvas, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
 import { TopBar } from '@/components/common/TopBar';
@@ -11,9 +11,10 @@ import { useAppStore } from '@/store/useAppStore';
 import { newMfgBackend } from '@/services/newMfgBackendService';
 import { loadPackagingBatches, type PackagingBatch } from '@/services/newBatchPackagingService';
 import { JAR_SIZES } from '@/services/newJarPackagingRules';
-import NewBatchRecipeLinkCard from '@/components/manufacturer/newBatchRecipeLinkCard';
+import NewBatchBanner from '@/components/manufacturer/newBatchBanner';
+import { parseBestBeforeDays } from '@/services/newSimpleProductionRules';
 
-type Check = { ready: boolean; alreadyPublished: boolean; blockers: string[] };
+type Check = { ready: boolean; alreadyPublished: boolean; needsBestBefore?: boolean; blockers: string[] };
 
 /**
  * Push to Customer Stock: the manufacturer's explicit final action. The server re-runs every check and names each reason it refuses.
@@ -27,6 +28,7 @@ export default function NewMakeAvailableScreen() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
+  const [bestBefore, setBestBefore] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     try {
@@ -44,7 +46,10 @@ export default function NewMakeAvailableScreen() {
   const publish = async (b: PackagingBatch) => {
     setBusy(b.id);
     try {
-      const r = await newMfgBackend.publishBatch(b.id);
+      const needs = checks[b.id]?.needsBestBefore;
+      const bb = parseBestBeforeDays(bestBefore[b.id] ?? '');
+      if (needs && !bb.valid) { showToast(bb.error ?? 'Enter the best-before period in days for the customer label.', 'error'); setBusy(null); return; }
+      const r = await newMfgBackend.publishBatch(b.id, needs ? bb.value : null);
       showToast(`${r.batchCode} pushed to customer stock: ${r.jarsPublished} jars across ${r.sizesPublished} size(s).`, 'success');
       setConfirm(null);
     } catch (e: any) { showToast(e?.message ?? 'Could not make this batch available.', 'error'); } finally { setBusy(null); await load(); }
@@ -56,43 +61,44 @@ export default function NewMakeAvailableScreen() {
 
   return (
     <BurgundyCanvas style={styles.root}>
-      <TopBar title="12. Finished Goods Availability" showBack />
+      <TopBar title="Finished Stock" showBack />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={[styles.hero, WebGlassStyle.elevated(24)]}>
-          <FrostedBackdrop intensity={28} variant="elevated" highlightOpacity={0.24} />
-          <Text style={styles.kicker}>FINAL MANUFACTURER ACTION</Text>
-          <Text style={styles.title}>Publish a finished batch to customers</Text>
-          <Text style={styles.sub}>You decide when a batch goes on sale. It is released only when the approved recipe and validated shelf life, manually verified preservation, approved quality, valid packaging and your licence details are all in place. No other approval is needed.</Text>
-        </View>
-        {!loading && batches.length === 0 ? <EmptyState icon="storefront-outline" title="Nothing to publish yet" description="Quality-approved batches with recorded packaging appear here." /> : null}
+        {!loading && batches.length === 0 ? <EmptyState icon="storefront-outline" title="Nothing to push yet" description="Batches with confirmed packaging appear here." /> : null}
         {ready.map((b) => {
           const c = checks[b.id];
           return (
-            <View key={b.id} style={[styles.card, WebGlassStyle.card(20)]}>
-              <FrostedBackdrop intensity={24} variant="default" highlightOpacity={0.18} />
-              <View style={styles.row}><Text style={styles.code}>{b.batchCode}</Text><StatusBadge label={c?.ready ? 'Ready' : 'Blocked'} tone={c?.ready ? 'green' : 'amber'} /></View>
-              <Text style={styles.name}>{b.productName}</Text>
-              {b.packing ? <Text style={styles.meta}>Packed {b.packing.packedKg} kg of {b.packing.finishedKg} kg · {jarLine(b.packing.jars)}</Text> : null}
-              <Text style={styles.meta}>Validated shelf life: {b.shelfLifeDays != null ? `${b.shelfLifeDays} days` : 'not set'}</Text>
-              {c && !c.ready ? (
-                <View style={styles.block} testID={`publish-blockers-${b.id}`}>
-                  <Text style={styles.blockTitle}>Cannot be pushed to customer stock yet:</Text>
-                  {c.blockers.map((m, i) => <Text key={i} style={styles.blockItem}>• {m}</Text>)}
-                  {!b.recipeId ? <NewBatchRecipeLinkCard batchId={b.id} onLinked={() => { void load(); }} /> : null}
-                  {!b.packing ? <Button title="Record jar packaging →" compact variant="secondary" onPress={() => router.push('/manufacturer/newJarPackaging' as any)} /> : null}
-                </View>
-              ) : null}
-              {confirm === b.id ? (
-                <View style={{ gap: 8 }}>
-                  <Text style={styles.meta}>This makes {b.packing ? jarLine(b.packing.jars) : 'the packed jars'} visible and purchasable by customers and records you as the publisher. It cannot be repeated for this batch.</Text>
-                  <View style={styles.row}>
-                    <Button title={busy === b.id ? 'Publishing…' : 'Confirm — Push to Customer Stock'} compact disabled={busy === b.id} onPress={() => publish(b)} />
-                    <Button title="Cancel" compact variant="secondary" disabled={busy === b.id} onPress={() => setConfirm(null)} />
+            <View key={b.id} style={{ gap: 10 }}>
+              <NewBatchBanner heading="BATCH" batchCode={b.batchCode} pickleName={b.productName} statusLabel={c?.ready ? 'Ready to push' : 'Not ready'} plannedKg={null} />
+              <View style={[styles.card, WebGlassStyle.card(20)]}>
+                <FrostedBackdrop intensity={24} variant="default" highlightOpacity={0.18} />
+                <Text style={styles.meta}>Actual finished quantity: {b.finishedCapKg} KG</Text>
+                {b.packing ? <Text style={styles.meta}>Packaged: {b.packing.packedKg} KG · {jarLine(b.packing.jars)}</Text> : <Text style={styles.meta}>Packaging not confirmed yet.</Text>}
+                {b.packing ? <Text style={styles.meta}>Remaining unallocated: {b.packing.remainingKg} KG</Text> : null}
+                {c && !c.ready ? (
+                  <View style={styles.block} testID={`publish-blockers-${b.id}`}>
+                    <Text style={styles.blockTitle}>Cannot be pushed to customer stock yet:</Text>
+                    {c.blockers.map((m, i) => <Text key={i} style={styles.blockItem}>• {m}</Text>)}
+                    {!b.packing ? <Button title="Packaging Calculator →" compact variant="secondary" onPress={() => router.push('/manufacturer/newJarPackaging' as any)} /> : null}
                   </View>
-                </View>
-              ) : (
-                <Button title="Push to Customer Stock" compact disabled={!c?.ready || busy === b.id} onPress={() => setConfirm(b.id)} />
-              )}
+                ) : null}
+                {c?.needsBestBefore && c.ready ? (
+                  <View style={{ gap: 4 }}>
+                    <Text style={styles.meta}>Best-before period for the customer label (days)</Text>
+                    <TextInput style={styles.input} value={bestBefore[b.id] ?? ''} onChangeText={(v) => setBestBefore((p) => ({ ...p, [b.id]: v }))} keyboardType="number-pad" placeholder="e.g. 365" placeholderTextColor="#4F6A57" testID={`best-before-${b.id}`} />
+                  </View>
+                ) : null}
+                {confirm === b.id ? (
+                  <View style={{ gap: 8 }}>
+                    <Text style={styles.meta}>This makes {b.packing ? jarLine(b.packing.jars) : 'the packed jars'} visible and purchasable by customers. It cannot be repeated for this batch.</Text>
+                    <View style={styles.row}>
+                      <Button title={busy === b.id ? 'Pushing…' : 'Confirm — Push to Customer Stock'} compact disabled={busy === b.id} onPress={() => publish(b)} />
+                      <Button title="Cancel" compact variant="secondary" disabled={busy === b.id} onPress={() => setConfirm(null)} />
+                    </View>
+                  </View>
+                ) : (
+                  <Button title="PUSH TO CUSTOMER STOCK" fullWidth disabled={!c?.ready || busy === b.id} onPress={() => setConfirm(b.id)} testID={`push-${b.id}`} />
+                )}
+              </View>
             </View>
           );
         })}
@@ -124,6 +130,7 @@ const styles = StyleSheet.create({
   code: { fontFamily: Fonts.sansBold, fontSize: 14, color: Burgundy.goldLight },
   name: { fontFamily: Fonts.serif, fontSize: 17, color: Burgundy.cream },
   meta: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.cream },
+  input: { backgroundColor: Burgundy.glassInput, borderWidth: 1, borderColor: Burgundy.glassBorder, borderRadius: Radii.md, paddingHorizontal: 12, paddingVertical: 10, color: Burgundy.cream, fontFamily: Fonts.sansMedium, fontSize: 14 },
   block: { gap: 4, padding: 10, borderRadius: Radii.md, borderWidth: 1, borderColor: '#087B2E', backgroundColor: 'rgba(8, 123, 46,0.08)' },
   blockTitle: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#075B25' },
   blockItem: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.cream },

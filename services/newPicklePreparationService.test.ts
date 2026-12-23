@@ -118,17 +118,15 @@ describe('Pickle Preparation Library (56 pickles · 224 steps)', () => {
   });
 
   it('Start New Batch screen keeps the required controls and removes recipe/version selectors and verification barrier UI', () => {
-    const src = read('app/manufacturer/newBatchRecipeVerification.tsx');
-    assert.equal(src.includes('Browse Templates'), false);
-    assert.equal(src.includes('newRecipeTemplates'), false);
-    assert.equal(src.includes('Select Pickle Recipe'), false);
+    const src = read('app/manufacturer/newStartProduction.tsx');
     assert.equal(src.includes('Select Recipe Version'), false);
     assert.equal(src.includes('Verification Result'), false);
-    assert.equal(src.includes('Step A · Select Your Pickle'), true);
-    assert.equal(src.includes('Step B · Preparation Steps & Recipe'), true);
-    assert.equal(src.includes('Preparation steps are not available for this pickle yet.'), true);
-    assert.equal(src.includes('Ingredient Stock Checklist'), true);
-    assert.equal(src.includes('Verify & Start Production'), true);
+    assert.equal(src.includes('STEP A · SELECT PICKLE'), true);
+    assert.equal(src.includes('STEP B · PREPARATION STEPS'), true);
+    assert.equal(src.includes('STEP C · PRODUCTION QUANTITY'), true);
+    assert.equal(src.includes('STEP D · INGREDIENT AVAILABILITY'), true);
+    assert.equal(src.includes('STEP E · VERIFY & START PRODUCTION'), true);
+    assert.equal(src.includes('VERIFY & START PRODUCTION'), true);
     assert.equal(src.includes('fetchPicklePreparationSteps'), true);
   });
 });
