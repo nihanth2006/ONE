@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  unreadBadgeText: { fontSize: 9, fontFamily: Fonts.sansBold, color: '#173B22' },
+  unreadBadgeText: { fontSize: 9, fontFamily: Fonts.sansBold, color: '#FFFFFF' },
   floatingContainer: {
     position: 'absolute',
     left: 12,

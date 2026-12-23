@@ -270,7 +270,7 @@ export default function NewSupplierHubDashboardScreen() {
                 title="Supplier Business Chat Inbox"
                 variant="chilli"
                 compact
-                leftIcon={<Ionicons name="chatbubbles-outline" size={16} color={Burgundy.cream} />}
+                leftIcon={<Ionicons name="chatbubbles-outline" size={16} color="#FFFFFF" />}
                 onPress={() => router.push('/supplier/newSupplierChatInbox')}
               />
             </View>

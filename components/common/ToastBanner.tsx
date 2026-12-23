@@ -30,7 +30,7 @@ export function ToastBanner() {
   const isError = toastTone === 'error';
   const isInfo = toastTone === 'info';
   const iconName = isError ? 'alert-circle' : isInfo ? 'information-circle' : 'checkmark-circle';
-  const iconColor = isError ? '#FFFFFF' : isInfo ? '#BFE3B2' : '#087B2E';
+  const iconColor = isError ? '#FFFFFF' : isInfo ? '#DDF5D0' : '#7BE08F';
   const borderColor = isError
     ? 'rgba(191, 227, 178, 0.45)'
     : isInfo

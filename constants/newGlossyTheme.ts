@@ -62,7 +62,7 @@ export const GlossyMotion = {
 /** Gradients may only use white and orange. */
 export const GlossyGradients = {
   canvas: ['#F1FBEA', '#F8FDF4', '#F1FBEA'] as const,
-  primaryButton: ['#198C32', '#087B2E'] as const,
+  primaryButton: ['#0E8330', '#087B2E'] as const,
   header: ['#FFFFFF', '#FFFFFF'] as const,
   softCard: ['rgba(255,255,255,0.96)', 'rgba(241,251,234,0.85)'] as const,
   activeNav: ['#F1FBEA', '#DDF5D0'] as const,

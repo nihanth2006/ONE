@@ -7,7 +7,7 @@ export const ManufacturerDesignTokens = {
   cardCreamSurface: '#F1FBEA',
   cardWhiteSurface: '#FFFFFF',
   gold: '#087B2E',
-  goldBright: '#BFE3B2',
+  goldBright: '#E8F7DE',
   goldSoftBg: 'rgba(8, 123, 46, 0.14)',
   goldBorderSubtle: 'rgba(8, 123, 46, 0.55)',
   darkGreenText: '#173B22',

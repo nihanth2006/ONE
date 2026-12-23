@@ -426,7 +426,7 @@ const styles = StyleSheet.create({
     color: Burgundy.creamMuted,
   },
   filterChipTextActive: {
-    color: Burgundy.wineDeep,
+    color: '#FFFFFF',
   },
   sectionHeader: {
     fontFamily: Fonts.sansBold,

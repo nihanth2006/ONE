@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   badgeText: {
     fontFamily: Fonts.sansBold,
     fontSize: 8,
-    color: '#173B22',
+    color: '#FFFFFF',
   },
   label: {
     fontFamily: Fonts.sansMedium,

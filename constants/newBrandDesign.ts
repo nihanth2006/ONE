@@ -23,7 +23,7 @@ export const BrandColors = {
 
 export const BrandGradients = {
   header: ['#075B25', '#087B2E', '#198C32'] as const,
-  primaryButton: ['#198C32', '#087B2E'] as const,
+  primaryButton: ['#0E8330', '#087B2E'] as const,
   canvas: ['#F1FBEA', '#F8FDF4', '#F1FBEA'] as const,
 } as const;
 

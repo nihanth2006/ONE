@@ -99,28 +99,28 @@ export default function NewManufacturerSectionsScreen() {
   );
 }
 
-const EMERALD = '#0B7A5A';
-const IVORY = '#FBF7EE';
+const EMERALD = '#075B25';
+const IVORY = '#F1FBEA';
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: IVORY },
   scroll: { width: '100%', maxWidth: 980, alignSelf: 'center', paddingHorizontal: 14, paddingTop: 12, paddingBottom: 118, gap: 12 },
   hero: { backgroundColor: EMERALD, borderRadius: 22, padding: 18, gap: 6 },
-  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1.1, color: '#CFEFE3' },
+  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1.1, color: '#E8F7DE' },
   title: { fontFamily: Fonts.serif, fontSize: 24, color: '#FFFFFF' },
-  sub: { fontFamily: Fonts.sans, fontSize: 12.5, lineHeight: 18, color: '#E6F6EF' },
+  sub: { fontFamily: Fonts.sans, fontSize: 12.5, lineHeight: 18, color: '#F1FBEA' },
   warn: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: '#DDF5D0', borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#087B2E' },
   warnText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: 12, color: '#075B25' },
   nextCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#173B22', borderRadius: 18, padding: 14 },
-  nextKicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: '#9FE0C8' },
+  nextKicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: '#DDF5D0' },
   nextTitle: { fontFamily: Fonts.sansBold, fontSize: 15, color: '#FFFFFF' },
-  nextSub: { fontFamily: Fonts.sans, fontSize: 12, color: '#D6E2EA' },
+  nextSub: { fontFamily: Fonts.sans, fontSize: 12, color: '#DDF5D0' },
   grid: { gap: 10 },
   gridTwo: { flexDirection: 'row', flexWrap: 'wrap' },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 14, borderWidth: 1, borderColor: '#E7E1D2' },
   cardTwo: { width: '49%' },
   cardAction: { borderColor: EMERALD, borderWidth: 1.5 },
-  numWrap: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#E3F4EC', alignItems: 'center', justifyContent: 'center' },
+  numWrap: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#DDF5D0', alignItems: 'center', justifyContent: 'center' },
   num: { fontFamily: Fonts.sansBold, fontSize: 14, color: EMERALD },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   cardTitle: { flex: 1, fontFamily: Fonts.sansBold, fontSize: 14, color: T.deepGreen },

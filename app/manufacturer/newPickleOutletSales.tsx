@@ -86,7 +86,7 @@ export default function ManufacturerPickleOutletSalesHubScreen() {
       <TopBar title="Pickle Outlet Sales" showBack avatarText="POS" />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <LinearGradient
-          colors={['rgba(8, 123, 46, 0.90)', 'rgba(8, 123, 46, 0.88)']}
+          colors={['#075B25', '#087B2E']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.heroZone}
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     ...Shadows.card,
   },
   heroKicker: { fontFamily: Fonts.sansBold, fontSize: 9.5, letterSpacing: 1, color: '#FFFFFF' },
-  heroTitle: { fontFamily: Fonts.serif, fontSize: 22, color: Burgundy.cream },
+  heroTitle: { fontFamily: Fonts.serif, fontSize: 22, color: '#FFFFFF' },
   heroSub: { fontFamily: Fonts.sans, fontSize: 12, color: '#FFFFFF', lineHeight: 17 },
   grid: { gap: 10 },
   card: {
