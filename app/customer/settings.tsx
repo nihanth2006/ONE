@@ -200,7 +200,7 @@ export default function CustomerSettingsScreen() {
           <Pressable onPress={() => setConfirmReset(true)} style={[styles.row, styles.lastRow]}>
             <View style={styles.rowCopy}>
               <Text style={styles.rowTitle}>{t('customer.settings.resetDemo', 'Reset prototype demo data')}</Text>
-              <Text style={styles.rowSub}>{t('customer.settings.resetDemoSub', 'Restore initial orders, cart & listings')}</Text>
+              <Text style={styles.rowSub}>{t('customer.settings.resetDemoSub', 'Clear locally stored demo orders, returns & notifications')}</Text>
             </View>
             <Ionicons name="refresh-outline" size={18} color={Burgundy.goldLight} />
           </Pressable>

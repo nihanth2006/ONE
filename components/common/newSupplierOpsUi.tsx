@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 /** Shared building blocks for the supplier operations screens (orders, deliveries, invoices, godowns, analytics...). */
 
 export function OpsScreen({
-  title, showBack = true, avatarText, children, refreshing, onRefresh, bottomPad = 40,
+  title, showBack = true, avatarText, children, refreshing, onRefresh, bottomPad = 116,
 }: {
   title: string; showBack?: boolean; avatarText?: string; children: React.ReactNode;
   refreshing?: boolean; onRefresh?: () => void; bottomPad?: number;

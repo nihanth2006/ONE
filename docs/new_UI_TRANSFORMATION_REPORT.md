@@ -88,4 +88,5 @@ Jar mapping (real `customer_products` ids): `prod-mango-thokku`, `prod-sweet-man
 ## 6. Repository notes
 - The seven brand assets (`assets/newbrand/*.webp`, 1.9 MB) are committed as normal git blobs through a scoped `.gitattributes` rule because `lfs.github.com` is blocked in the build session. The 191 existing LFS images were not touched.
 - `expo-location` was added with `npm install` (`expo install` needs a blocked host); `app.json` has the plugin, Android coarse/fine permissions and the iOS when-in-use string. No background location.
-- Removed seeded demo state from `useAppStore` (cart, wishlist, Banjara Hills addresses). Live data hydration is unchanged.
+- Removed seeded demo state from `useAppStore` (cart, wishlist, Banjara Hills addresses, demo orders / returns / complaints / taste feedback / notifications). Live data hydration is unchanged. Settings "Reset prototype demo data" now clears the local customer demo data instead of re-seeding fake orders. Supplier/manufacturer seed constants (`INITIAL_QUOTATIONS`, `INITIAL_SHIPMENTS`, `INITIAL_INVOICES`, ...) were not touched.
+- Content-behind-button check: scrolled 141 routes to the bottom at 360x800; 6 screens hid content under the PLUS button and were given 116 px bottom padding; re-check flagged 0.

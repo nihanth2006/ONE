@@ -605,7 +605,7 @@ export default function CustomerReturnsScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 34 },
+  scroll: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 116 },
   formCard: {
     backgroundColor: CustomerThemePalette.elevatedSurface,
     borderWidth: 1,

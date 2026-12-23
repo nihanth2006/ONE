@@ -735,7 +735,7 @@ const styles = StyleSheet.create({
     maxWidth: 460,
     alignSelf: 'center',
     padding: 18,
-    paddingBottom: 40,
+    paddingBottom: 116,
     gap: 14,
   },
   heroSummaryCard: {
