@@ -25,6 +25,7 @@ import { TopBar } from '@/components/common/TopBar';
 import { Button } from '@/components/common/Button';
 import { ManufacturerOnboardingWizard } from '@/components/manufacturer/ManufacturerOnboardingWizard';
 import { RoleSelectionCarousel } from '@/components/auth/RoleSelectionCarousel';
+import { NewShopOwnerRegistration } from '@/components/shopowner/newShopOwnerRegistration';
 import { useAppStore } from '@/store/useAppStore';
 import {
   CUSTOMER_GENDER_OPTIONS,
@@ -39,7 +40,7 @@ import {
 import { customerSupabaseRepository } from '@/data/repositories/customerSupabaseRepository';
 import { IMAGES } from '@/data/mock/images';
 
-type PublicRegistrationRole = 'customer' | 'supplier' | 'manufacturer';
+type PublicRegistrationRole = 'customer' | 'supplier' | 'manufacturer' | 'shop_owner';
 
 
 const SUPPLIER_TYPES = [
@@ -57,6 +58,7 @@ function parsePublicRegisterRoleParam(
   if (normalized === 'customer' || normalized === 'supplier' || normalized === 'manufacturer') {
     return normalized;
   }
+  if (normalized === 'shop_owner' || normalized === 'shop-owner' || normalized === 'shop') return 'shop_owner';
   return null;
 }
 
@@ -89,7 +91,7 @@ export default function RegisterScreen() {
     }
   }, [params.role]);
 
-  const handleRoleContinue = useCallback((roleId: RoleSlideId) => {
+  const handleRoleContinue = useCallback((roleId: RoleSlideId | 'shop_owner') => {
     setSubmitError(null);
     setPendingEmailConfirm(false);
     setSupplierStep(1);
@@ -472,6 +474,22 @@ export default function RegisterScreen() {
               />
             </View>
 
+            {/* Shop Owner entry: a separate public role, kept outside the 3-card carousel so the existing role cards are unchanged */}
+            <Pressable
+              onPress={() => handleRoleContinue('shop_owner' as any)}
+              accessibilityRole="button"
+              accessibilityLabel="Register as a Shop Owner"
+              testID="register-shop-owner-link"
+              style={({ pressed }) => [styles.shopOwnerLink, pressed && styles.pressed]}
+            >
+              <Ionicons name="storefront" size={18} color="#075B25" />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.shopOwnerLinkTitle}>Own a shop? Register as a Shop Owner</Text>
+                <Text style={styles.shopOwnerLinkSub}>Request leftover finished pickles directly from manufacturers.</Text>
+              </View>
+              <Ionicons name="arrow-forward" size={15} color="#075B25" />
+            </Pressable>
+
             {/* 8. Invitation-Only Administrator Security Notice (Glowing Green Card) */}
             <View
               style={[
@@ -534,6 +552,11 @@ export default function RegisterScreen() {
         </View>
       </View>
     );
+  }
+
+  // Shop Owner registration (separate role; the account is created, then the shop profile is saved and the role granted by the database)
+  if (selectedRole === 'shop_owner') {
+    return <NewShopOwnerRegistration onBack={() => setSelectedRole(null)} />;
   }
 
   // Manufacturer Role Form (Full Onboarding Wizard)
@@ -1518,6 +1541,19 @@ const styles = StyleSheet.create({
     maxWidth: 460,
     alignSelf: 'center',
   },
+  shopOwnerLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    marginBottom: 10,
+    borderRadius: 14,
+    backgroundColor: '#DDF5D0',
+    borderWidth: 1,
+    borderColor: '#087B2E',
+  },
+  shopOwnerLinkTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: '#075B25' },
+  shopOwnerLinkSub: { fontFamily: Fonts.sans, fontSize: 11, color: '#3F4D43', marginTop: 2 },
   kicker: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,

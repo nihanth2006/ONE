@@ -110,22 +110,28 @@ export const fetchPriceHistory = async (productId?: string): Promise<PriceHistor
 };
 
 // ---------- Outlet stock & shop requests (manufacturer side) ----------
-export interface OutletListing { id: string; listingNo: string; productId: string; productName: string; batchCode: string; expiryDate: string; sizeGrams: number; jarsTaken: number; initialKg: number; remainingKg: number; pricePerKg: number; status: string; returnedJars: number; createdAt: string }
+export interface OutletListing { id: string; listingNo: string; productId: string; productName: string; batchCode: string; expiryDate: string; sizeGrams: number; jarsTaken: number; initialKg: number; remainingKg: number; pricePerKg: number; status: string; returnedJars: number; allowedPacketGrams: number[]; createdAt: string }
 export const fetchOutletListings = async (): Promise<OutletListing[]> => {
   const { data, error } = await client().from('new_outlet_stock_listings').select('*').order('created_at', { ascending: false }).limit(200);
   if (error) throw new MfgRpcError(error.message, error.code);
-  return (data ?? []).map((r: any) => ({ id: r.id, listingNo: r.listing_no, productId: r.product_id, productName: r.product_name, batchCode: r.batch_code, expiryDate: r.expiry_date, sizeGrams: num(r.size_grams), jarsTaken: num(r.jars_taken), initialKg: num(r.initial_kg), remainingKg: num(r.remaining_kg), pricePerKg: num(r.price_per_kg), status: r.status, returnedJars: num(r.returned_jars), createdAt: r.created_at }));
+  return (data ?? []).map((r: any) => ({ id: r.id, listingNo: r.listing_no, productId: r.product_id, productName: r.product_name, batchCode: r.batch_code, expiryDate: r.expiry_date, sizeGrams: num(r.size_grams), jarsTaken: num(r.jars_taken), initialKg: num(r.initial_kg), remainingKg: num(r.remaining_kg), pricePerKg: num(r.price_per_kg), status: r.status, returnedJars: num(r.returned_jars), allowedPacketGrams: Array.isArray(r.allowed_packet_grams) ? r.allowed_packet_grams.map(Number) : [], createdAt: r.created_at }));
 };
-export const listOutletStock = (finishedStockId: string, jars: number, pricePerKg: number, notes = '') => rpc<any>('new_mfg_outlet_list_stock', { p_finished_stock_id: finishedStockId, p_jars: jars, p_price_per_kg: pricePerKg, p_notes: notes });
+export const listOutletStock = (finishedStockId: string, jars: number, pricePerKg: number, notes = '', packetOptions: number[] | null = null) =>
+  rpc<any>('new_mfg_outlet_list_stock', { p_finished_stock_id: finishedStockId, p_jars: jars, p_price_per_kg: pricePerKg, p_notes: notes, p_packet_options: packetOptions && packetOptions.length ? packetOptions : null });
 export const closeOutletListing = (listingId: string) => rpc<any>('new_mfg_outlet_close_listing', { p_listing_id: listingId });
 
-export interface ShopRequestItem { id: string; listingId: string; productName: string; batchCode: string; packetGrams: number; packetsRequested: number; packetsApproved: number; pricePerKg: number; lineAmount: number; itemStatus: string }
-export interface ShopRequest { id: string; requestNo: string; status: string; shopName: string; shopNumber: string; shopPhone: string; deliveryAddress: string; notes: string | null; decisionReason: string | null; totalAmount: number; courierPartner: string | null; trackingReference: string | null; createdAt: string; dispatchedAt: string | null; deliveredAt: string | null; items: ShopRequestItem[] }
+export interface ShopRequestItem { id: string; listingId: string; productName: string; batchCode: string; packetGrams: number; packetsRequested: number; packetsApproved: number; suggestedPackets: number | null; packetsDispatched: number | null; packetsReceived: number | null; pricePerKg: number; lineAmount: number; itemStatus: string; receiptNote: string | null }
+export interface ShopRequest {
+  id: string; requestNo: string; status: string; shopOwnerId: string; shopName: string; shopNumber: string; shopPhone: string; deliveryAddress: string; notes: string | null; decisionReason: string | null; statusNote: string | null;
+  totalAmount: number; courierPartner: string | null; trackingReference: string | null; hasDiscrepancy: boolean; receiptNote: string | null; manufacturerName: string | null;
+  createdAt: string; acceptedAt: string | null; dispatchedAt: string | null; receivedAt: string | null; deliveredAt: string | null; items: ShopRequestItem[]
+}
 const mapRequest = (r: any): ShopRequest => ({
-  id: r.id, requestNo: r.request_no, status: r.status, shopName: r.shop_name, shopNumber: r.shop_number, shopPhone: r.shop_phone, deliveryAddress: r.delivery_address, notes: r.notes ?? null,
-  decisionReason: r.decision_reason ?? null, totalAmount: num(r.total_amount), courierPartner: r.courier_partner ?? null, trackingReference: r.tracking_reference ?? null, createdAt: r.created_at,
-  dispatchedAt: r.dispatched_at ?? null, deliveredAt: r.delivered_at ?? null,
-  items: (r.new_shop_request_items ?? []).map((i: any) => ({ id: i.id, listingId: i.listing_id, productName: i.product_name, batchCode: i.batch_code, packetGrams: num(i.packet_grams), packetsRequested: num(i.packets_requested), packetsApproved: num(i.packets_approved), pricePerKg: num(i.price_per_kg), lineAmount: num(i.line_amount), itemStatus: i.item_status })),
+  id: r.id, requestNo: r.request_no, status: r.status, shopOwnerId: r.shop_owner_id, shopName: r.shop_name, shopNumber: r.shop_number, shopPhone: r.shop_phone, deliveryAddress: r.delivery_address, notes: r.notes ?? null,
+  decisionReason: r.decision_reason ?? null, statusNote: r.status_note ?? null, totalAmount: num(r.total_amount), courierPartner: r.courier_partner ?? null, trackingReference: r.tracking_reference ?? null,
+  hasDiscrepancy: Boolean(r.has_discrepancy), receiptNote: r.receipt_note ?? null, manufacturerName: r.manufacturer_name ?? null, createdAt: r.created_at, acceptedAt: r.accepted_at ?? null,
+  dispatchedAt: r.dispatched_at ?? null, receivedAt: r.received_at ?? null, deliveredAt: r.delivered_at ?? null,
+  items: (r.new_shop_request_items ?? []).map((i: any) => ({ id: i.id, listingId: i.listing_id, productName: i.product_name, batchCode: i.batch_code, packetGrams: num(i.packet_grams), packetsRequested: num(i.packets_requested), packetsApproved: num(i.packets_approved), suggestedPackets: i.suggested_packets == null ? null : num(i.suggested_packets), packetsDispatched: i.packets_dispatched == null ? null : num(i.packets_dispatched), packetsReceived: i.packets_received == null ? null : num(i.packets_received), pricePerKg: num(i.price_per_kg), lineAmount: num(i.line_amount), itemStatus: i.item_status, receiptNote: i.receipt_note ?? null })),
 });
 /** RLS limits this to requests addressed to the signed-in manufacturer (or the signed-in shop owner's own requests). */
 export const fetchShopRequests = async (): Promise<ShopRequest[]> => {
@@ -133,28 +139,92 @@ export const fetchShopRequests = async (): Promise<ShopRequest[]> => {
   if (error) throw new MfgRpcError(error.message, error.code);
   return (data ?? []).map(mapRequest);
 };
-export const reviewShopRequest = (id: string, decision: 'APPROVE' | 'REJECT' | 'CANCEL', reason?: string, adjustments?: Record<string, number>) =>
+export const fetchShopRequest = async (id: string): Promise<ShopRequest | null> => {
+  const { data, error } = await client().from('new_shop_requests').select('*, new_shop_request_items(*)').eq('id', id).maybeSingle();
+  if (error) throw new MfgRpcError(error.message, error.code);
+  return data ? mapRequest(data) : null;
+};
+export type ShopReviewDecision = 'ACCEPT' | 'REVISE' | 'APPROVE' | 'REJECT' | 'CANCEL';
+/** Manufacturer decision. `adjustments` maps request-item id -> packets (approved quantity for APPROVE, suggested quantity for REVISE). */
+export const reviewShopRequest = (id: string, decision: ShopReviewDecision, reason?: string, adjustments?: Record<string, number>) =>
   rpc<any>('new_mfg_shop_request_review', { p_request_id: id, p_decision: decision, p_reason: reason ?? null, p_adjustments: adjustments ?? null });
-export const advanceShopRequest = (id: string, to: 'PREPARING' | 'DISPATCHED' | 'DELIVERED', payload: { courierPartner?: string; trackingReference?: string } = {}) =>
+/** Manufacturer fulfilment step. Delivery is confirmed by the shop owner, never by the manufacturer. `dispatched` maps item id -> packets actually sent (partial fulfilment). */
+export const advanceShopRequest = (id: string, to: 'PREPARING' | 'DISPATCHED', payload: { courierPartner?: string; trackingReference?: string; dispatched?: Record<string, number> } = {}) =>
   rpc<any>('new_mfg_shop_request_advance', { p_request_id: id, p_to: to, p_payload: payload });
 
+export interface ShopRequestEvent { id: string; fromStatus: string | null; toStatus: string; actorRole: string; note: string | null; createdAt: string }
+export const fetchShopRequestEvents = async (requestId: string): Promise<ShopRequestEvent[]> => {
+  const { data, error } = await client().from('new_shop_request_events').select('*').eq('request_id', requestId).order('created_at', { ascending: true });
+  if (error) throw new MfgRpcError(error.message, error.code);
+  return (data ?? []).map((e: any) => ({ id: e.id, fromStatus: e.from_status ?? null, toStatus: e.to_status, actorRole: e.actor_role ?? '', note: e.note ?? null, createdAt: e.created_at }));
+};
+
 // ---------- Shop owner side ----------
-export interface ShopProfile { id: string; shopName: string; shopNumber: string; ownerName: string; phone: string; address: string; city: string; state: string | null; pincode: string | null; gstNumber: string | null; status: string }
+export interface ShopProfile { id: string; shopOwnerCode: string; shopName: string; shopNumber: string; ownerName: string; phone: string; address: string; city: string; state: string | null; pincode: string | null; gstNumber: string | null; shopType: string | null; locationText: string | null; contactEmail: string | null; alternateContact: string | null; status: string }
 export const fetchMyShopProfile = async (): Promise<ShopProfile | null> => {
   const { data, error } = await client().from('new_shop_owner_profiles').select('*').maybeSingle();
   if (error) throw new MfgRpcError(error.message, error.code);
   if (!data) return null;
-  return { id: data.id, shopName: data.shop_name, shopNumber: data.shop_number, ownerName: data.owner_name, phone: data.phone, address: data.address, city: data.city, state: data.state, pincode: data.pincode, gstNumber: data.gst_number, status: data.status };
+  return { id: data.id, shopOwnerCode: data.shop_owner_code, shopName: data.shop_name, shopNumber: data.shop_number, ownerName: data.owner_name, phone: data.phone, address: data.address, city: data.city, state: data.state, pincode: data.pincode, gstNumber: data.gst_number, shopType: data.shop_type ?? null, locationText: data.location_text ?? null, contactEmail: data.contact_email ?? null, alternateContact: data.alternate_contact ?? null, status: data.status };
 };
-export interface ShopProfileInput { shopName: string; shopNumber: string; ownerName: string; phone: string; address: string; city: string; state?: string; pincode?: string; gst?: string }
-export const saveShopProfile = (p: ShopProfileInput) => rpc<any>('new_shop_save_profile', { p_shop_name: p.shopName, p_shop_number: p.shopNumber, p_owner_name: p.ownerName, p_phone: p.phone, p_address: p.address, p_city: p.city, p_state: p.state ?? null, p_pincode: p.pincode ?? null, p_gst: p.gst ?? null });
-export interface BrowseListing { listingId: string; listingNo: string; manufacturerName: string; manufacturerCity: string; productId: string; productName: string; batchCode: string; expiryDate: string; remainingKg: number; pricePerKg: number; image: string | null }
+export interface ShopProfileInput { shopName: string; shopNumber: string; ownerName: string; phone: string; address: string; city: string; pincode: string; shopType: string; state?: string; location?: string; latitude?: number | null; longitude?: number | null; email?: string; alternateContact?: string; gst?: string }
+export const saveShopProfile = (p: ShopProfileInput) => rpc<any>('new_shop_save_profile', {
+  p_shop_name: p.shopName, p_shop_number: p.shopNumber, p_owner_name: p.ownerName, p_phone: p.phone, p_address: p.address, p_city: p.city, p_pincode: p.pincode, p_shop_type: p.shopType,
+  p_state: p.state || null, p_location: p.location || null, p_latitude: p.latitude ?? null, p_longitude: p.longitude ?? null, p_email: p.email || null, p_alternate_contact: p.alternateContact || null, p_gst: p.gst || null,
+});
+export interface BrowseListing {
+  listingId: string; listingNo: string; manufacturerUserId: string; manufacturerName: string; manufacturerCity: string; manufacturerState: string | null; productId: string; productName: string; category: string | null; image: string | null; description: string | null;
+  batchCode: string; manufacturedOn: string | null; expiryDate: string; remainingKg: number; pricePerKg: number; allowedPacketGrams: number[]; listedAt: string | null
+}
 export const browseShopListings = async (): Promise<BrowseListing[]> => {
   const rows = await rpc<any[]>('new_shop_browse_listings');
-  return (rows ?? []).map((r) => ({ listingId: r.listing_id, listingNo: r.listing_no, manufacturerName: r.manufacturer_name, manufacturerCity: r.manufacturer_city, productId: r.product_id, productName: r.product_name, batchCode: r.batch_code, expiryDate: r.expiry_date, remainingKg: num(r.remaining_kg), pricePerKg: num(r.price_per_kg), image: r.image ?? null }));
+  return (rows ?? []).map((r) => ({
+    listingId: r.listing_id, listingNo: r.listing_no, manufacturerUserId: r.manufacturer_user_id, manufacturerName: r.manufacturer_name, manufacturerCity: r.manufacturer_city, manufacturerState: r.manufacturer_state ?? null,
+    productId: r.product_id, productName: r.product_name, category: r.category ?? null, image: r.image ?? null, description: r.description ?? null, batchCode: r.batch_code, manufacturedOn: r.manufactured_on ?? null,
+    expiryDate: r.expiry_date, remainingKg: num(r.remaining_kg), pricePerKg: num(r.price_per_kg), allowedPacketGrams: Array.isArray(r.allowed_packet_grams) ? r.allowed_packet_grams.map(Number) : [], listedAt: r.listed_at ?? null,
+  }));
 };
-export const submitShopRequest = (items: Array<{ listingId: string; packetGrams: number; packets: number }>, deliveryAddress?: string, notes = '') => rpc<any>('new_shop_submit_request', { p_items: items, p_delivery_address: deliveryAddress ?? null, p_notes: notes });
-export const cancelShopRequest = (id: string) => rpc<void>('new_shop_cancel_request', { p_request_id: id });
+export const submitShopRequest = (items: Array<{ listingId: string; packetGrams: number; packets: number }>, deliveryAddress?: string, notes = '', idempotencyKey?: string) =>
+  rpc<any>('new_shop_submit_request', { p_items: items, p_delivery_address: deliveryAddress ?? null, p_notes: notes, p_idempotency_key: idempotencyKey ?? null });
+export const cancelShopRequest = (id: string, reason?: string) => rpc<any>('new_shop_cancel_request', { p_request_id: id, p_reason: reason ?? null });
+export const respondShopRevision = (id: string, accept: boolean, note?: string) => rpc<any>('new_shop_respond_revision', { p_request_id: id, p_accept: accept, p_note: note ?? null });
+export const confirmShopReceipt = (id: string, items: Array<{ itemId: string; packetsReceived: number; note?: string }>, note?: string) => rpc<any>('new_shop_confirm_receipt', { p_request_id: id, p_items: items, p_note: note ?? null });
+
+export interface ShopStockLine { id: string; requestId: string; manufacturerName: string; productId: string; productName: string; batchCode: string; expiryDate: string | null; packetGrams: number; pricePerKg: number; receivedPackets: number; soldPackets: number; writtenOffPackets: number; availablePackets: number; receivedAt: string }
+export const fetchShopInventory = async (): Promise<ShopStockLine[]> => {
+  const { data, error } = await client().from('new_shop_inventory').select('*').order('created_at', { ascending: false }).limit(500);
+  if (error) throw new MfgRpcError(error.message, error.code);
+  return (data ?? []).map((r: any) => ({ id: r.id, requestId: r.request_id, manufacturerName: r.manufacturer_name, productId: r.product_id, productName: r.product_name, batchCode: r.batch_code, expiryDate: r.expiry_date ?? null, packetGrams: num(r.packet_grams), pricePerKg: num(r.price_per_kg), receivedPackets: num(r.received_packets), soldPackets: num(r.sold_packets), writtenOffPackets: num(r.written_off_packets), availablePackets: num(r.available_packets), receivedAt: r.created_at }));
+};
+export interface ShopStockLedgerRow { id: string; inventoryId: string; entryType: string; packets: number; kg: number; note: string | null; createdAt: string }
+export const fetchShopStockLedger = async (inventoryId?: string): Promise<ShopStockLedgerRow[]> => {
+  let q = client().from('new_shop_inventory_ledger').select('*').order('created_at', { ascending: false }).limit(500);
+  if (inventoryId) q = q.eq('inventory_id', inventoryId);
+  const { data, error } = await q;
+  if (error) throw new MfgRpcError(error.message, error.code);
+  return (data ?? []).map((r: any) => ({ id: r.id, inventoryId: r.inventory_id, entryType: r.entry_type, packets: num(r.packets), kg: num(r.kg), note: r.note ?? null, createdAt: r.created_at }));
+};
+export const recordShopStockMovement = (inventoryId: string, type: 'SOLD' | 'WRITTEN_OFF', packets: number, note?: string) =>
+  rpc<any>('new_shop_record_stock_movement', { p_inventory_id: inventoryId, p_type: type, p_packets: packets, p_note: note ?? null });
+
+export interface ShopHomeOverview {
+  shop: { shopName: string; shopNumber: string; shopOwnerCode: string; ownerName: string; city: string } | null;
+  market: { listings: number; kg: number; manufacturers: number };
+  requests: { total: number; pending: number; approved: number; inTransit: number; fulfilled: number; closed: number };
+  stock: { lines: number; packets: number; kg: number; receivedKg: number; soldKg: number };
+  recent: Array<{ at: string; status: string; requestNo: string; note: string | null }>;
+}
+export const fetchShopHomeOverview = async (): Promise<ShopHomeOverview> => {
+  const r = await rpc<any>('new_shop_home_overview');
+  const o = r ?? {};
+  return {
+    shop: o.shop ? { shopName: o.shop.shopName ?? o.shop.shop_name ?? '', shopNumber: o.shop.shopNumber ?? o.shop.shop_number ?? '', shopOwnerCode: o.shop.shopOwnerCode ?? o.shop.shop_owner_code ?? '', ownerName: o.shop.ownerName ?? o.shop.owner_name ?? '', city: o.shop.city ?? '' } : null,
+    market: { listings: num(o.market?.listings), kg: num(o.market?.kg), manufacturers: num(o.market?.manufacturers) },
+    requests: { total: num(o.requests?.total), pending: num(o.requests?.pending), approved: num(o.requests?.approved), inTransit: num(o.requests?.inTransit), fulfilled: num(o.requests?.fulfilled), closed: num(o.requests?.closed) },
+    stock: { lines: num(o.stock?.lines), packets: num(o.stock?.packets), kg: num(o.stock?.kg), receivedKg: num(o.stock?.receivedKg), soldKg: num(o.stock?.soldKg) },
+    recent: Array.isArray(o.recent) ? o.recent.map((e: any) => ({ at: e.at ?? e.created_at, status: e.status ?? e.to_status, requestNo: e.requestNo ?? e.request_no ?? '', note: e.note ?? null })) : [],
+  };
+};
 
 // ---------- Combo offers (Customer Home) ----------
 export interface ComboOffer { id: string; title: string; description: string; sizeLabel: string; originalPrice: number; offerPrice: number; isActive: boolean; items: Array<{ productId: string; quantity: number }> }
@@ -226,3 +296,17 @@ export async function fetchQuotationVersions(quotationId: string): Promise<Quota
 export async function requestQuotationRevision(quotationId: string, note: string): Promise<void> {
   await rpc('new_quotation_request_revision', { p_quotation_id: quotationId, p_note: note });
 }
+
+// ---------- Shop owner notifications (rows are written by the database; RLS shows only the signed-in user's own) ----------
+export interface ShopNotification { id: string; title: string; body: string; route: string | null; unread: boolean; createdAt: string; type: string | null }
+export const fetchShopNotifications = async (): Promise<ShopNotification[]> => {
+  const { data, error } = await client().from('notifications').select('id,title,body,target_route,unread,created_at,notification_type').eq('role', 'shop_owner').order('created_at', { ascending: false }).limit(100);
+  if (error) throw new MfgRpcError(error.message, error.code);
+  return (data ?? []).map((n: any) => ({ id: n.id, title: n.title, body: n.body ?? '', route: n.target_route ?? null, unread: Boolean(n.unread), createdAt: n.created_at, type: n.notification_type ?? null }));
+};
+export const markShopNotificationRead = async (id?: string): Promise<void> => {
+  let q = client().from('notifications').update({ unread: false }).eq('role', 'shop_owner');
+  q = id ? q.eq('id', id) : q.eq('unread', true);
+  const { error } = await q;
+  if (error) throw new MfgRpcError(error.message, error.code);
+};

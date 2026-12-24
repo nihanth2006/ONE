@@ -53,6 +53,7 @@ export function useRootBackProtection(roleDisplayName: string) {
       if (
         normalized.startsWith('/customer') ||
         normalized.startsWith('/supplier') ||
+        normalized.startsWith('/shop-owner') ||
         (normalized.startsWith('/manufacturer') && !normalized.startsWith('/manufacturer/admin-approvals'))
       ) {
         return false;
@@ -75,7 +76,7 @@ export function useRootBackProtection(roleDisplayName: string) {
  * 2. On Android, ensures pressing Back within secondary tabs returns to the role's Home tab instead of logging out or looping to Login.
  * 3. Preserves normal stack Back navigation on all nested screens (Orders, Returns, Profile details, etc.).
  */
-export function useProtectedRoleGuard(role: 'customer' | 'supplier' | 'manufacturer') {
+export function useProtectedRoleGuard(role: 'customer' | 'supplier' | 'manufacturer' | 'shop_owner') {
   const router = useRouter();
   const pathname = usePathname();
   const hasHydratedStore = useAppStore((s) => s._hasHydrated);
@@ -154,6 +155,8 @@ export function useProtectedRoleGuard(role: 'customer' | 'supplier' | 'manufactu
           ? 'Customer'
           : role === 'supplier'
           ? 'Supplier'
+          : role === 'shop_owner'
+          ? 'Shop Owner'
           : 'Manufacturer';
       showToast(
         `You are on the ${roleTitle} home screen. Use Sign Out in Profile to switch accounts.`

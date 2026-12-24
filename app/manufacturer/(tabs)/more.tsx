@@ -53,7 +53,7 @@ export default function ManufacturerMoreScreen() {
   ];
   const shopItems: MoreMenuItem[] = [
     { icon: 'cube-outline', title: 'Outlet Stock Management', sub: 'List quality-approved, unexpired, unreserved stock for shop owners', route: '/manufacturer/newShopOutletStock', testID: 'more-outlet-stock-btn' },
-    { icon: 'storefront-outline', title: 'Shop Owner Requests', sub: 'Approve, adjust, reject with reason, prepare, dispatch and deliver', route: '/manufacturer/newShopRequests', testID: 'more-shop-requests-btn' },
+    { icon: 'storefront-outline', title: 'Pickle Outlet Sales', sub: 'Shop owner requests: accept, revise, approve, reject, prepare and dispatch', route: '/manufacturer/newShopRequests', testID: 'more-shop-requests-btn' },
     { icon: 'swap-horizontal-outline', title: 'Packet Conversion Calculator', sub: 'Turn kilograms into 10 g to 1 kg packets without over-allocating', route: '/manufacturer/newPacketCalculator', testID: 'more-packet-calc-btn' },
     { icon: 'receipt-outline', title: 'Outlet Sales History', sub: 'Shop-owner sales with batch traceability', route: '/manufacturer/newOutletSalesHistory', testID: 'more-outlet-sales-btn' },
   ];
@@ -136,7 +136,7 @@ export default function ManufacturerMoreScreen() {
         <Text style={styles.sectionTitle}>SUPPLIER</Text>
         {renderGroup(supplierItems)}
 
-        <Text style={styles.sectionTitle}>SHOP OWNER</Text>
+        <Text style={styles.sectionTitle}>BUSINESS MANAGEMENT · PICKLE OUTLET SALES</Text>
         {renderGroup(shopItems)}
 
         <Text style={styles.sectionTitle}>MY BUSINESS & ACCOUNT</Text>

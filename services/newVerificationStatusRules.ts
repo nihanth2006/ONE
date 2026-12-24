@@ -191,7 +191,7 @@ function pathMatches(pathname: string, allowed: string[]): boolean {
 }
 
 export interface SectionAccessInput {
-  section: 'customer' | 'supplier' | 'manufacturer';
+  section: 'customer' | 'supplier' | 'manufacturer' | 'shop_owner';
   pathname: string;
   isAuthenticated: boolean;
   roles: string[];
@@ -213,6 +213,7 @@ export function homeRouteForRoles(input: Pick<SectionAccessInput, 'roles' | 'isA
   if (input.roles.includes('supplier')) {
     return isApprovedVerificationStatus(input.supplierStatus) ? '/supplier/(tabs)' : SUPPLIER_VERIFICATION_ROUTE;
   }
+  if (input.roles.includes('shop_owner')) return '/shop-owner/(tabs)';
   return '/customer/(tabs)';
 }
 
@@ -231,6 +232,10 @@ export function resolveSectionAccess(input: SectionAccessInput): SectionAccessDe
         ? { allowed: true }
         : { allowed: false, redirectTo: SUPPLIER_VERIFICATION_ROUTE };
     }
+
+    case 'shop_owner':
+      // Shop Owners get their own section; only a shop_owner role (or an administrator) may open it.
+      return input.isAdmin || input.roles.includes('shop_owner') ? { allowed: true } : { allowed: false, redirectTo: home };
 
     case 'manufacturer': {
       if (input.isAdmin) return { allowed: true };

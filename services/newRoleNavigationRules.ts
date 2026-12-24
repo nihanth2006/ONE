@@ -59,11 +59,10 @@ const MANUFACTURER: RoleNavDef[] = [
 
 const SHOP_OWNER: RoleNavDef[] = [
   { key: "home", label: "Home", icon: "home-outline", activeIcon: "home", href: "/shop-owner/(tabs)", match: exact("/shop-owner") },
-  { key: "requests", label: "Requests", icon: "notifications-outline", activeIcon: "notifications", href: "/shop-owner/(tabs)/newIncomingRequests", match: under("/shop-owner/newIncomingRequests"), badge: "shopPendingRequests" },
-  { key: "request-pickles", label: "Request pickles", icon: "add-circle-outline", activeIcon: "add-circle", href: "/shop-owner/(tabs)/newRequestPickles", match: under("/shop-owner/newRequestPickles") },
-  { key: "bills", label: "Bills", icon: "receipt-outline", activeIcon: "receipt", href: "/shop-owner/(tabs)/newPurchaseBills", match: under("/shop-owner/newPurchaseBills") },
-  { key: "orders", label: "Orders", icon: "cart-outline", activeIcon: "cart", href: "/shop-owner/(tabs)/newMyOrders", match: under("/shop-owner/newMyOrders") },
-  { key: "shop", label: "My shop", icon: "storefront-outline", activeIcon: "storefront", href: "/shop-owner/(tabs)/newMyShop", match: under("/shop-owner/newMyShop") },
+  { key: "marketplace", label: "Marketplace", icon: "storefront-outline", activeIcon: "storefront", href: "/shop-owner/(tabs)/newShopMarketplace", match: under("/shop-owner/newShopMarketplace", "/shop-owner/newShopPickleDetails", "/shop-owner/newRequestPickles") },
+  { key: "requests", label: "My Requests", icon: "document-text-outline", activeIcon: "document-text", href: "/shop-owner/(tabs)/newShopMyRequests", match: under("/shop-owner/newShopMyRequests", "/shop-owner/newShopRequestDetails", "/shop-owner/newShopReceiveStock", "/shop-owner/newIncomingRequests", "/shop-owner/newMyOrders"), badge: "shopPendingRequests" },
+  { key: "stock", label: "My Stock", icon: "cube-outline", activeIcon: "cube", href: "/shop-owner/(tabs)/newShopStock", match: under("/shop-owner/newShopStock", "/shop-owner/newShopDeliveryHistory", "/shop-owner/newPurchaseBills") },
+  { key: "more", label: "More", icon: "menu-outline", activeIcon: "menu", href: "/shop-owner/(tabs)/newShopMore", match: under("/shop-owner/newShopMore", "/shop-owner/newMyShop", "/shop-owner/newShopNotifications", "/shop-owner/newShopSettings", "/shop-owner/newShopHelp") },
 ];
 
 /** Screens that are full-screen flows or have a bottom composer, where the floating button would get in the way. */

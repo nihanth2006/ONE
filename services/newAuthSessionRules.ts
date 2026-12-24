@@ -132,7 +132,7 @@ export function isHardAuthSessionError(error: unknown): boolean {
  */
 export function resolveRoleBackAction(input: {
   pathname: string;
-  role: 'customer' | 'supplier' | 'manufacturer';
+  role: 'customer' | 'supplier' | 'manufacturer' | 'shop_owner';
   canGoBack: boolean;
 }): { action: 'go_back' | 'go_home_tab' | 'stay_on_root'; homeRoute: string } {
   const path = (input.pathname || '').replace(/\/+$/, '');
@@ -141,15 +141,28 @@ export function resolveRoleBackAction(input: {
       ? '/customer/(tabs)'
       : input.role === 'supplier'
       ? '/supplier/(tabs)'
+      : input.role === 'shop_owner'
+      ? '/shop-owner/(tabs)'
       : '/manufacturer/(tabs)';
 
-  const rootTabAliases: Record<'customer' | 'supplier' | 'manufacturer', string[]> = {
+  const rootTabAliases: Record<'customer' | 'supplier' | 'manufacturer' | 'shop_owner', string[]> = {
+    shop_owner: ['/shop-owner', '/shop-owner/(tabs)', '/shop-owner/(tabs)/index'],
     customer: ['/customer', '/customer/(tabs)', '/customer/(tabs)/index'],
     supplier: ['/supplier', '/supplier/(tabs)', '/supplier/(tabs)/index'],
     manufacturer: ['/manufacturer', '/manufacturer/(tabs)', '/manufacturer/(tabs)/index'],
   };
 
-  const secondaryTabPaths: Record<'customer' | 'supplier' | 'manufacturer', string[]> = {
+  const secondaryTabPaths: Record<'customer' | 'supplier' | 'manufacturer' | 'shop_owner', string[]> = {
+    shop_owner: [
+      '/shop-owner/(tabs)/newShopMarketplace',
+      '/shop-owner/(tabs)/newShopMyRequests',
+      '/shop-owner/(tabs)/newShopStock',
+      '/shop-owner/(tabs)/newShopMore',
+      '/shop-owner/newShopMarketplace',
+      '/shop-owner/newShopMyRequests',
+      '/shop-owner/newShopStock',
+      '/shop-owner/newShopMore',
+    ],
     customer: [
       '/customer/(tabs)/explore',
       '/customer/(tabs)/taste',

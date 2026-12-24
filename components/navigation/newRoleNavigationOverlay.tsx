@@ -6,6 +6,7 @@ import { useAppStore } from "@/store/useAppStore";
 import { newBusinessChatService } from "@/services/newBusinessChatService";
 import { newSupplierOpsService } from "@/services/newSupplierOpsService";
 import { classifySupplierOrder } from "@/services/newSupplierOpsRules";
+import { fetchShopRequests } from "@/services/newMfgRedesignService";
 
 interface Props {
   role: NavRole;
@@ -40,8 +41,22 @@ function useLiveBadges(role: NavRole) {
       clearInterval(t);
     };
   }, [role]);
-  const outletRequests = useAppStore((s) => s.outletRequests || []);
-  const shopPending = outletRequests.filter((r: any) => r.status === "NEW" || r.status === "REVISED_OFFER_SENT").length;
+  // Shop owner badge: requests that need the shop owner's action (revision to answer, or stock to confirm). Read live from the database.
+  const [shopPending, setShopPending] = useState(0);
+  useEffect(() => {
+    if (role !== "shop_owner") return;
+    let alive = true;
+    const load = () =>
+      fetchShopRequests()
+        .then((rows) => alive && setShopPending(rows.filter((r) => r.status === "REVISION_REQUESTED" || r.status === "DISPATCHED").length))
+        .catch(() => {});
+    void load();
+    const t = setInterval(load, 30000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, [role]);
   return { unreadChats, supplierNewOrders: supplierNew, shopPendingRequests: shopPending } as const;
 }
 
