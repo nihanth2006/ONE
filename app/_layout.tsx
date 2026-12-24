@@ -20,6 +20,7 @@ import {
 } from '@expo-google-fonts/dm-serif-display';
 import { BrandPalette, Colors, injectNewGlassStyles } from '@/constants/theme';
 import { ToastBanner } from '@/components/common/ToastBanner';
+import NewOfflineOverlay from '@/components/common/newOfflineOverlay';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { loadSavedLanguage } from '@/lib/i18n';
 import '@/lib/i18n';
@@ -184,6 +185,7 @@ export default function RootLayout() {
           </Stack>
           <NewPreLoginBulbOverlay />
           <ToastBanner />
+          <NewOfflineOverlay />
         </View>
         <NewThemeTransitionVeil />
       </SafeAreaProvider>

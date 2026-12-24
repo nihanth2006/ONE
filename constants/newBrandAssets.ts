@@ -40,6 +40,12 @@ export function getBrandJarImage(hint: { id?: string | null; name?: string | nul
   return key ? getBrandJarSource(key) : undefined;
 }
 
+/** Offline-screen character: the crying terracotta pickle jar (728 x 661, opaque). */
+export const OfflineJarAspect = 728 / 661;
+export function getOfflineJarSource(): ImageSourcePropType {
+  return require("../assets/newbrand/newOfflineCryingPickleJar.webp");
+}
+
 /** The real printed label of each original jar (cropped from the uploaded photograph, never redrawn). */
 export function getBrandLabelSource(key: BrandJarKey): ImageSourcePropType {
   switch (key) {
