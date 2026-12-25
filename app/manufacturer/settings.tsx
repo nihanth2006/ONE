@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, View } from '@/theme/newThemedReactNative';
 import { Burgundy, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
 import { BurgundyCanvas } from '@/components/common/BurgundyCanvas';
 import { FrostedBackdrop } from '@/components/common/FrostedBackdrop';

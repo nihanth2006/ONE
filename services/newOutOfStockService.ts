@@ -26,6 +26,7 @@ export interface LiveStockProductSummary {
   saleableFinishedJars: number;
   subscriberCount: number;
   availabilityUpdatedAt?: string | null;
+  sizeStockMap?: Record<string, number>;
 }
 
 export interface CustomerStockSubscription {
@@ -42,7 +43,22 @@ export interface CustomerStockSubscription {
   productIsAvailable: boolean;
 }
 
+export interface LiveSizesAndStock { id: string; price: number; sizes: { label: string; grams: number; price: number }[]; sizeStockMap: Record<string, number> }
+
 export const newOutOfStockService = {
+  /** Live per-size prices and per-size jars for the given products (read straight from customer_products). */
+  async fetchLiveSizesAndStock(productIds: string[]): Promise<LiveSizesAndStock[]> {
+    if (!isSupabaseConfigured() || !supabase || productIds.length === 0) return [];
+    const { data, error } = await supabase.from('customer_products').select('id, price, sizes, size_stock').in('id', productIds);
+    if (error || !Array.isArray(data)) return [];
+    return data.map((row: any) => ({
+      id: String(row.id),
+      price: Number(row.price || 0),
+      sizes: Array.isArray(row.sizes) ? row.sizes.map((z: any) => ({ label: String(z.label), grams: Number(z.grams || 0), price: Number(z.price || 0) })) : [],
+      sizeStockMap: row.size_stock && typeof row.size_stock === 'object' ? row.size_stock : {},
+    }));
+  },
+
   /** Live products with REAL saleable jars (QC-approved, unexpired) from the finished-stock ledger. */
   async fetchLiveProducts(): Promise<{ ok: boolean; products: LiveStockProductSummary[]; error?: string }> {
     if (!isSupabaseConfigured() || !supabase) return { ok: false, products: [], error: 'Backend not configured.' };
@@ -352,6 +368,7 @@ export const newOutOfStockService = {
               name: p.name,
               isAvailable: p.isAvailable,
               manualOutOfStock: p.manualOutOfStock,
+              sizeStockMap: p.sizeStock ?? p.sizeStockMap,
               activeBatchStockJars: p.hasTrackedFinishedLots ? p.saleableFinishedJars : undefined,
             })),
             resolveComboProductIds
@@ -370,7 +387,7 @@ export const newOutOfStockService = {
         }
         const { data: liveRows, error } = await supabase
           .from('customer_products')
-          .select('id, name, subtitle, category, price, weight_label, image, is_available, manual_out_of_stock')
+          .select('id, name, subtitle, category, price, weight_label, image, is_available, manual_out_of_stock, size_stock')
           .in('id', Array.from(idsToFetch));
         if (!error && Array.isArray(liveRows) && liveRows.length > 0) {
           const liveProducts: LiveStockProductSummary[] = liveRows.map((row: any) => ({
@@ -390,6 +407,7 @@ export const newOutOfStockService = {
             hasTrackedFinishedLots: false,
             saleableFinishedJars: 0,
             subscriberCount: 0,
+            sizeStockMap: row.size_stock && typeof row.size_stock === 'object' ? row.size_stock : {},
           }));
           return {
             validation: validateCartAvailability(
@@ -404,6 +422,7 @@ export const newOutOfStockService = {
                 name: p.name,
                 isAvailable: p.isAvailable,
                 manualOutOfStock: p.manualOutOfStock,
+                sizeStockMap: p.sizeStockMap,
               })),
               resolveComboProductIds
             ),

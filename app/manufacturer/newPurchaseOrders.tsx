@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 224, 190, 0.15)',
+    borderTopColor: 'rgba(191, 227, 178, 0.15)',
     paddingTop: 10,
     marginTop: 4,
   },

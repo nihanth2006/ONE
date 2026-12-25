@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -65,7 +65,7 @@ export function BottomTabBar({
           <Ionicons
             name={isFocused ? cfg.activeIcon : cfg.icon}
             size={19}
-            color={isFocused ? CustomerRoyalPalette.royalForest : CustomerRoyalPalette.warmCream}
+            color={isFocused ? '#075B25' : '#4F6A57'}
           />
           {typeof cfg.badgeCount === 'number' && cfg.badgeCount > 0 && (
             <View style={styles.badge}>
@@ -79,6 +79,7 @@ export function BottomTabBar({
         >
           {label}
         </Text>
+        {isFocused && <View style={styles.activeBar} />}
       </Pressable>
     );
   };
@@ -117,9 +118,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     borderRadius: 34,
-    borderWidth: 2,
-    borderColor: CustomerRoyalPalette.goldBorder,
-    backgroundColor: CustomerRoyalPalette.royalForest,
+    borderWidth: 1,
+    borderColor: '#D5EBCB',
+    backgroundColor: 'rgba(255, 255, 255, 0.90)',
     paddingVertical: 6,
     paddingHorizontal: 8,
     justifyContent: 'space-between',
@@ -129,13 +130,14 @@ const styles = StyleSheet.create({
     position: 'relative',
     ...Platform.select({
       web: {
-        boxShadow:
-          '0 10px 28px rgba(0, 40, 20, 0.38), 0 0 12px rgba(212, 166, 42, 0.28), inset 0 1px 1px rgba(255, 217, 90, 0.45)',
+        backdropFilter: 'blur(18px)',
+        WebkitBackdropFilter: 'blur(18px)',
+        boxShadow: '0 10px 30px rgba(7, 91, 37, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
       } as any,
       default: {
-        shadowColor: '#002814',
+        shadowColor: '#173B22',
         shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.38,
+        shadowOpacity: 0.12,
         shadowRadius: 16,
         elevation: 10,
       },
@@ -154,22 +156,15 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   tabBtnActive: {
-    backgroundColor: CustomerRoyalPalette.warmCream,
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: CustomerRoyalPalette.brightGold,
+    borderColor: '#BFE3B2',
     ...Platform.select({
-      web: {
-        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.18)',
-      } as any,
-      default: {
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.18,
-        shadowRadius: 6,
-        elevation: 4,
-      },
+      web: { boxShadow: '0 4px 12px rgba(8, 123, 46, 0.18)' } as any,
+      default: { shadowColor: '#087B2E', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 3 },
     }),
   },
+  activeBar: { marginTop: 2, width: 18, height: 2.5, borderRadius: 2, backgroundColor: '#087B2E' },
   tabPressed: {
     transform: [{ scale: 0.96 }],
   },
@@ -185,9 +180,9 @@ const styles = StyleSheet.create({
     minWidth: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: CustomerRoyalPalette.brightGold,
+    backgroundColor: '#087B2E',
     borderWidth: 1.5,
-    borderColor: CustomerRoyalPalette.royalForest,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,
@@ -195,16 +190,16 @@ const styles = StyleSheet.create({
   badgeText: {
     fontFamily: Fonts.sansBold,
     fontSize: 8,
-    color: CustomerRoyalPalette.darkText,
+    color: '#FFFFFF',
   },
   label: {
     fontFamily: Fonts.sansMedium,
     fontSize: 10.5,
-    color: CustomerRoyalPalette.warmCream,
+    color: '#4F6A57',
     marginTop: 2,
   },
   labelActive: {
-    color: CustomerRoyalPalette.royalForest,
+    color: '#075B25',
     fontFamily: Fonts.sansBold,
   },
 });

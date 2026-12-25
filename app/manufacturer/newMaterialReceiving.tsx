@@ -8,7 +8,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BrandPalette, Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -17,10 +17,6 @@ import { FrostedBackdrop } from '@/components/common/FrostedBackdrop';
 import { TopBar } from '@/components/common/TopBar';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/common/Button';
-import {
-  NewWorkflowStepFooter,
-  NewWorkflowStepTopBanner,
-} from '@/components/manufacturer/newWorkflowStepChrome';
 import { useAppStore } from '@/store/useAppStore';
 import {
   newPhase1InventoryService,
@@ -28,6 +24,9 @@ import {
 } from '@/services/newPhase1InventoryService';
 import { newPurchaseOrderWorkflow } from '@/services/newPurchaseOrderWorkflow';
 import { buildReceiptIdempotencyKey } from '@/services/newProcurementChainRules';
+import { useDeliveryRealtime } from '@/services/newDeliveryRealtime';
+import { SHIPMENT_STAGE_LABEL } from '@/services/newSupplierOpsRules';
+import { supabase } from '@/lib/supabase';
 
 export default function NewMaterialReceivingScreen() {
   const router = useRouter();
@@ -41,14 +40,15 @@ export default function NewMaterialReceivingScreen() {
   const [receivedQty, setReceivedQty] = useState<string>('');
   const [acceptedQty, setAcceptedQty] = useState<string>('');
   const [rejectedQty, setRejectedQty] = useState<string>('0');
+  const [damagedQty, setDamagedQty] = useState<string>('0');
+  const [receiptDate, setReceiptDate] = useState<string>('');
   const [rejectionReason, setRejectionReason] = useState<string>('');
-  const [storageLoc, setStorageLoc] = useState<string>('Jeedimetla Dry Store · Godown 1');
-  const [supplierLot, setSupplierLot] = useState<string>('LOT-2026-X');
-  const [expiryDate, setExpiryDate] = useState<string>('2027-06-30');
+  const [storageLoc, setStorageLoc] = useState<string>('');
+  const [supplierLot, setSupplierLot] = useState<string>('');
+  const [expiryDate, setExpiryDate] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
   const [attemptNonce, setAttemptNonce] = useState<string>(() => `rcpt-${Date.now()}`);
-  const [workflowTick, setWorkflowTick] = useState(0);
 
   const loadQueue = useCallback(
     async (preferredId?: string, opts?: { silent?: boolean }) => {
@@ -104,12 +104,32 @@ export default function NewMaterialReceivingScreen() {
 
   const activePo = orders.find((o) => o.id === selectedPoId);
 
+  // Live supplier delivery stage per PO. Realtime refreshes the queue and this map WITHOUT touching what the user is typing.
+  const [shipByPo, setShipByPo] = useState<Record<string, any>>({});
+  const [uid, setUid] = useState<string | null>(null);
+  useEffect(() => { void supabase?.auth.getUser().then(({ data }) => setUid(data.user?.id ?? null)); }, []);
+  const refreshLive = useCallback(async () => {
+    if (!supabase) return;
+    const [list, sh] = await Promise.all([
+      newPhase1InventoryService.getReceivingQueue(),
+      supabase.from('new_shipments').select('purchase_order_id, stage, delivered_quantity, unit').order('created_at', { ascending: true }),
+    ]);
+    setOrders(list);
+    const map: Record<string, any> = {};
+    for (const s of sh.data ?? []) map[(s as any).purchase_order_id] = s;
+    setShipByPo(map);
+  }, []);
+  useDeliveryRealtime(uid, null, () => { void refreshLive(); });
+  useEffect(() => { void refreshLive(); }, [refreshLive]);
+  const activeShip = activePo ? shipByPo[activePo.id] : null;
+
   const selectOrder = (order: ReceivingQueueOrder) => {
     setSelectedPoId(order.id);
     const pending = order.remainingPendingQuantity > 0 ? order.remainingPendingQuantity : order.quantityKg;
     setReceivedQty(String(pending));
     setAcceptedQty(String(pending));
     setRejectedQty('0');
+    setDamagedQty('0');
     setRejectionReason('');
     if (order.storageLocation) setStorageLoc(order.storageLocation);
     setAttemptNonce(`rcpt-${Date.now()}`);
@@ -132,7 +152,19 @@ export default function NewMaterialReceivingScreen() {
     const rec = Number(receivedQty);
     const acc = Number(val);
     if (Number.isFinite(rec) && Number.isFinite(acc) && acc >= 0 && acc <= rec) {
-      setRejectedQty(String(Math.max(0, Number((rec - acc).toFixed(3)))));
+      const dam = Number(damagedQty) || 0;
+      setRejectedQty(String(Math.max(0, Number((rec - acc - dam).toFixed(3)))));
+    }
+    setAttemptNonce(`rcpt-${Date.now()}`);
+  };
+
+  const handleDamagedQtyChange = (val: string) => {
+    setDamagedQty(val);
+    const rec = Number(receivedQty);
+    const acc = Number(acceptedQty);
+    const dam = Number(val);
+    if (Number.isFinite(rec) && Number.isFinite(acc) && Number.isFinite(dam) && dam >= 0 && acc + dam <= rec) {
+      setRejectedQty(String(Math.max(0, Number((rec - acc - dam).toFixed(3)))));
     }
     setAttemptNonce(`rcpt-${Date.now()}`);
   };
@@ -148,7 +180,7 @@ export default function NewMaterialReceivingScreen() {
   };
 
   const handleConfirmCreatePo = async () => {
-    if (!activePo?.sourceRequirementId) return;
+    if (!activePo?.sourceRequirementId || actionBusy) return;
     setActionBusy(true);
     const res = await newPurchaseOrderWorkflow.createPurchaseOrderFromRequirement(activePo.sourceRequirementId);
     setActionBusy(false);
@@ -158,8 +190,8 @@ export default function NewMaterialReceivingScreen() {
     }
     showToast(
       res.alreadyExisted
-        ? `Linked to existing Purchase Order #${res.poId}.`
-        : `Purchase Order #${res.poId} created and linked!`
+        ? `This requirement is already linked to Purchase Order ${res.poNumber ?? ''}.`.replace('  ', ' ')
+        : `Purchase Order ${res.poNumber ?? ''} created and linked to this requirement.`.replace('  ', ' ')
     );
     await loadQueue(res.poId);
   };
@@ -190,6 +222,7 @@ export default function NewMaterialReceivingScreen() {
     const rec = Number(receivedQty);
     const acc = Number(acceptedQty);
     const rej = Number(rejectedQty);
+    const dam = Number(damagedQty || 0);
 
     if (Number.isNaN(rec) || rec <= 0) {
       showToast('Enter valid received quantity.');
@@ -201,17 +234,29 @@ export default function NewMaterialReceivingScreen() {
       );
       return;
     }
-    if (Number.isNaN(acc) || acc < 0 || Number.isNaN(rej) || rej < 0) {
-      showToast('Accepted and rejected quantities cannot be negative.');
+    if (Number.isNaN(acc) || acc < 0 || Number.isNaN(rej) || rej < 0 || Number.isNaN(dam) || dam < 0) {
+      showToast('Accepted, rejected and damaged quantities cannot be negative.');
       return;
     }
-    if (Math.abs(acc + rej - rec) > 0.001) {
-      showToast('Accepted quantity + Rejected quantity must equal Received quantity.');
+    if (Math.abs(acc + rej + dam - rec) > 0.001) {
+      showToast('Accepted + Rejected + Damaged must equal the delivered quantity.');
       return;
     }
 
+    if ((rej + dam) > 0 && rejectionReason.trim().length < 3) {
+      showToast('Give a reason for the rejected or damaged quantity.');
+      return;
+    }
+    if (receiptDate && !/^\d{4}-\d{2}-\d{2}$/.test(receiptDate.trim())) {
+      showToast('Receipt date must be YYYY-MM-DD.');
+      return;
+    }
+    if (expiryDate && !/^\d{4}-\d{2}-\d{2}$/.test(expiryDate.trim())) {
+      showToast('Expiry date must be YYYY-MM-DD, or left empty.');
+      return;
+    }
     const derivedStatus: 'Accepted' | 'Partially Accepted' | 'Rejected' =
-      acc === 0 ? 'Rejected' : rej > 0 ? 'Partially Accepted' : 'Accepted';
+      acc === 0 ? 'Rejected' : (rej + dam) > 0 ? 'Partially Accepted' : 'Accepted';
 
     setSubmitting(true);
     let targetPoId = activePo.id;
@@ -230,7 +275,7 @@ export default function NewMaterialReceivingScreen() {
       alreadyReceivedQuantity: activePo.receivedQuantity ?? 0,
       deliveredNowQuantity: rec,
       acceptedNowQuantity: acc,
-      rejectedNowQuantity: rej,
+      rejectedNowQuantity: rej + dam,
       submissionNonce: attemptNonce,
     });
 
@@ -242,6 +287,8 @@ export default function NewMaterialReceivingScreen() {
       receivedQuantity: rec,
       acceptedQuantity: acc,
       rejectedQuantity: rej,
+      damagedQuantity: dam,
+      receiptDate: receiptDate.trim() || undefined,
       unit: activePo.unit || 'kg',
       purchasePrice: activePo.pricePerKg,
       supplierLotNumber: supplierLot,
@@ -264,7 +311,6 @@ export default function NewMaterialReceivingScreen() {
           : `Material receipt recorded! Accepted ${acc} ${activePo.unit} entered Raw Material Inventory.`
       );
       await loadQueue(activePo.id);
-      setWorkflowTick((t) => t + 1);
       if (acc > 0 && rem <= 0) {
         router.replace('/manufacturer/newRawMaterialInventory');
       }
@@ -283,7 +329,7 @@ export default function NewMaterialReceivingScreen() {
 
   return (
     <BurgundyCanvas style={styles.root}>
-      <TopBar title="2. Material Receiving" showBack />
+      <TopBar title="4. Material Receiving" showBack />
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -296,7 +342,6 @@ export default function NewMaterialReceivingScreen() {
           />
         }
       >
-        <NewWorkflowStepTopBanner stepNumber={2} refreshKey={workflowTick} />
         <View style={[styles.heroCard, WebGlassStyle.elevated(24)]}>
           <FrostedBackdrop intensity={28} variant="elevated" highlightOpacity={0.24} />
           <Text style={styles.heroKicker}>PURCHASE ORDER RECEIVING · PHASE 1</Text>
@@ -304,6 +349,12 @@ export default function NewMaterialReceivingScreen() {
           <Text style={styles.heroSub}>
             Only accepted received quantities automatically increase available Raw Material Inventory.
           </Text>
+          {activeShip ? (
+            <Text style={styles.heroSub}>
+              Supplier delivery stage: {SHIPMENT_STAGE_LABEL[activeShip.stage as keyof typeof SHIPMENT_STAGE_LABEL] ?? activeShip.stage}
+              {activeShip.delivered_quantity != null ? ` · supplier reports ${Number(activeShip.delivered_quantity)} ${activeShip.unit} delivered. Enter what you actually received; only the accepted quantity enters stock.` : ''}
+            </Text>
+          ) : null}
           <View style={{ marginTop: 10 }}>
             <Button
               title={activePo?.hasPurchaseOrder ? `Track Live Delivery (${activePo.id})` : 'Open Live Delivery Tracking'}
@@ -434,11 +485,13 @@ export default function NewMaterialReceivingScreen() {
             {!activePo.hasPurchaseOrder && activePo.canConfirmPo ? (
               <View style={styles.actionWrap}>
                 <Text style={styles.label}>
-                  Supplier accepted this requirement. Confirm to generate the linked Purchase Order before dispatch & receiving.
+                  {activePo.receivingStatusLabel === 'Fulfilled by Supplier'
+                    ? 'The supplier has marked this requirement fulfilled, but you have not recorded receiving it yet. Create the linked Purchase Order, then enter what you physically received.'
+                    : 'The supplier has confirmed this requirement. Create the linked Purchase Order to track delivery and receiving.'}
                 </Text>
                 <View style={{ marginTop: 10 }}>
                   <Button
-                    title={actionBusy ? 'Creating Purchase Order...' : 'Confirm & Create Purchase Order'}
+                    title={actionBusy ? 'Creating Purchase Order...' : 'Create Purchase Order'}
                     loading={actionBusy}
                     fullWidth
                     onPress={handleConfirmCreatePo}
@@ -495,7 +548,17 @@ export default function NewMaterialReceivingScreen() {
                   placeholderTextColor={Burgundy.creamMuted}
                 />
 
-                {Number(rejectedQty) > 0 && (
+                <Text style={styles.inputLabel}>Damaged Quantity ({activePo.unit})</Text>
+                <TextInput
+                  style={styles.input}
+                  value={damagedQty}
+                  onChangeText={handleDamagedQtyChange}
+                  keyboardType="numeric"
+                  placeholderTextColor={Burgundy.creamMuted}
+                />
+                <Text style={styles.inputLabel}>Only the accepted quantity enters raw stock. Rejected and damaged goods never do.</Text>
+
+                {(Number(rejectedQty) > 0 || Number(damagedQty) > 0) && (
                   <>
                     <Text style={styles.inputLabel}>Rejection Reason (Damaged / Moisture / Grade)</Text>
                     <TextInput
@@ -524,7 +587,16 @@ export default function NewMaterialReceivingScreen() {
                   placeholderTextColor={Burgundy.creamMuted}
                 />
 
-                <Text style={styles.inputLabel}>Expiry Date (YYYY-MM-DD)</Text>
+                <Text style={styles.inputLabel}>Receipt Date (YYYY-MM-DD, empty = today)</Text>
+                <TextInput
+                  style={styles.input}
+                  value={receiptDate}
+                  onChangeText={setReceiptDate}
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor={Burgundy.creamMuted}
+                />
+
+                <Text style={styles.inputLabel}>Expiry Date (YYYY-MM-DD, only if the supplier states one)</Text>
                 <TextInput
                   style={styles.input}
                   value={expiryDate}
@@ -562,7 +634,6 @@ export default function NewMaterialReceivingScreen() {
             )}
           </View>
         )}
-        <NewWorkflowStepFooter stepNumber={2} continueLabel="Next: Raw Material Stock" />
       </ScrollView>
     </BurgundyCanvas>
   );
@@ -644,14 +715,14 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   label: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted },
   val: { fontFamily: Fonts.sansBold, fontSize: 12, color: Burgundy.cream },
-  divider: { height: 1, backgroundColor: '#E5E7EB', marginVertical: 6 },
+  divider: { height: 1, backgroundColor: '#D5EBCB', marginVertical: 6 },
   inputLabel: { fontFamily: Fonts.sansBold, fontSize: 11, color: Burgundy.goldLight, marginTop: 4 },
   input: {
     height: 44,
     borderWidth: 1,
     borderColor: Burgundy.glassBorderBright,
     borderRadius: Radii.md,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     paddingHorizontal: 12,
     fontFamily: Fonts.sans,
     fontSize: 13,

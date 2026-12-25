@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
 import { BrandPalette } from '@/constants/newTheme';
@@ -9,7 +9,7 @@ import { TopBar } from '@/components/common/TopBar';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { SectionTitle } from '@/components/common/SectionTitle';
 import { Button } from '@/components/common/Button';
-import { copyTemplateToDraft, useRecipeTemplate } from '@/services/newRecipeTemplateService';
+import { checkTemplateStock, copyTemplateToDraft, selectVerifiedTemplate, useRecipeTemplate, type TemplateStockCheck } from '@/services/newRecipeTemplateService';
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
@@ -30,6 +30,10 @@ export default function NewRecipeTemplateDetailsScreen() {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [copyError, setCopyError] = useState<string | null>(null);
+  const [plannedKg, setPlannedKg] = useState('');
+  const [stock, setStock] = useState<TemplateStockCheck | null>(null);
+  const [stockError, setStockError] = useState<string | null>(null);
+  const [stockBusy, setStockBusy] = useState(false);
 
   if (!t) {
     return (
@@ -43,6 +47,14 @@ export default function NewRecipeTemplateDetailsScreen() {
     );
   }
 
+  const runStockCheck = async () => {
+    setStockError(null);
+    const kg = Number(plannedKg);
+    if (!Number.isFinite(kg) || kg <= 0) { setStockError('Enter the planned output in kg (greater than zero).'); return; }
+    setStockBusy(true);
+    try { setStock(await checkTemplateStock(t.id, kg)); } catch (e: any) { setStock(null); setStockError(e?.message ?? 'Could not check stock.'); } finally { setStockBusy(false); }
+  };
+
   const doCopy = async () => {
     setBusy(true);
     setCopyError(null);
@@ -53,6 +65,19 @@ export default function NewRecipeTemplateDetailsScreen() {
       // Real server refusal (not an approved manufacturer, no product mapping, etc.): never faked.
       setCopyError(e?.message ?? 'Could not copy this template.');
       setConfirming(false);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const doUseVerified = async () => {
+    setBusy(true);
+    setCopyError(null);
+    try {
+      await selectVerifiedTemplate(t.id);
+      router.replace('/manufacturer/newRecipeManagement' as any);
+    } catch (e: any) {
+      setCopyError(e?.message ?? 'Could not select this recipe.');
     } finally {
       setBusy(false);
     }
@@ -87,11 +112,44 @@ export default function NewRecipeTemplateDetailsScreen() {
         </Card>
 
         <Card>
-          <Text style={styles.cardTitle}>Copy to my recipes</Text>
+          <Text style={styles.cardTitle}>Check my ingredient stock</Text>
+          <Text style={styles.body}>See whether your raw-material stock covers this recipe for a planned output. Only your own usable, non-expired lots are counted.</Text>
+          <TextInput style={styles.stockInput} keyboardType="decimal-pad" placeholder="Planned output (kg)" placeholderTextColor="#4F6A57" value={plannedKg} onChangeText={setPlannedKg} testID="recipe-stock-planned-kg" />
+          <Button title={stockBusy ? 'Checking…' : 'Check stock'} variant="secondary" onPress={runStockCheck} disabled={stockBusy} />
+          {stockError ? <Text style={[styles.body, { color: '#075B25' }]}>{stockError}</Text> : null}
+          {stock ? (
+            <View style={{ gap: 4 }} testID="recipe-stock-result">
+              <Text style={[styles.body, { fontFamily: Fonts.sansBold, color: stock.allAvailable ? '#0B7A5A' : '#075B25' }]}>
+                {stock.allAvailable ? `All ${stock.ingredientCount} ingredients are in stock for ${stock.plannedKg} kg.` : `${stock.shortCount} of ${stock.ingredientCount} ingredients are short for ${stock.plannedKg} kg.`}
+              </Text>
+              {stock.lines.map((l) => (
+                <Text key={l.materialKey} style={[styles.body, l.status === 'INSUFFICIENT' && { color: '#075B25' }]}>
+                  {l.materialName}: need {l.required} {l.unit}, have {l.available} {l.unit}{l.shortfall > 0 ? ` (short ${l.shortfall})` : ''}
+                </Text>
+              ))}
+            </View>
+          ) : null}
+        </Card>
+
+        {t.status === 'VERIFIED' ? (
+          <Card>
+            <Text style={styles.cardTitle}>Use this verified recipe</Text>
+            <Text style={styles.body}>
+              This recipe is lab-verified. Selecting it makes it your active recipe for {t.name} straight away, with no extra approval step. Production still checks that the pickle is assigned to you and that every ingredient is in stock.
+            </Text>
+            {copyError ? <Text style={[styles.body, { color: '#075B25' }]}>{copyError}</Text> : null}
+            <Button title={busy ? 'Selecting…' : 'Use this verified recipe'} onPress={doUseVerified} disabled={busy} />
+          </Card>
+        ) : null}
+
+        <Card>
+          <Text style={styles.cardTitle}>{t.status === 'VERIFIED' ? 'Customise as my own recipe' : 'Copy to my recipes'}</Text>
           <Text style={styles.body}>
-            Creates your own DRAFT recipe from this template. It is not approved and cannot start production until you submit it and an admin approves it. Your existing approved recipes are never overwritten.
+            {t.status === 'VERIFIED'
+              ? 'Only if you change the formula: creates your own DRAFT copy. A changed formula is not lab-verified, so it needs an administrator review before production.'
+              : 'This library recipe is not lab-verified yet. You can copy it to a DRAFT; it needs an administrator review before it can start production. Your existing approved recipes are never overwritten.'}
           </Text>
-          {copyError ? <Text style={[styles.body, { color: '#B91C1C' }]}>{copyError}</Text> : null}
+          {t.status !== 'VERIFIED' && copyError ? <Text style={[styles.body, { color: '#075B25' }]}>{copyError}</Text> : null}
           {confirming ? (
             <View style={{ gap: 8 }}>
               <Text style={[styles.body, { fontFamily: Fonts.sansBold }]}>Create a draft recipe for {t.name}?</Text>
@@ -99,7 +157,7 @@ export default function NewRecipeTemplateDetailsScreen() {
               <Button title="Cancel" variant="secondary" onPress={() => setConfirming(false)} disabled={busy} />
             </View>
           ) : (
-            <Button title="Copy template to my draft" onPress={() => setConfirming(true)} />
+            <Button title="Copy template to my draft" variant={t.status === 'VERIFIED' ? 'secondary' : 'primary'} onPress={() => setConfirming(true)} />
           )}
         </Card>
 
@@ -223,13 +281,14 @@ const styles = StyleSheet.create({
     ...Shadows.card,
   },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  code: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.blue },
+  code: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.emeraldDeep },
   cardTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.textDark, marginTop: 4 },
+  stockInput: { borderWidth: 1, borderColor: '#E7E1D2', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, fontFamily: Fonts.sansMedium, fontSize: 14, color: '#173B22', backgroundColor: '#FFFFFF' },
   body: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textDark, lineHeight: 17 },
   meta: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textSecondary, lineHeight: 16 },
-  pending: { fontFamily: Fonts.sansBold, fontSize: 11, color: '#B45309' },
+  pending: { fontFamily: Fonts.sansBold, fontSize: 11, color: '#075B25' },
   ingRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 4 },
   ingName: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.textDark },
-  qty: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.blue },
+  qty: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.emeraldDeep },
   step: { paddingVertical: 6, borderTopWidth: 1, borderTopColor: BrandPalette.border, gap: 2 },
 });

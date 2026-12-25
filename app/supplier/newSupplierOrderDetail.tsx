@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from '@/theme/newThemedReactNative';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
@@ -72,7 +72,7 @@ export default function NewSupplierOrderDetail() {
   const bucket = classifySupplierOrder(po, ships);
   const remaining = remainingToShip(po.quantity, ships);
   const matching = listings.filter((l) => l.name.toLowerCase() === po.materialName.toLowerCase());
-  const canShip = po.supplierConfirmedAt && ['CONFIRMED', 'DISPATCHED', 'PARTIALLY_RECEIVED'].includes(po.status);
+  const canShip = ['CONFIRMED', 'DISPATCHED', 'PARTIALLY_RECEIVED'].includes(po.status);
   const billedQty = invoices.filter((x) => x.status !== 'CANCELLED').reduce((acc, x) => acc + Number(x.quantity || 0), 0);
   const billQty = billableInvoiceQuantity(po, billedQty);
   const invPreview = billQty === null ? null : computeInvoiceTotals(Math.round(billQty * po.pricePerUnit * 100) / 100, Number(taxRate));
@@ -116,10 +116,6 @@ export default function NewSupplierOrderDetail() {
             void run(() => newSupplierOpsService.grantCredit(po.id, d), 'Credit terms granted.');
           }} />
         </OpsCard>
-      ) : null}
-
-      {po.status === 'CONFIRMED' && !po.supplierConfirmedAt ? (
-        <Button title="Accept order for fulfilment" loading={busy} onPress={() => run(() => newSupplierOpsService.confirmPurchaseOrder(po.id), 'Order accepted.')} />
       ) : null}
 
       {canDecline ? (

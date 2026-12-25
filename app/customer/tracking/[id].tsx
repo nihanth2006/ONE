@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
@@ -332,11 +332,11 @@ const styles = StyleSheet.create({
   heroNote: { fontFamily: Fonts.sans, fontSize: 11.5, color: Burgundy.creamSoft, marginTop: 2 },
   courierBox: {
     marginTop: 4,
-    backgroundColor: 'rgba(242, 181, 58, 0.14)',
+    backgroundColor: 'rgba(8, 123, 46, 0.14)',
     borderRadius: 10,
     padding: 9,
     borderWidth: 1,
-    borderColor: 'rgba(242, 181, 58, 0.34)',
+    borderColor: 'rgba(8, 123, 46, 0.34)',
     gap: 2,
   },
   courierText: { fontFamily: Fonts.sansBold, fontSize: 12, color: Burgundy.goldLight },

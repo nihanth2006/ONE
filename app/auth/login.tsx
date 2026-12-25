@@ -11,9 +11,10 @@ import {
   TextInput,
   useWindowDimensions,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
+import { NewGlossyBackground } from '@/components/common/newGlossyBackground';
 import { Ionicons } from '@expo/vector-icons';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -56,36 +57,36 @@ const WORKSPACE_META: Record<
     title: 'Customer Pantry',
     subtitle: 'Discover authentic pickles, track orders & taste profile',
     icon: 'cart-outline',
-    iconBg: '#FFF3C4',
-    iconColor: '#134E18',
+    iconBg: '#DDF5D0',
+    iconColor: '#087B2E',
   },
   supplier: {
     title: 'FPO / Supplier Workspace',
     subtitle: 'Manage farm lots, quotations, dispatches & settlements',
     icon: 'cube-outline',
-    iconBg: '#DCFCE7',
-    iconColor: '#14531A',
+    iconBg: '#DDF5D0',
+    iconColor: '#087B2E',
   },
   manufacturer: {
     title: 'Manufacturer Workspace',
     subtitle: 'Batch production, quality control & procurement intelligence',
     icon: 'flask-outline',
-    iconBg: '#FEE2E2',
-    iconColor: '#991B1B',
+    iconBg: '#F1FBEA',
+    iconColor: '#087B2E',
   },
   shop_owner: {
     title: 'Shop Owner Workspace',
     subtitle: 'Request pickle packets, review offers & manage retail bills',
     icon: 'storefront-outline',
-    iconBg: '#DBEAFE',
-    iconColor: '#1E40AF',
+    iconBg: '#DDF5D0',
+    iconColor: '#087B2E',
   },
   verification_admin: {
     title: 'Manufacturer Approval Dashboard',
     subtitle: 'Inspect KYC, FSSAI certificates & approve manufacturers',
     icon: 'shield-checkmark-outline',
-    iconBg: '#FFF3C4',
-    iconColor: '#92400E',
+    iconBg: '#DDF5D0',
+    iconColor: '#087B2E',
   },
 };
 
@@ -497,12 +498,7 @@ export default function LoginScreen() {
   if (availableWorkspaces && availableWorkspaces.length > 1) {
     return (
       <View style={styles.royalFrameRoot}>
-        <Image
-          source={{ uri: '/assets/aistudio/Ornate_Gold_and_Green_Shield_Frame_1__1300bce9.png' }}
-          style={StyleSheet.absoluteFill}
-          contentFit="fill"
-          pointerEvents="none"
-        />
+        <NewGlossyBackground />
         <View
           style={[
             styles.greenInnerSafeFrame,
@@ -521,11 +517,11 @@ export default function LoginScreen() {
             <View style={styles.brandCenterWrap}>{brandBlock}</View>
 
             <View style={styles.kickerRow}>
-              <Ionicons name="leaf" size={14} color="#86EFAC" style={styles.kickerLeafLeft} />
+              <Ionicons name="leaf" size={14} color="#087B2E" style={styles.kickerLeafLeft} />
               <View style={styles.kickerPill}>
                 <Text style={styles.kickerPillText}>AUTHORIZED WORKSPACES</Text>
               </View>
-              <Ionicons name="leaf" size={14} color="#86EFAC" />
+              <Ionicons name="leaf" size={14} color="#087B2E" />
             </View>
 
             <Text style={styles.title}>Select where to continue</Text>
@@ -535,14 +531,14 @@ export default function LoginScreen() {
 
             <View style={styles.flourishRow}>
               <LinearGradient
-                colors={['rgba(255, 255, 255, 0)', '#E5B94C']}
+                colors={['rgba(255, 255, 255, 0)', '#087B2E']}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 0.5 }}
                 style={styles.flourishLine}
               />
               <View style={styles.flourishDiamond} />
               <LinearGradient
-                colors={['#E5B94C', 'rgba(255, 255, 255, 0)']}
+                colors={['#087B2E', 'rgba(255, 255, 255, 0)']}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 0.5 }}
                 style={styles.flourishLine}
@@ -580,7 +576,7 @@ export default function LoginScreen() {
                       </View>
                       <Text style={styles.workspaceSub}>{meta.subtitle}</Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={18} color="#134E18" />
+                    <Ionicons name="chevron-forward" size={18} color="#173B22" />
                   </Pressable>
                 );
               })}
@@ -604,12 +600,7 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.royalFrameRoot}>
-      <Image
-        source={{ uri: '/assets/aistudio/Ornate_Gold_and_Green_Shield_Frame_1__1300bce9.png' }}
-        style={StyleSheet.absoluteFill}
-        contentFit="fill"
-        pointerEvents="none"
-      />
+        <NewGlossyBackground />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -643,7 +634,7 @@ export default function LoginScreen() {
                   accessibilityLabel="Change app language"
                   testID="login-language-btn"
                 >
-                  <Ionicons name="language-outline" size={13} color="#FFF7DF" />
+                  <Ionicons name="language-outline" size={13} color="#075B25" />
                   <Text style={styles.langPillText}>Language</Text>
                 </Pressable>
               </View>
@@ -653,7 +644,7 @@ export default function LoginScreen() {
               </View>
 
               <View style={styles.kickerRow}>
-                <Ionicons name="leaf" size={14} color="#86EFAC" style={styles.kickerLeafLeft} />
+                <Ionicons name="leaf" size={14} color="#087B2E" style={styles.kickerLeafLeft} />
                 <View style={styles.kickerPill}>
                   <Text style={styles.kickerPillText}>
                     {selectedPortal === 'auto'
@@ -661,7 +652,7 @@ export default function LoginScreen() {
                       : `${getRolePortalMeta(selectedPortal).shortLabel.toUpperCase()} PORTAL`}
                   </Text>
                 </View>
-                <Ionicons name="leaf" size={14} color="#86EFAC" />
+                <Ionicons name="leaf" size={14} color="#087B2E" />
               </View>
 
               <Text
@@ -682,14 +673,14 @@ export default function LoginScreen() {
 
               <View style={styles.flourishRow}>
                 <LinearGradient
-                  colors={['rgba(255, 255, 255, 0)', '#E5B94C']}
+                  colors={['rgba(255, 255, 255, 0)', '#087B2E']}
                   start={{ x: 0, y: 0.5 }}
                   end={{ x: 1, y: 0.5 }}
                   style={styles.flourishLine}
                 />
                 <View style={styles.flourishDiamond} />
                 <LinearGradient
-                  colors={['#E5B94C', 'rgba(255, 255, 255, 0)']}
+                  colors={['#087B2E', 'rgba(255, 255, 255, 0)']}
                   start={{ x: 0, y: 0.5 }}
                   end={{ x: 1, y: 0.5 }}
                   style={styles.flourishLine}
@@ -700,14 +691,14 @@ export default function LoginScreen() {
             {/* Auth status feedback inside green safe frame */}
             {authSuccess && (
               <View style={styles.successBanner}>
-                <Ionicons name="checkmark-circle" size={17} color="#134E18" />
+                <Ionicons name="checkmark-circle" size={17} color="#173B22" />
                 <Text style={styles.successBannerText}>{authSuccess}</Text>
               </View>
             )}
 
             {authError && (
               <View style={styles.errorBanner}>
-                <Ionicons name="alert-circle" size={17} color="#991B1B" />
+                <Ionicons name="alert-circle" size={17} color="#075B25" />
                 <Text style={styles.errorBannerText}>{authError}</Text>
               </View>
             )}
@@ -716,7 +707,7 @@ export default function LoginScreen() {
             <View style={[styles.creamLoginCard, isCompactScreen && styles.creamLoginCardCompact]}>
               <View style={[styles.fieldGroup, isCompactScreen && styles.fieldGroupCompact]}>
                 <View style={styles.labelRow}>
-                  <Ionicons name="mail-outline" size={14} color="#14531A" />
+                  <Ionicons name="mail-outline" size={14} color="#173B22" />
                   <Text style={styles.label}>Email address</Text>
                 </View>
                 <Controller
@@ -731,7 +722,7 @@ export default function LoginScreen() {
                       }}
                       onBlur={onBlur}
                       placeholder="name@company.in"
-                      placeholderTextColor="#6B7280"
+                      placeholderTextColor="#4F6A57"
                       autoCapitalize="none"
                       keyboardType="email-address"
                       autoComplete="email"
@@ -750,7 +741,7 @@ export default function LoginScreen() {
 
               <View style={[styles.fieldGroup, isCompactScreen && styles.fieldGroupCompact]}>
                 <View style={styles.labelRow}>
-                  <Ionicons name="lock-closed" size={14} color="#14531A" />
+                  <Ionicons name="lock-closed" size={14} color="#173B22" />
                   <Text style={styles.label}>Password</Text>
                 </View>
                 <View
@@ -772,7 +763,7 @@ export default function LoginScreen() {
                         }}
                         onBlur={onBlur}
                         placeholder="Enter your password"
-                        placeholderTextColor="#6B7280"
+                        placeholderTextColor="#4F6A57"
                         secureTextEntry={!showPassword}
                         autoComplete="password"
                         style={styles.passwordInput}
@@ -789,7 +780,7 @@ export default function LoginScreen() {
                       <Ionicons
                         name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                         size={16}
-                        color="#14531A"
+                        color="#173B22"
                       />
                       <Text style={styles.showBtn}>{showPassword ? 'Hide' : 'Show'}</Text>
                     </View>
@@ -825,9 +816,9 @@ export default function LoginScreen() {
                 ]}
               >
                 {submitting || navigating ? (
-                  <ActivityIndicator size="small" color="#FFF7DF" />
+                  <ActivityIndicator size="small" color="#F1FBEA" />
                 ) : (
-                  <Ionicons name="shield-checkmark-outline" size={17} color="#FFF7DF" />
+                  <Ionicons name="shield-checkmark-outline" size={17} color="#F1FBEA" />
                 )}
                 <Text style={styles.signInBtnText}>
                   {TRANSLATIONS[language].signInSecurely}
@@ -839,7 +830,7 @@ export default function LoginScreen() {
             <View style={[styles.createAccountBox, isCompactScreen && styles.createAccountBoxCompact]}>
               <View style={styles.createAccountTopRow}>
                 <View style={styles.createAccountLeft}>
-                  <Ionicons name="person-add-outline" size={17} color="#FFF3C4" />
+                  <Ionicons name="person-add-outline" size={17} color="#F1FBEA" />
                   <Text style={[styles.bottomText, isCompactScreen && styles.bottomTextCompact]}>
                     New to MA INTI PACHALLU?
                   </Text>
@@ -881,7 +872,7 @@ export default function LoginScreen() {
               </View>
 
               <View style={styles.securityNote}>
-                <Ionicons name="shield-checkmark" size={14} color="#EAB308" />
+                <Ionicons name="shield-checkmark" size={14} color="#075B25" />
                 <Text
                   style={[
                     styles.securityNoteText,
@@ -908,7 +899,7 @@ export default function LoginScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Reset password</Text>
               <Pressable onPress={() => setForgotOpen(false)} hitSlop={8}>
-                <Ionicons name="close" size={20} color="#134E18" />
+                <Ionicons name="close" size={20} color="#173B22" />
               </Pressable>
             </View>
             <Text style={styles.modalSub}>
@@ -919,7 +910,7 @@ export default function LoginScreen() {
               value={resetEmail}
               onChangeText={setResetEmail}
               placeholder="name@company.in"
-              placeholderTextColor="#6B7280"
+              placeholderTextColor="#4F6A57"
               autoCapitalize="none"
               keyboardType="email-address"
               style={styles.input}
@@ -935,7 +926,7 @@ export default function LoginScreen() {
                 <Text
                   style={[
                     styles.resetFeedbackText,
-                    { color: resetFeedback.ok ? '#134E18' : '#991B1B' },
+                    { color: resetFeedback.ok ? '#087B2E' : '#087B2E' },
                   ]}
                 >
                   {resetFeedback.text}
@@ -953,7 +944,7 @@ export default function LoginScreen() {
                   pressed && styles.pressed,
                 ]}
               >
-                {resetBusy && <ActivityIndicator size="small" color="#FFF7DF" />}
+                {resetBusy && <ActivityIndicator size="small" color="#F1FBEA" />}
                 <Text style={styles.signInBtnText}>Send reset link</Text>
               </Pressable>
             </View>
@@ -973,7 +964,7 @@ export default function LoginScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Set account password</Text>
               <Pressable onPress={() => setInviteSetupOpen(false)} hitSlop={8}>
-                <Ionicons name="close" size={20} color="#134E18" />
+                <Ionicons name="close" size={20} color="#173B22" />
               </Pressable>
             </View>
             <Text style={styles.modalSub}>
@@ -986,7 +977,7 @@ export default function LoginScreen() {
                 value={invitePassword}
                 onChangeText={setInvitePassword}
                 placeholder="Enter password"
-                placeholderTextColor="#6B7280"
+                placeholderTextColor="#4F6A57"
                 secureTextEntry
                 style={styles.input}
               />
@@ -998,7 +989,7 @@ export default function LoginScreen() {
                 value={inviteConfirmPassword}
                 onChangeText={setInviteConfirmPassword}
                 placeholder="Re-enter password"
-                placeholderTextColor="#6B7280"
+                placeholderTextColor="#4F6A57"
                 secureTextEntry
                 style={styles.input}
               />
@@ -1006,7 +997,7 @@ export default function LoginScreen() {
 
             {inviteError && (
               <View style={[styles.resetFeedbackBox, styles.resetFeedbackErr]}>
-                <Text style={[styles.resetFeedbackText, { color: '#991B1B' }]}>
+                <Text style={[styles.resetFeedbackText, { color: '#075B25' }]}>
                   {inviteError}
                 </Text>
               </View>
@@ -1022,7 +1013,7 @@ export default function LoginScreen() {
                   pressed && styles.pressed,
                 ]}
               >
-                {inviteBusy && <ActivityIndicator size="small" color="#FFF7DF" />}
+                {inviteBusy && <ActivityIndicator size="small" color="#F1FBEA" />}
                 <Text style={styles.signInBtnText}>Save Password & Continue</Text>
               </Pressable>
             </View>
@@ -1037,7 +1028,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   royalFrameRoot: {
     flex: 1,
-    backgroundColor: '#0E4D14',
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
   greenInnerSafeFrame: {
@@ -1076,14 +1067,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 5,
     borderRadius: Radii.pill,
-    backgroundColor: '#0D4B14',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1.3,
-    borderColor: '#E5B94C',
+    borderColor: '#087B2E',
   },
   langPillText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#FFF7DF',
+    color: '#075B25',
   },
   brandCenterWrap: {
     alignItems: 'center',
@@ -1106,8 +1097,8 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     overflow: 'hidden',
     borderWidth: 1.4,
-    borderColor: '#E5B94C',
-    backgroundColor: '#FFF7DF',
+    borderColor: '#087B2E',
+    backgroundColor: '#DDF5D0',
     ...Shadows.card,
   },
   brandJarBadgeCompact: {
@@ -1125,14 +1116,14 @@ const styles = StyleSheet.create({
   brandTelugu: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#FFF3C4',
+    color: '#4F6A57',
     lineHeight: 12.5,
     textAlign: 'center',
   },
   brandEnglish: {
     fontFamily: Fonts.serif,
     fontSize: 14.5,
-    color: BrandPalette.white,
+    color: '#173B22',
     letterSpacing: 0.7,
     lineHeight: 17,
     textAlign: 'center',
@@ -1151,12 +1142,12 @@ const styles = StyleSheet.create({
   brandGoldRule: {
     width: 20,
     height: 1,
-    backgroundColor: '#E5B94C',
+    backgroundColor: '#087B2E',
   },
   brandPicklePro: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#FFF3C4',
+    color: '#075B25',
     letterSpacing: 0.4,
   },
   kickerRow: {
@@ -1170,9 +1161,9 @@ const styles = StyleSheet.create({
     transform: [{ scaleX: -1 }],
   },
   kickerPill: {
-    backgroundColor: '#FFF3C4',
+    backgroundColor: '#DDF5D0',
     borderWidth: 1,
-    borderColor: '#E5B94C',
+    borderColor: '#087B2E',
     paddingHorizontal: 14,
     paddingVertical: 3.5,
     borderRadius: 999,
@@ -1181,13 +1172,13 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 10,
     letterSpacing: 1.0,
-    color: '#134E18',
+    color: '#173B22',
   },
   title: {
     fontFamily: Fonts.serif,
     fontSize: 27,
     lineHeight: 31,
-    color: '#FFFDF5',
+    color: '#173B22',
     textAlign: 'center',
     marginBottom: 4,
   },
@@ -1200,7 +1191,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 12,
     lineHeight: 16.5,
-    color: '#F0FDF4',
+    color: '#4F6A57',
     textAlign: 'center',
     paddingHorizontal: 10,
     maxWidth: 315,
@@ -1224,7 +1215,7 @@ const styles = StyleSheet.create({
   flourishDiamond: {
     width: 6,
     height: 6,
-    backgroundColor: '#E5B94C',
+    backgroundColor: '#087B2E',
     transform: [{ rotate: '45deg' }],
   },
   successBanner: {
@@ -1234,16 +1225,16 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 10,
     borderRadius: 12,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: '#DDF5D0',
     borderWidth: 1.2,
-    borderColor: '#15803D',
+    borderColor: '#075B25',
     marginBottom: 8,
   },
   successBannerText: {
     flex: 1,
     fontFamily: Fonts.sansMedium,
     fontSize: 11.5,
-    color: '#134E18',
+    color: '#173B22',
   },
   errorBanner: {
     width: '100%',
@@ -1252,22 +1243,22 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 10,
     borderRadius: 12,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1.2,
-    borderColor: '#DC2626',
+    borderColor: '#087B2E',
     marginBottom: 8,
   },
   errorBannerText: {
     flex: 1,
     fontFamily: Fonts.sansMedium,
     fontSize: 11.5,
-    color: '#991B1B',
+    color: '#075B25',
   },
   creamLoginCard: {
     width: '100%',
-    backgroundColor: '#FFF9EB',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1.6,
-    borderColor: '#E5B94C',
+    borderColor: '#087B2E',
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 15,
@@ -1293,18 +1284,18 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#134E18',
+    color: '#173B22',
   },
   input: {
     height: 44,
     borderWidth: 1.3,
-    borderColor: '#2E6F34',
+    borderColor: '#087B2E',
     borderRadius: 999,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 14,
     fontFamily: Fonts.sans,
     fontSize: 13,
-    color: '#111827',
+    color: '#173B22',
   },
   inputCompact: {
     height: 40,
@@ -1313,7 +1304,7 @@ const styles = StyleSheet.create({
   passwordBox: {
     height: 44,
     borderWidth: 1.3,
-    borderColor: '#2E6F34',
+    borderColor: '#087B2E',
     borderRadius: 999,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 14,
@@ -1325,7 +1316,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     fontFamily: Fonts.sans,
     fontSize: 13,
-    color: '#111827',
+    color: '#173B22',
   },
   showBtnRow: {
     flexDirection: 'row',
@@ -1337,15 +1328,15 @@ const styles = StyleSheet.create({
   showBtn: {
     fontFamily: Fonts.sansBold,
     fontSize: 11.5,
-    color: '#14531A',
+    color: '#173B22',
   },
   inputError: {
-    borderColor: '#DC2626',
+    borderColor: '#087B2E',
   },
   errorText: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#B91C1C',
+    color: '#075B25',
     marginTop: 3,
     paddingHorizontal: 6,
   },
@@ -1360,16 +1351,16 @@ const styles = StyleSheet.create({
   forgotText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#14531A',
+    color: '#173B22',
     textDecorationLine: 'underline',
   },
   signInBtn: {
     width: '100%',
     minHeight: 45,
     borderRadius: 999,
-    backgroundColor: '#0E5317',
+    backgroundColor: '#087B2E',
     borderWidth: 1.5,
-    borderColor: '#E5B94C',
+    borderColor: '#087B2E',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1385,14 +1376,14 @@ const styles = StyleSheet.create({
   signInBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 13.5,
-    color: '#FFFDF5',
+    color: '#FFFFFF',
     letterSpacing: 0.2,
   },
   createAccountBox: {
     width: '100%',
-    backgroundColor: '#0E5216',
+    backgroundColor: '#087B2E',
     borderWidth: 1.4,
-    borderColor: '#E5B94C',
+    borderColor: '#087B2E',
     borderRadius: 18,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -1427,9 +1418,9 @@ const styles = StyleSheet.create({
     fontSize: 10.6,
   },
   createAccountPill: {
-    backgroundColor: '#FFF3C4',
+    backgroundColor: '#DDF5D0',
     borderWidth: 1.2,
-    borderColor: '#E5B94C',
+    borderColor: '#087B2E',
     borderRadius: 999,
     paddingHorizontal: 11,
     paddingVertical: 6,
@@ -1441,7 +1432,7 @@ const styles = StyleSheet.create({
   createAccountPillText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11.2,
-    color: '#134E18',
+    color: '#173B22',
   },
   createAccountPillTextCompact: {
     fontSize: 10.4,
@@ -1456,7 +1447,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 10.6,
     lineHeight: 14,
-    color: '#F0FDF4',
+    color: '#FFFFFF',
     flex: 1,
   },
   securityNoteTextCompact: {
@@ -1469,9 +1460,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   workspaceCard: {
-    backgroundColor: '#FFF9EB',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1.5,
-    borderColor: '#E5B94C',
+    borderColor: '#087B2E',
     borderRadius: 18,
     padding: 13,
     flexDirection: 'row',
@@ -1489,7 +1480,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E5B94C',
+    borderColor: '#087B2E',
   },
   workspaceCopy: {
     flex: 1,
@@ -1504,12 +1495,12 @@ const styles = StyleSheet.create({
   workspaceTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 13.5,
-    color: '#134E18',
+    color: '#173B22',
   },
   workspaceSub: {
     fontFamily: Fonts.sans,
     fontSize: 11.5,
-    color: '#374151',
+    color: '#173B22',
   },
   switchAccountBtn: {
     marginTop: 14,
@@ -1517,18 +1508,18 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 999,
-    backgroundColor: '#FFF3C4',
+    backgroundColor: '#DDF5D0',
     borderWidth: 1.2,
-    borderColor: '#E5B94C',
+    borderColor: '#087B2E',
   },
   switchAccountText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#134E18',
+    color: '#173B22',
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(6, 28, 9, 0.72)',
+    backgroundColor: 'rgba(7, 91, 37, 0.72)',
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 22,
@@ -1536,11 +1527,11 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 400,
-    backgroundColor: '#FFF9EB',
+    backgroundColor: '#F1FBEA',
     borderRadius: 22,
     padding: 20,
     borderWidth: 1.6,
-    borderColor: '#E5B94C',
+    borderColor: '#087B2E',
     ...Shadows.card,
   },
   modalHeader: {
@@ -1552,13 +1543,13 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontFamily: Fonts.serif,
     fontSize: 22,
-    color: '#134E18',
+    color: '#173B22',
   },
   modalSub: {
     fontFamily: Fonts.sans,
     fontSize: 12,
     lineHeight: 17.5,
-    color: '#374151',
+    color: '#173B22',
     marginBottom: 14,
   },
   resetFeedbackBox: {
@@ -1568,12 +1559,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   resetFeedbackOk: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#15803D',
+    backgroundColor: '#DDF5D0',
+    borderColor: '#075B25',
   },
   resetFeedbackErr: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#DC2626',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#087B2E',
   },
   resetFeedbackText: {
     fontFamily: Fonts.sansMedium,

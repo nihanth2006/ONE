@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     borderColor: CustomerThemePalette.warmBorder,
     paddingHorizontal: 8,
   },
-  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: CustomerThemePalette.leafGreen },
+  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: Burgundy.mintText },
   title: { fontFamily: Fonts.serif, fontSize: 21, color: Burgundy.cream },
   sub: { fontFamily: Fonts.sans, fontSize: 12, lineHeight: 18, color: Burgundy.creamSoft },
   list: { gap: 10 },
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
   },
-  thumb: { width: 58, height: 58, borderRadius: 12, backgroundColor: '#ECFDF5' },
+  thumb: { width: 58, height: 58, borderRadius: 12, backgroundColor: '#F1FBEA' },
   copy: { flex: 1, gap: 3 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   name: { fontFamily: Fonts.serif, fontSize: 15.5, color: Burgundy.cream, flex: 1 },

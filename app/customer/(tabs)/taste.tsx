@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -311,15 +311,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 8,
   },
-  progressKicker: { fontFamily: Fonts.sansBold, fontSize: 10, color: CustomerThemePalette.leafGreen, letterSpacing: 0.8 },
+  progressKicker: { fontFamily: Fonts.sansBold, fontSize: 10, color: Burgundy.mintText, letterSpacing: 0.8 },
   progressCount: { fontFamily: Fonts.sansBold, fontSize: 11, color: CustomerThemePalette.ink },
   track: {
     height: 6,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#D5EBCB',
     borderRadius: 3,
     overflow: 'hidden',
   },
-  fill: { height: '100%', backgroundColor: '#059669' },
+  fill: { height: '100%', backgroundColor: '#087B2E' },
   visualBox: {
     borderRadius: Radii.xxl,
     backgroundColor: '#FFFFFF',
@@ -383,8 +383,8 @@ const styles = StyleSheet.create({
   },
   optionSelected: {
     borderWidth: 1.5,
-    borderColor: '#2563EB',
-    backgroundColor: '#EFF6FF',
+    borderColor: '#087B2E',
+    backgroundColor: '#F1FBEA',
   },
   optCopy: { flex: 1, gap: 2 },
   optLabel: { fontFamily: Fonts.serif, fontSize: 17, color: Burgundy.cream },
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#059669',
+    backgroundColor: '#087B2E',
     alignItems: 'center',
     justifyContent: 'center',
   },

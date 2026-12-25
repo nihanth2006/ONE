@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { Ionicons } from '@expo/vector-icons';
 import { BrandPalette, Fonts, Radii } from '@/constants/theme';
 import type { OrderBatchAllocationSummary } from '@/services/newCustomerOrderRules';
@@ -13,13 +13,13 @@ export interface NewBatchAllocationHistoryProps {
 function statusPillStyle(status: OrderBatchAllocationSummary['allocationStatus']) {
   switch (status) {
     case 'DISPATCHED':
-      return { bg: '#DCFCE7', border: '#86EFAC', text: '#166534', label: 'Dispatched' };
+      return { bg: '#DDF5D0', border: '#BFE3B2', text: '#087B2E', label: 'Dispatched' };
     case 'RESTORED':
-      return { bg: '#FEF3C7', border: '#FCD34D', text: '#92400E', label: 'Restored' };
+      return { bg: '#DDF5D0', border: '#BFE3B2', text: '#087B2E', label: 'Restored' };
     case 'CANCELLED':
-      return { bg: '#FEE2E2', border: '#FCA5A5', text: '#991B1B', label: 'Cancelled' };
+      return { bg: '#F1FBEA', border: '#BFE3B2', text: '#087B2E', label: 'Cancelled' };
     default:
-      return { bg: '#DBEAFE', border: '#93C5FD', text: '#1E40AF', label: 'Allocated (FIFO)' };
+      return { bg: '#DDF5D0', border: '#BFE3B2', text: '#087B2E', label: 'Allocated (FIFO)' };
   }
 }
 
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 12,
     borderRadius: Radii.md,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
   },
@@ -136,24 +136,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: Radii.md,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#BFE3B2',
   },
   summaryLabel: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#065F46',
+    color: '#173B22',
   },
   summaryQty: {
     fontFamily: Fonts.sansBold,
     fontSize: 13,
-    color: '#047857',
+    color: '#173B22',
   },
   rowCard: {
     padding: 11,
     borderRadius: Radii.md,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
     gap: 8,
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   batchCode: {
     fontFamily: Fonts.sansBold,
     fontSize: 13,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
     letterSpacing: 0.3,
   },
   productName: {
@@ -212,6 +212,6 @@ const styles = StyleSheet.create({
   dispatchRef: {
     fontFamily: Fonts.sansMedium,
     fontSize: 11,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
 });

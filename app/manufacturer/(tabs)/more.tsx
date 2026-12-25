@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Fonts, Radii } from '@/constants/theme';
@@ -27,8 +27,8 @@ export default function ManufacturerMoreScreen() {
   const orgOwner =
     manufacturerProfile?.contactPersonName ||
     manufacturerProfile?.fullName ||
-    'K. Narayana';
-  const orgCity = manufacturerProfile?.city || 'Jeedimetla, Hyderabad';
+    '';
+  const orgCity = manufacturerProfile?.city || '';
   const avatarInitials =
     orgName
       .split(/\s+/)
@@ -38,214 +38,39 @@ export default function ManufacturerMoreScreen() {
 
   const openComplaints = complaints.filter((c) => c.severity !== 'RESOLVED').length;
 
-  const recipeAndToolsItems: MoreMenuItem[] = [
-    {
-      icon: 'journal-outline',
-      title: 'Notebook Digitization (OCR)',
-      sub: 'Scan handwritten production & sales registers to Excel/Supabase',
-      route: '/manufacturer/tools/notebook-digitization',
-      testID: 'more-notebook-digitization-btn',
-    },
-    {
-      icon: 'analytics-outline',
-      title: 'Demand Forecasting',
-      sub: 'AI-backed pickle production projections with safety-stock buffers',
-      route: '/manufacturer/demand-forecasting',
-      testID: 'more-demand-forecasting-btn',
-    },
-    {
-      icon: 'warning-outline',
-      title: 'Taste Complaints Intelligence',
-      sub: `${openComplaints} open customer sensory reports & batch investigations`,
-      route: '/manufacturer/complaints',
-      testID: 'more-taste-complaints-btn',
-    },
-    {
-      icon: 'pricetag-outline',
-      title: 'Taste Complaint Classification',
-      sub: 'Categorize batch sensory feedback & spice/oil variance',
-      route: '/manufacturer/taste-complaint-classification',
-    },
-    {
-      icon: 'calculator-outline',
-      title: 'Batch Cost Simulator',
-      sub: 'Raw ingredient, labour, packaging overheads & margin calculator',
-      route: '/manufacturer/tools/cost-simulator',
-      testID: 'more-cost-simulator-btn',
-    },
-    {
-      icon: 'book-outline',
-      title: 'Recipe Management (56 Pickles)',
-      sub: 'Browse approved master pickle recipes & ingredient specifications',
-      route: '/manufacturer/newRecipeManagement',
-      testID: 'more-recipe-management-btn',
-    },
-    {
-      icon: 'shield-checkmark-outline',
-      title: 'Batch Recipe Verification',
-      sub: 'Complete mandatory pre-production recipe gate & verify batch',
-      route: '/manufacturer/newBatchRecipeVerification',
-      testID: 'more-batch-verification-btn',
-    },
-    {
-      icon: 'checkmark-done-circle-outline',
-      title: 'Verified Production Batches',
-      sub: 'Inspect saved recipe-verified batch snapshots & cost logs',
-      route: '/manufacturer/newVerifiedBatches',
-    },
+  // Four groups only. Procurement, production, orders and stock live in Workflow / Home / Inventory, so they are not repeated here.
+  const customerItems: MoreMenuItem[] = [
+    { icon: 'analytics-outline', title: 'Demand Forecasting', sub: '12-month history, next 2 months and recommended production', route: '/manufacturer/demand-forecasting', testID: 'more-demand-forecasting-btn' },
+    { icon: 'restaurant-outline', title: 'Taste Feedback & Complaint Intelligence', sub: `Six taste classes by pickle and batch · ${openComplaints} open general complaints are kept separate`, route: '/manufacturer/taste-complaint-classification', testID: 'more-taste-complaints-btn' },
+    { icon: 'calculator-outline', title: 'Recipe Batch Cost Simulator', sub: 'Cost lines, margins 25/30/40/custom and per-size selling prices', route: '/manufacturer/tools/cost-simulator', testID: 'more-cost-simulator-btn' },
+    { icon: 'pricetag-outline', title: 'Pricing & Price History', sub: 'Edit, approve and publish prices to Customer Explore; see every change', route: '/manufacturer/newPricePublish', testID: 'more-pricing-btn' },
+    { icon: 'home-outline', title: 'Customer Home Screen', sub: 'Publish, feature, arrange, promo lines, images and combo offers', route: '/manufacturer/newCustomerHomeManagement', testID: 'more-customer-home-btn' },
   ];
-
-  const operationsItems: MoreMenuItem[] = [
-    {
-      icon: 'storefront-outline',
-      title: 'Pickle Outlet Sales & Retail Hub',
-      sub: 'Manage leftover stock, packet pricing, retail shops & shop orders',
-      route: '/manufacturer/newPickleOutletSales',
-    },
-    {
-      icon: 'document-text-outline',
-      title: 'Purchase Orders & Supplier POs',
-      sub: 'Review supplier fulfilled requests & track procurement lifecycle',
-      route: '/manufacturer/newPurchaseOrders',
-      testID: 'mfg-purchase-orders-btn',
-    },
-    {
-      icon: 'car-outline',
-      title: 'Live Delivery Tracking',
-      sub: 'Watch real-time 5-step supplier dispatch & delivery progress',
-      route: '/manufacturer/newDeliveries',
-      testID: 'mfg-live-deliveries-btn',
-    },
-    {
-      icon: 'receipt-outline',
-      title: 'Customer Orders & Dispatch',
-      sub: 'Confirm orders, sort by pickle or customer, dispatch & invoices',
-      route: '/manufacturer/newCustomerOrders',
-      testID: 'mfg-customer-orders-btn',
-    },
-    {
-      icon: 'cart-outline',
-      title: 'Open Requests & Supplier Responses',
-      sub: 'Publish raw material requirements & review supplier quotes',
-      route: '/manufacturer/newOpenRequests',
-    },
-    {
-      icon: 'calculator-outline',
-      title: 'Material Requirements (MRP)',
-      sub: 'Raw material needed for a production plan vs usable stock and inbound POs',
-      route: '/manufacturer/newMrpPlanner',
-    },
-    {
-      icon: 'clipboard-outline',
-      title: 'My Ingredient Requests',
-      sub: 'Track submitted Supplier Hub enquiries & reservations',
-      route: '/manufacturer/newMyIngredientRequests',
-    },
-    {
-      icon: 'trending-up-outline',
-      title: 'Monthly Sales & Production Planner',
-      sub: 'Discover best-selling pickles & plan monthly production',
-      route: '/manufacturer/newMonthlySalesPlanner',
-    },
-    {
-      icon: 'swap-horizontal-outline',
-      title: 'Out of Stock Management',
-      sub: 'Control shop visibility & out-of-stock notifications',
-      route: '/manufacturer/newOutStockManagement',
-    },
+  const supplierItems: MoreMenuItem[] = [
+    { icon: 'journal-outline', title: 'Notebook Digitization', sub: 'Capture or upload a register image or PDF, review, edit and export to Excel', route: '/manufacturer/tools/notebook-digitization', testID: 'more-notebook-digitization-btn' },
+    { icon: 'folder-open-outline', title: 'Procurement Records', sub: 'Every procurement with quotation, payment, delivery and receipt status', route: '/manufacturer/newProcurementRecords', testID: 'more-procurement-records-btn' },
+    { icon: 'card-outline', title: 'Supplier Payments', sub: 'Razorpay payments — only server-verified success counts as paid', route: '/manufacturer/newSupplierPayments', testID: 'more-supplier-payments-btn' },
   ];
-
-  const reportsAndAccountItems: MoreMenuItem[] = [
-    {
-      icon: 'document-text-outline',
-      title: 'History & Business Reports',
-      sub: 'Centralized manufacturer history across 7 categories and performance reports',
-      route: '/manufacturer/newManufacturerReports',
-      testID: 'more-history-reports-btn',
-    },
-    {
-      icon: 'cube-outline',
-      title: 'Opening Stock',
-      sub: 'Record counted raw-material stock (evidence required, price optional)',
-      route: '/manufacturer/newOpeningStock',
-    },
-    {
-      icon: 'pricetags-outline',
-      title: 'Packaging & Labour Costs',
-      sub: 'Enter actual costs with evidence for products assigned to you',
-      route: '/manufacturer/newProductCostInputs',
-    },
-    {
-      icon: 'bar-chart-outline',
-      title: 'Outlet Sales & Performance Reports',
-      sub: 'View retail packet revenue, settlement history & stock reports',
-      route: '/manufacturer/newOutletAnalytics',
-    },
+  const shopItems: MoreMenuItem[] = [
+    { icon: 'cube-outline', title: 'Outlet Stock Management', sub: 'List quality-approved, unexpired, unreserved stock for shop owners', route: '/manufacturer/newShopOutletStock', testID: 'more-outlet-stock-btn' },
+    { icon: 'storefront-outline', title: 'Pickle Outlet Sales', sub: 'Shop owner requests: accept, revise, approve, reject, prepare and dispatch', route: '/manufacturer/newShopRequests', testID: 'more-shop-requests-btn' },
+    { icon: 'swap-horizontal-outline', title: 'Packet Conversion Calculator', sub: 'Turn kilograms into 10 g to 1 kg packets without over-allocating', route: '/manufacturer/newPacketCalculator', testID: 'more-packet-calc-btn' },
+    { icon: 'receipt-outline', title: 'Outlet Sales History', sub: 'Shop-owner sales with batch traceability', route: '/manufacturer/newOutletSalesHistory', testID: 'more-outlet-sales-btn' },
+  ];
+  const accountItems: MoreMenuItem[] = [
+    { icon: 'business-outline', title: 'Business Profile', sub: `${orgName} · owner, factory, FSSAI, GST, PAN, bank, documents`, route: '/manufacturer/profile' },
+    { icon: 'checkmark-circle-outline', title: 'Verification Status & History', sub: `Status: ${manufacturerProfile?.status ?? 'Approved'} · documents and audit timeline`, route: '/manufacturer/onboarding-status' },
+    { icon: 'document-text-outline', title: 'History & Business Reports', sub: 'Production, preservation, packaging and stock reports', route: '/manufacturer/newManufacturerReports', testID: 'more-history-reports-btn' },
+    { icon: 'settings-outline', title: 'Settings & Audit Logs', sub: 'Plant settings, tolerances and the audit trail', route: '/manufacturer/settings' },
     ...(isAdmin
       ? [
-          {
-            icon: 'git-branch-outline' as const,
-            title: 'Unmapped Order Routing Queue',
-            sub: 'Assign orders with unmapped products to verified Approved Manufacturers',
-            route: '/manufacturer/newAdminOrderRouting',
-            testID: 'admin-unmapped-routing-btn',
-          },
-          {
-            icon: 'git-network-outline' as const,
-            title: 'Product Assignments',
-            sub: 'Assign each pickle to an approved manufacturer (super admin)',
-            route: '/manufacturer/newAdminProductMapping',
-          },
-          {
-            icon: 'flask-outline' as const,
-            title: 'Recipe Review & Validation',
-            sub: 'Approve or reject recipes, record validated shelf life and maturation with evidence',
-            route: '/manufacturer/newAdminRecipeReview',
-          },
-          {
-            icon: 'checkmark-done-outline' as const,
-            title: 'Business Data Readiness',
-            sub: 'All products: validation, manufacturer, recipe, costs and stock status',
-            route: '/manufacturer/newAdminBusinessReadiness',
-          },
-          {
-            icon: 'stats-chart-outline' as const,
-            title: 'Platform Analytics',
-            sub: 'Users, sales, verification and performance (super admin only)',
-            route: '/manufacturer/newAdminAnalytics',
-          },
-          {
-            icon: 'shield-checkmark-outline' as const,
-            title: 'Admin Manufacturer Approvals',
-            sub: 'Review pending registrations, FSSAI & KYC documents',
-            route: '/manufacturer/admin-approvals',
-          },
-          {
-            icon: 'restaurant-outline' as const,
-            title: 'Taste Attribute Approvals',
-            sub: 'Review manufacturer-submitted product characteristics',
-            route: '/manufacturer/taste-approvals',
-          },
+          { icon: 'shield-checkmark-outline' as const, title: 'Admin · Manufacturer Approvals', sub: 'Review registrations, FSSAI & KYC documents', route: '/manufacturer/admin-approvals' },
+          { icon: 'git-network-outline' as const, title: 'Admin · Product Assignments', sub: 'Assign each pickle to an approved manufacturer', route: '/manufacturer/newAdminProductMapping' },
+          { icon: 'git-branch-outline' as const, title: 'Admin · Unmapped Order Routing', sub: 'Assign orders with unmapped products', route: '/manufacturer/newAdminOrderRouting', testID: 'admin-unmapped-routing-btn' },
+          { icon: 'flask-outline' as const, title: 'Admin · Recipe Review', sub: 'Approve or reject recipes and shelf life with evidence', route: '/manufacturer/newAdminRecipeReview' },
+          { icon: 'stats-chart-outline' as const, title: 'Admin · Platform Analytics', sub: 'Users, sales, verification and performance', route: '/manufacturer/newAdminAnalytics' },
         ]
       : []),
-    {
-      icon: 'checkmark-circle-outline',
-      title: 'Onboarding & Verification Status',
-      sub: `Status: ${manufacturerProfile?.status ?? 'Approved'} · Documents & audit timeline`,
-      route: '/manufacturer/onboarding-status',
-    },
-    {
-      icon: 'business-outline',
-      title: 'Manufacturer Profile',
-      sub: `${orgName} · FSSAI & GSTIN`,
-      route: '/manufacturer/profile',
-    },
-    {
-      icon: 'settings-outline',
-      title: 'Plant Settings & Audit Logs',
-      sub: 'Team permissions, tolerances & audit trail',
-      route: '/manufacturer/settings',
-    },
   ];
 
   const renderGroup = (items: MoreMenuItem[]) => (
@@ -284,7 +109,7 @@ export default function ManufacturerMoreScreen() {
 
   return (
     <View style={styles.root} testID="manufacturer-more-screen">
-      <TopBar title="Recipes, Tools & Account" avatarText={avatarInitials} />
+      <TopBar title="More" avatarText={avatarInitials} />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <Pressable
           onPress={() => router.push('/manufacturer/profile')}
@@ -296,7 +121,7 @@ export default function ManufacturerMoreScreen() {
           <View style={styles.orgCopy}>
             <Text style={styles.orgName}>{orgName}</Text>
             <Text style={styles.orgMeta}>
-              {orgOwner} · {orgCity}
+              {[orgOwner, orgCity].filter(Boolean).join(' · ') || 'Profile details not added yet'}
             </Text>
           </View>
           <StatusBadge
@@ -305,14 +130,17 @@ export default function ManufacturerMoreScreen() {
           />
         </Pressable>
 
-        <Text style={styles.sectionTitle}>Recipes, Forecasting & Quality Tools</Text>
-        {renderGroup(recipeAndToolsItems)}
+        <Text style={styles.sectionTitle}>CUSTOMER</Text>
+        {renderGroup(customerItems)}
 
-        <Text style={styles.sectionTitle}>Procurement, Orders & Outlets</Text>
-        {renderGroup(operationsItems)}
+        <Text style={styles.sectionTitle}>SUPPLIER</Text>
+        {renderGroup(supplierItems)}
 
-        <Text style={styles.sectionTitle}>Reports, Governance & Profile</Text>
-        {renderGroup(reportsAndAccountItems)}
+        <Text style={styles.sectionTitle}>BUSINESS MANAGEMENT · PICKLE OUTLET SALES</Text>
+        {renderGroup(shopItems)}
+
+        <Text style={styles.sectionTitle}>MY BUSINESS & ACCOUNT</Text>
+        {renderGroup(accountItems)}
       </ScrollView>
     </View>
   );
@@ -342,7 +170,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     ...Platform.select({
-      web: { boxShadow: '0 4px 14px rgba(6, 77, 32, 0.16)' } as any,
+      web: { boxShadow: '0 4px 14px rgba(8, 123, 46, 0.16)' } as any,
       default: { elevation: 3 },
     }),
   },
@@ -364,7 +192,7 @@ const styles = StyleSheet.create({
   },
   orgCopy: { flex: 1, gap: 2 },
   orgName: { fontFamily: Fonts.serif, fontSize: 18.5, color: '#FFFFFF' },
-  orgMeta: { fontFamily: Fonts.sans, fontSize: 11.5, color: 'rgba(255,255,255,0.88)' },
+  orgMeta: { fontFamily: Fonts.sans, fontSize: 11.5, color: '#FFFFFF' },
   sectionTitle: {
     fontFamily: Fonts.serif,
     fontSize: 17,
@@ -380,7 +208,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.lg,
     overflow: 'hidden',
     ...Platform.select({
-      web: { boxShadow: '0 3px 10px rgba(6, 77, 32, 0.06)' } as any,
+      web: { boxShadow: '0 3px 10px rgba(8, 123, 46, 0.06)' } as any,
       default: { elevation: 2 },
     }),
   },
@@ -391,7 +219,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12.5,
     borderBottomWidth: 1,
-    borderBottomColor: '#EFE6CF',
+    borderBottomColor: '#BFE3B2',
   },
   rowLast: { borderBottomWidth: 0 },
   pressedRow: { backgroundColor: ManufacturerDesignTokens.warmCreamBg },
@@ -399,7 +227,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: ManufacturerDesignTokens.goldBorderSubtle,
     alignItems: 'center',

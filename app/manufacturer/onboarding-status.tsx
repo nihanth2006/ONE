@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, StatusTone, WebGlassStyle } from '@/constants/theme';
@@ -369,10 +369,10 @@ const styles = StyleSheet.create({
     gap: 10,
     ...WebGlassStyle.elevated(Radii.xl),
   },
-  bannerGreen: { backgroundColor: Burgundy.mintBg, borderColor: 'rgba(167, 227, 184, 0.35)' },
-  bannerRed: { backgroundColor: Burgundy.redBg, borderColor: 'rgba(255, 180, 172, 0.35)' },
+  bannerGreen: { backgroundColor: Burgundy.mintBg, borderColor: 'rgba(191, 227, 178, 0.35)' },
+  bannerRed: { backgroundColor: Burgundy.redBg, borderColor: 'rgba(191, 227, 178, 0.35)' },
   bannerAmber: { backgroundColor: Burgundy.goldSoft, borderColor: Burgundy.glassBorderStrong },
-  bannerBlue: { backgroundColor: Burgundy.blueBg, borderColor: 'rgba(188, 224, 247, 0.35)' },
+  bannerBlue: { backgroundColor: Burgundy.blueBg, borderColor: 'rgba(191, 227, 178, 0.35)' },
   bannerTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   bannerHeadline: {
     fontFamily: Fonts.serif,
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: Burgundy.redBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 180, 172, 0.35)',
+    borderColor: 'rgba(191, 227, 178, 0.35)',
     borderRadius: Radii.lg,
     padding: 14,
     gap: 4,

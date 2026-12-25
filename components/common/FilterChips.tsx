@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text } from '@/theme/newThemedReactNative';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   BrandPalette,
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     backgroundColor: 'rgba(255, 255, 255, 0.90)',
     alignItems: 'center',
     justifyContent: 'center',

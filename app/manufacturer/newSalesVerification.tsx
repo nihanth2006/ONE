@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useFocusEffect } from 'expo-router';
 import { Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
 import { BrandPalette } from '@/constants/newTheme';
@@ -141,6 +141,6 @@ const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   title: { fontFamily: Fonts.sansBold, fontSize: 14, color: BrandPalette.textDark, flex: 1 },
   sub: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary },
-  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#B45309' },
+  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#075B25' },
   actions: { flexDirection: 'row', gap: 10, marginTop: 6 },
 });

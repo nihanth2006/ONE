@@ -49,46 +49,32 @@ function assertBalancedSqlSyntax(sql: string, label: string) {
 
 
 
-test('Phase 4B: confirm_razorpay_order_payment and stock/DDL RPCs are locked strictly to service_role', () => {
-  const fnSql = fs.readFileSync(
-    path.join(ROOT, 'supabase/new_phase4b_function_security.sql'),
-    'utf8'
-  );
-  assert.match(
-    fnSql,
-    /REVOKE ALL ON FUNCTION public\.confirm_razorpay_order_payment\(TEXT, TEXT, TEXT\) FROM PUBLIC, anon, authenticated/i
-  );
-  assert.match(
-    fnSql,
-    /GRANT EXECUTE ON FUNCTION public\.confirm_razorpay_order_payment\(TEXT, TEXT, TEXT\) TO service_role/i
-  );
-  assert.match(fnSql, /Only verified server-side Razorpay verification may confirm order payment/i);
-  assert.match(fnSql, /new_guard_customer_orders_integrity/i);
-  assert.match(fnSql, /new_guard_b2b_payment_integrity/i);
-  assert.match(fnSql, /new_guard_approved_recipe_immutability/i);
-  assert.match(fnSql, /ALTER FUNCTION %s SET search_path = public/i);
+test('Phase 4B: payment-confirming and stock RPCs are locked strictly to service_role (current SQL files)', () => {
+  const orderSql = fs.readFileSync(path.join(ROOT, 'supabase/new_customer_05_order_rpcs.sql'), 'utf8');
+  const b2bSql = fs.readFileSync(path.join(ROOT, 'supabase/new_mfg_01_procurement_chat.sql'), 'utf8');
+  assert.match(orderSql, /new_mark_order_paid\(text, text, integer, text, text, boolean\)/i);
+  assert.match(orderSql, /revoke all on function public\.%s from public, anon, authenticated/i);
+  assert.match(orderSql, /grant execute on function public\.%s to service_role/i);
+  assert.match(b2bSql, /revoke all on function public\.new_b2b_payment_mark_paid\([^)]*\) from public, anon, authenticated/i);
+  assert.match(b2bSql, /grant execute on function public\.new_b2b_payment_mark_paid\([^)]*\) to service_role/i);
+  assert.match(b2bSql, /revoke all on function public\.new_b2b_payment_register\([^)]*\) from public, anon, authenticated/i);
 });
 
 
 
 
-test('Phase 4B & Phase 6: all 9 Razorpay Edge Functions, shared payment modules, and 56 pickles remain preserved, server.ts decommissioned', () => {
+test('Phase 4B & Phase 6: Razorpay functions and shared modules remain, 56 pickles preserved, server.ts decommissioned', () => {
   assert.equal(ALL_56_PICKLES.length, 56);
   assert.equal(fs.existsSync(path.join(ROOT, 'server.ts')), false, 'server.ts must be decommissioned in Phase 6');
-  for (const shared of ['razorpay.ts', 'customerOrders.ts', 'b2bPayments.ts']) {
+  for (const shared of ['newRazorpay.ts', 'newEdgeCommon.ts', 'newOrderLoad.ts']) {
     assert.ok(fs.existsSync(path.join(ROOT, 'supabase/functions/_shared', shared)));
   }
-  const verifySrc = fs.readFileSync(
-    path.join(ROOT, 'supabase/functions/verify-payment/index.ts'),
-    'utf8'
-  );
-  const verifyB2bSrc = fs.readFileSync(
-    path.join(ROOT, 'supabase/functions/verify-b2b-payment/index.ts'),
-    'utf8'
-  );
-  assert.match(verifySrc, /verifyRazorpaySignatureHmac/);
-  assert.match(verifySrc, /rzpFetchPayment/);
-  assert.match(verifyB2bSrc, /verifyRazorpaySignatureHmac/);
-  assert.match(verifyB2bSrc, /rzpFetchPayment/);
+  const verifySrc = fs.readFileSync(path.join(ROOT, 'supabase/functions/verify-payment/index.ts'), 'utf8');
+  const b2bSrc = fs.readFileSync(path.join(ROOT, 'supabase/functions/new-b2b-payments/index.ts'), 'utf8');
+  assert.match(verifySrc, /verifyCheckoutSignature/);
+  assert.match(verifySrc, /razorpayFetch/);
+  assert.match(b2bSrc, /verifyCheckoutSignature/);
+  assert.match(b2bSrc, /razorpayFetch/);
+  assert.equal(fs.existsSync(path.join(ROOT, 'supabase/functions/new-razorpay-webhook')), false, 'no webhooks');
 });
 

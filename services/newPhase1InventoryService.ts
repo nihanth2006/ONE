@@ -9,6 +9,8 @@ export interface MaterialReceiptInput {
   receivedQuantity: number;
   acceptedQuantity: number;
   rejectedQuantity: number;
+  damagedQuantity?: number;
+  receiptDate?: string;
   unit: string;
   purchasePrice: number;
   supplierLotNumber?: string;
@@ -180,19 +182,20 @@ export const newPhase1InventoryService = {
           deliveryCharge: 0,
           totalValue: 0,
           paymentTerms: 'Standard',
-          status: 'CONFIRMED' as any,
+          status: (status === 'FULFILLED' ? 'DISPATCHED' : 'CONFIRMED') as any,
           image: '',
           receivedQuantity: 0,
           acceptedQuantity: 0,
           rejectedQuantity: 0,
           remainingPendingQuantity: qty,
-          materialReceivingStatus: status === 'FULFILLED' ? 'Fulfilled — Ready to Receive' : 'Confirmed — Ready to Receive',
+          materialReceivingStatus: status === 'FULFILLED' ? 'Fulfilled by supplier — not yet received' : 'Confirmed by supplier — awaiting fulfilment',
           storageLocation: '',
           hasPurchaseOrder: false,
           canConfirmPo: true,
           canConfirmArrival: false,
-          canInspectAndReceive: true,
-          receivingMode: 'READY_FOR_INSPECTION',
+          // Supplier fulfilment and your goods receipt are separate: receiving unlocks only once the supplier has fulfilled the requirement.
+          canInspectAndReceive: status === 'FULFILLED',
+          receivingMode: status === 'FULFILLED' ? 'READY_FOR_INSPECTION' : 'AWAITING_SUPPLIER_DISPATCH',
           receivingStatusLabel: status === 'FULFILLED' ? 'Fulfilled by Supplier' : 'Confirmed by Supplier',
           dispatchVehicleRef: null,
           dispatchNotes: r.supplier_response_note || null,
@@ -236,24 +239,27 @@ export const newPhase1InventoryService = {
     purchaseOrder?: ReceivingQueueOrder;
   }> {
     if (!supabase) return { ok: false, error: 'Backend is not configured.' };
-    const { data, error } = await supabase.rpc('new_receive_material', {
+    const { data, error } = await supabase.rpc('new_receive_goods', {
       p_purchase_order_id: input.purchaseOrderId,
+      p_received_quantity: input.receivedQuantity,
       p_accepted_quantity: input.acceptedQuantity,
       p_rejected_quantity: input.rejectedQuantity,
+      p_damaged_quantity: input.damagedQuantity ?? 0,
       p_rejection_reason: input.rejectionReason || null,
-      p_quality_grade: '',
       p_supplier_batch_ref: input.supplierLotNumber || null,
       // Expiry is only stored when the supplier/inspector actually provides one; it is never invented.
       p_expiry_date: input.expiryDate || null,
       p_storage_location: input.storageLocation || '',
       p_delivery_note: input.inspectionNotes || '',
-      p_photo_paths: [],
+      p_receipt_date: input.receiptDate || null,
+      p_idempotency_key: input.idempotencyKey || null,
     });
     if (error) return { ok: false, error: error.message };
     const { data: po } = await supabase.from('new_purchase_orders').select('*').eq('id', input.purchaseOrderId).maybeSingle();
     const mapped = po ? mapPoRow(po) : undefined;
     return {
       ok: true,
+      idempotentReplay: Boolean(data?.idempotentReplay),
       addedInventoryQty: Number(data?.acceptedQuantity ?? input.acceptedQuantity),
       remainingPendingQty: mapped?.remainingPendingQuantity ?? 0,
       lotCode: data?.lotCode ?? null,

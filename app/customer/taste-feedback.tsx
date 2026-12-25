@@ -8,7 +8,7 @@ import {
   Pressable,
   Image,
   Modal,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
@@ -710,7 +710,7 @@ const styles = StyleSheet.create({
     ...WebGlassStyle.capsule(20),
   },
   tabBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: Radii.pill },
-  tabBtnActive: { backgroundColor: '#059669' },
+  tabBtnActive: { backgroundColor: '#087B2E' },
   tabText: { fontFamily: Fonts.sansBold, fontSize: 12, color: Burgundy.creamSoft },
   tabTextActive: { color: '#FFFFFF' },
   sectionHeaderPill: {
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
     borderColor: Burgundy.glassBorder,
     backgroundColor: Burgundy.glassDark,
   },
-  chipBoxActive: { backgroundColor: '#059669', borderColor: '#047857' },
+  chipBoxActive: { backgroundColor: '#087B2E', borderColor: '#075B25' },
   chipText: { fontFamily: Fonts.sansSemiBold, fontSize: 11, color: Burgundy.creamSoft },
   chipTextActive: { color: '#FFFFFF' },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
@@ -886,16 +886,16 @@ const styles = StyleSheet.create({
   },
   emptyTitle: { fontFamily: Fonts.serif, fontSize: 16, color: Burgundy.cream },
   emptySub: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamSoft, textAlign: 'center' },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.52)', justifyContent: 'flex-end', alignItems: 'center' },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(8, 123, 46, 0.52)', justifyContent: 'flex-end', alignItems: 'center' },
   modalSheet: {
     width: '100%',
     maxWidth: 460,
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F1FBEA',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderWidth: 1,
     borderTopWidth: 2,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     padding: 20,
     maxHeight: '85%',
     gap: 12,
@@ -930,7 +930,7 @@ const styles = StyleSheet.create({
   findingCard: {
     backgroundColor: Burgundy.mintBg,
     borderWidth: 1,
-    borderColor: 'rgba(167, 227, 184, 0.35)',
+    borderColor: 'rgba(191, 227, 178, 0.35)',
     borderRadius: Radii.md,
     padding: 12,
     gap: 4,

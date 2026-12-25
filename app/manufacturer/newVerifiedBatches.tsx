@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -53,7 +53,7 @@ export default function NewVerifiedBatchesScreen() {
             <Button
               title="Verify a Batch Now"
               compact
-              onPress={() => router.push('/manufacturer/newBatchRecipeVerification')}
+              onPress={() => router.push('/manufacturer/newStartProduction')}
             />
           </View>
         ) : (
@@ -92,7 +92,7 @@ export default function NewVerifiedBatchesScreen() {
                   ))}
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4, marginTop: 4 }}>
-                  <Text style={{ fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.blue }}>Open Batch Details</Text>
+                  <Text style={{ fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.emeraldDeep }}>Open Batch Details</Text>
                   <Ionicons name="chevron-forward" size={14} color={BrandPalette.blue} />
                 </View>
               </Pressable>
@@ -149,12 +149,12 @@ const styles = StyleSheet.create({
     ...Shadows.card,
   },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  batchId: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.blue },
+  batchId: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.emeraldDeep },
   pickleName: { fontFamily: Fonts.serif, fontSize: 18, color: BrandPalette.textDark },
   metaText: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary },
   dateText: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textMuted, marginTop: 2 },
   ingBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderRadius: Radii.md,
     padding: 10,
     marginTop: 6,
@@ -162,6 +162,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: BrandPalette.border,
   },
-  ingTitle: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.emeraldDark, marginBottom: 2 },
+  ingTitle: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.emeraldDeep, marginBottom: 2 },
   ingItem: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textDark },
 });

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Linking, Platform, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, RefreshControl, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BrandPalette, Fonts, Radii, StatusTone, WebGlassStyle } from '@/constants/theme';
@@ -392,21 +392,21 @@ const styles = StyleSheet.create({
   card: {
     position: 'relative',
     overflow: 'hidden',
-    backgroundColor: 'rgba(255, 253, 247, 0.92)',
+    backgroundColor: 'rgba(248, 249, 250, 0.92)',
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.92)',
+    borderColor: 'rgba(234, 234, 234, 0.92)',
     borderRadius: 22,
     padding: 15,
     gap: 8,
     ...WebGlassStyle.elevated(22),
   },
-  alertCard: { backgroundColor: '#FEF2F2', borderColor: '#FECACA' },
-  warnCard: { backgroundColor: '#FFFBEB', borderColor: '#FDE68A' },
-  alertTitle: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#B91C1C' },
-  warnTitle: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#B45309' },
+  alertCard: { backgroundColor: '#F1FBEA', borderColor: '#BFE3B2' },
+  warnCard: { backgroundColor: '#F1FBEA', borderColor: '#BFE3B2' },
+  alertTitle: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#075B25' },
+  warnTitle: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#075B25' },
   bannerTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   headline: { fontFamily: Fonts.serif, fontSize: 22, color: BrandPalette.darkText, marginTop: 4 },
-  body: { fontFamily: Fonts.sans, fontSize: 12, lineHeight: 18, color: '#4B5563' },
+  body: { fontFamily: Fonts.sans, fontSize: 12, lineHeight: 18, color: '#4F6A57' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   cardTitle: { fontFamily: Fonts.sansBold, fontSize: 13.5, color: BrandPalette.darkText },
   row: {
@@ -414,24 +414,24 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 7,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(229, 231, 235, 0.92)',
+    borderBottomColor: 'rgba(234, 234, 234, 0.92)',
   },
-  lbl: { fontFamily: Fonts.sans, fontSize: 12, color: '#6B7280' },
+  lbl: { fontFamily: Fonts.sans, fontSize: 12, color: '#4F6A57' },
   val: { fontFamily: Fonts.sansSemiBold, fontSize: 12, color: BrandPalette.darkText, textAlign: 'right', flex: 1, marginLeft: 12 },
-  hint: { fontFamily: Fonts.sans, fontSize: 11, color: '#6B7280' },
+  hint: { fontFamily: Fonts.sans, fontSize: 11, color: '#4F6A57' },
   docRow: {
     flexDirection: 'row',
     gap: 10,
     paddingVertical: 9,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(229, 231, 235, 0.92)',
+    borderBottomColor: 'rgba(234, 234, 234, 0.92)',
   },
   docName: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.darkText },
-  docNote: { fontFamily: Fonts.sansMedium, fontSize: 11, color: '#B91C1C' },
+  docNote: { fontFamily: Fonts.sansMedium, fontSize: 11, color: '#075B25' },
   docActions: { alignItems: 'flex-end', gap: 6 },
   docButtons: { flexDirection: 'row', gap: 6 },
-  error: { fontFamily: Fonts.sansMedium, fontSize: 12, color: '#B91C1C' },
-  auditRow: { paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(229, 231, 235, 0.92)', gap: 2 },
+  error: { fontFamily: Fonts.sansMedium, fontSize: 12, color: '#075B25' },
+  auditRow: { paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(234, 234, 234, 0.92)', gap: 2 },
   auditHead: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  auditMeta: { fontFamily: Fonts.sansMedium, fontSize: 11, color: BrandPalette.emerald },
+  auditMeta: { fontFamily: Fonts.sansMedium, fontSize: 11, color: BrandPalette.emeraldDeep },
 });

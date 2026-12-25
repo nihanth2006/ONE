@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { Ionicons } from '@expo/vector-icons';
 import { BrandPalette, Fonts, UltraGlass } from '@/constants/theme';
 import { Button } from './Button';
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: 'rgba(255, 255, 255, 0.90)',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     overflow: 'hidden',
     position: 'relative',
   },

@@ -96,7 +96,7 @@ export function buildRazorpayCheckoutOptions(
       ...(contact ? { contact } : {}),
     },
     theme: {
-      color: '#A8161A',
+      color: '#087B2E',
     },
   };
 }

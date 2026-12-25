@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -222,7 +222,7 @@ export default function CustomerComplaintsScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 34 },
+  scroll: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 116 },
   formCard: {
     backgroundColor: CustomerThemePalette.elevatedSurface,
     borderWidth: 1,

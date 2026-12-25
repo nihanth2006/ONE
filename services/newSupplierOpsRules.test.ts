@@ -18,12 +18,13 @@ import {
 } from './newSupplierOpsRules';
 
 describe('shipment stages', () => {
-  it('has PREPARING plus the seven delivery stages in order', () => {
-    assert.deepEqual([...SHIPMENT_STAGES], ['PREPARING', 'ORDER_PREPARED', 'PACKAGING_COMPLETED', 'READY_FOR_DISPATCH', 'DISPATCHED', 'IN_TRANSIT', 'REACHED_DESTINATION', 'DELIVERED']);
+  it('has PREPARING plus the delivery stages in order (incl. Out for delivery)', () => {
+    assert.deepEqual([...SHIPMENT_STAGES], ['PREPARING', 'ORDER_PREPARED', 'PACKAGING_COMPLETED', 'READY_FOR_DISPATCH', 'DISPATCHED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'REACHED_DESTINATION', 'DELIVERED']);
   });
   it('only allows the next stage', () => {
     assert.equal(nextShipmentStage('PREPARING'), 'ORDER_PREPARED');
-    assert.equal(nextShipmentStage('IN_TRANSIT'), 'REACHED_DESTINATION');
+    assert.equal(nextShipmentStage('IN_TRANSIT'), 'OUT_FOR_DELIVERY');
+    assert.equal(nextShipmentStage('OUT_FOR_DELIVERY'), 'REACHED_DESTINATION');
     assert.equal(nextShipmentStage('DELIVERED'), null);
     assert.equal(nextShipmentStage('CANCELLED'), null);
   });
@@ -39,9 +40,12 @@ describe('shipment stages', () => {
     assert.equal(validateStageDetails('DISPATCHED', { transporterName: 'ABC', trackingReference: 'LR1' }), null);
   });
   it('delivery needs proof', () => {
-    assert.match(validateStageDetails('DELIVERED', {}) ?? '', /proof of delivery/i);
-    assert.equal(validateStageDetails('DELIVERED', { proofPath: 'x/y.jpg' }), null);
-    assert.equal(validateStageDetails('DELIVERED', { existingProofOfDelivery: 'x/y.jpg' }), null);
+    assert.match(validateStageDetails('DELIVERED', {}) ?? '', /delivered quantity/i);
+    assert.match(validateStageDetails('DELIVERED', { deliveredQuantity: '10' }) ?? '', /proof of delivery/i);
+    assert.match(validateStageDetails('DELIVERED', { proofPath: 'x/y.jpg', deliveredQuantity: '0' }) ?? '', /delivered quantity/i);
+    assert.match(validateStageDetails('DELIVERED', { proofPath: 'x/y.jpg', deliveredQuantity: '11', shipmentQuantity: 10 }) ?? '', /cannot exceed/i);
+    assert.equal(validateStageDetails('DELIVERED', { proofPath: 'x/y.jpg', deliveredQuantity: '9.5', shipmentQuantity: 10 }), null);
+    assert.equal(validateStageDetails('DELIVERED', { existingProofOfDelivery: 'x/y.jpg', deliveredQuantity: '5' }), null);
   });
   it('prepared quantity cannot exceed shipment quantity', () => {
     assert.match(validateStageDetails('ORDER_PREPARED', { preparedQuantity: '11', shipmentQuantity: 10 }) ?? '', /cannot exceed/);
@@ -52,7 +56,7 @@ describe('shipment stages', () => {
 describe('supplier order buckets', () => {
   it('maps lifecycle to NEW / CONFIRMED / PREPARING / COMPLETED', () => {
     assert.equal(classifySupplierOrder({ status: 'AWAITING_PAYMENT' }), 'NEW');
-    assert.equal(classifySupplierOrder({ status: 'CONFIRMED' }), 'NEW');
+    assert.equal(classifySupplierOrder({ status: 'CONFIRMED' }), 'CONFIRMED');
     assert.equal(classifySupplierOrder({ status: 'CONFIRMED', supplierConfirmedAt: '2026-01-01' }), 'CONFIRMED');
     assert.equal(classifySupplierOrder({ status: 'CONFIRMED', supplierConfirmedAt: 'x' }, [{ stage: 'PREPARING', quantity: 5 }]), 'PREPARING');
     assert.equal(classifySupplierOrder({ status: 'DISPATCHED', supplierConfirmedAt: 'x' }), 'PREPARING');

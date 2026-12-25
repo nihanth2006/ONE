@@ -11,12 +11,14 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Fonts, Radii } from '@/constants/theme';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { ReasonDialog } from '@/components/manufacturer/newMfgUi';
+import { requestQuotationRevision } from '@/services/newMfgRedesignService';
 import {
   BusinessChatMessage,
   BusinessChatQuotation,
@@ -131,6 +133,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
   const [quoteRespondTarget, setQuoteRespondTarget] = useState<BusinessChatQuotation | null>(null);
   const [acceptConfirmQuote, setAcceptConfirmQuote] = useState<BusinessChatQuotation | null>(null);
   const [rejectConfirmQuote, setRejectConfirmQuote] = useState<BusinessChatQuotation | null>(null);
+  const [revisionQuote, setRevisionQuote] = useState<BusinessChatQuotation | null>(null);
   const [paymentRequestModalOpen, setPaymentRequestModalOpen] = useState(false);
   const [paymentPreselectOrderId, setPaymentPreselectOrderId] = useState<string | null>(null);
   const [cancelPaymentTarget, setCancelPaymentTarget] =
@@ -778,7 +781,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                   {counterpartyName}
                 </Text>
                 {counterpartyVerified && (
-                  <Ionicons name="checkmark-circle" size={15} color="#F5D56E" />
+                  <Ionicons name="checkmark-circle" size={15} color="#F1FBEA" />
                 )}
               </View>
               <Text style={styles.partySub} numberOfLines={1}>
@@ -807,7 +810,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                       : 'archive-outline'
                   }
                   size={20}
-                  color="#F5D56E"
+                  color="#F1FBEA"
                 />
               </Pressable>
             )}
@@ -822,7 +825,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                 <Ionicons
                   name={isDirectThread ? 'chatbubble-ellipses-outline' : 'cube-outline'}
                   size={17}
-                  color="#0E6626"
+                  color="#173B22"
                 />
               </View>
               <View style={{ flex: 1 }}>
@@ -871,7 +874,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                     accessibilityRole="button"
                     accessibilityLabel="Request Payment"
                   >
-                    <Ionicons name="card-outline" size={13} color="#083A15" />
+                    <Ionicons name="card-outline" size={13} color="#173B22" />
                     <Text style={styles.requestPaymentBtnText}>Request Payment</Text>
                   </Pressable>
                 </View>
@@ -896,9 +899,9 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
               style={styles.loadEarlierBtn}
             >
               {loadingOlder ? (
-                <ActivityIndicator size="small" color="#0E6626" />
+                <ActivityIndicator size="small" color="#173B22" />
               ) : (
-                <Ionicons name="time-outline" size={15} color="#0E6626" />
+                <Ionicons name="time-outline" size={15} color="#173B22" />
               )}
               <Text style={styles.loadEarlierText}>
                 {loadingOlder ? 'Loading earlier messages...' : 'Load Earlier Messages'}
@@ -907,7 +910,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
           )}
 
           <View style={styles.securityNote}>
-            <Ionicons name="shield-checkmark-outline" size={14} color="#0E6626" />
+            <Ionicons name="shield-checkmark-outline" size={14} color="#173B22" />
             <Text style={styles.securityNoteText}>
               End-to-end participant-locked business thread. Images (≤10 MB), PDFs (≤25 MB), and quotations are stored privately.
             </Text>
@@ -915,17 +918,17 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
 
           {accessError ? (
             <View style={styles.accessDeniedBox}>
-              <Ionicons name="lock-closed-outline" size={20} color="#991B1B" />
+              <Ionicons name="lock-closed-outline" size={20} color="#075B25" />
               <Text style={styles.accessDeniedText}>{accessError}</Text>
             </View>
           ) : loading ? (
             <View style={styles.loadingBox}>
-              <ActivityIndicator size="small" color="#0E6626" />
+              <ActivityIndicator size="small" color="#173B22" />
               <Text style={styles.loadingText}>Loading private conversation...</Text>
             </View>
           ) : messages.length === 0 ? (
             <View style={styles.emptyThreadCard}>
-              <Ionicons name="chatbubbles-outline" size={32} color="#0E6626" />
+              <Ionicons name="chatbubbles-outline" size={32} color="#173B22" />
               <Text style={styles.emptyThreadTitle}>Start Your Business Conversation</Text>
               <Text style={styles.emptyThreadSub}>
                 Send a message, share raw material photos or PDF specs, or{' '}
@@ -1018,10 +1021,29 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                 }
               }
 
+              if (msg.messageType === 'system' && msg.metadata?.cardType === 'material_request') {
+                const md: any = msg.metadata;
+                return (
+                  <View key={msg.id} style={styles.requestCard} testID={`material-request-card-${msg.id}`}>
+                    <View style={styles.requestCardHead}>
+                      <Ionicons name="cube-outline" size={16} color="#0B7A5A" />
+                      <Text style={styles.requestCardTitle}>Material request</Text>
+                    </View>
+                    <Text style={styles.requestCardMain}>{md.ingredientName}</Text>
+                    <Text style={styles.requestCardLine}>Quantity: {md.quantity} {md.unit || 'kg'}</Text>
+                    {md.minOrderQuantityKg != null ? <Text style={styles.requestCardLine}>Minimum order: {md.minOrderQuantityKg} kg</Text> : null}
+                    {md.listedPricePerKg != null ? <Text style={styles.requestCardLine}>Listed price: ₹{md.listedPricePerKg}/kg (final price is agreed in this chat)</Text> : <Text style={styles.requestCardLine}>Price: to be agreed in this chat</Text>}
+                    {md.desiredPurchaseDate ? <Text style={styles.requestCardLine}>Purchase by: {md.desiredPurchaseDate}</Text> : null}
+                    {md.desiredDeliveryDate ? <Text style={styles.requestCardLine}>Deliver by: {md.desiredDeliveryDate}</Text> : null}
+                    <Text style={styles.quoteTimestamp}>{msg.timestamp}</Text>
+                  </View>
+                );
+              }
+
               if (msg.messageType === 'system') {
                 return (
                   <View key={msg.id} style={styles.systemPill}>
-                    <Ionicons name="information-circle-outline" size={14} color="#0E6626" />
+                    <Ionicons name="information-circle-outline" size={14} color="#173B22" />
                     <Text style={styles.systemPillText}>{msg.content || msg.text}</Text>
                   </View>
                 );
@@ -1040,7 +1062,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                       busy={actionBusy}
                       onSupplierRespond={(q) => setQuoteRespondTarget(q)}
                       onManufacturerAccept={(q) => setAcceptConfirmQuote(q)}
-                      onManufacturerNegotiate={(q) => handleQuotationAction(q, 'Negotiating')}
+                      onManufacturerNegotiate={(q) => setRevisionQuote(q)}
                       onManufacturerReject={(q) => setRejectConfirmQuote(q)}
                       purchaseOrder={
                         poStates.find(
@@ -1142,7 +1164,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
               accessibilityRole="button"
               accessibilityLabel="Attach image"
             >
-              <Ionicons name="image-outline" size={21} color="#0E6626" />
+              <Ionicons name="image-outline" size={21} color="#173B22" />
             </Pressable>
 
             <Pressable
@@ -1152,7 +1174,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
               accessibilityRole="button"
               accessibilityLabel="Attach PDF document"
             >
-              <Ionicons name="document-text-outline" size={21} color="#0E6626" />
+              <Ionicons name="document-text-outline" size={21} color="#173B22" />
             </Pressable>
 
             <Pressable
@@ -1164,7 +1186,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                 role === 'manufacturer' ? 'Request quotation' : 'Respond to quotation'
               }
             >
-              <Ionicons name="pricetag-outline" size={20} color="#B45309" />
+              <Ionicons name="pricetag-outline" size={20} color="#075B25" />
             </Pressable>
 
             {role === 'supplier' && (
@@ -1175,7 +1197,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                 accessibilityRole="button"
                 accessibilityLabel="Request Payment"
               >
-                <Ionicons name="card-outline" size={20} color="#0E6626" />
+                <Ionicons name="card-outline" size={20} color="#173B22" />
               </Pressable>
             )}
 
@@ -1189,7 +1211,7 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
                   ? 'Add optional caption...'
                   : `Message ${counterpartyName}...`
               }
-              placeholderTextColor="#6B7280"
+              placeholderTextColor="#4F6A57"
               style={styles.input}
             />
 
@@ -1271,6 +1293,23 @@ export function NewBusinessChatWorkspace(props: BusinessChatWorkspaceProps) {
         }}
       />
 
+      <ReasonDialog
+        visible={Boolean(revisionQuote)}
+        title="Request a revised quotation"
+        message="Tell the supplier what to change (price, quantity, charges, delivery). The supplier will send a new version."
+        confirmLabel="Send request"
+        onCancel={() => setRevisionQuote(null)}
+        onConfirm={async (note) => {
+          const q = revisionQuote; setRevisionQuote(null);
+          if (!q) return;
+          try {
+            await requestQuotationRevision(q.id, note);
+            showToast('Revision requested. The supplier has been notified.');
+            if (q.conversationId) newBusinessChatService.getQuotations(q.conversationId).then(upsertQuotationsList);
+          } catch (e: any) { showToast(e?.message || 'Could not request a revision.'); }
+        }}
+      />
+
       <ConfirmDialog
         visible={Boolean(rejectConfirmQuote)}
         title="Reject Supplier Quotation?"
@@ -1333,12 +1372,12 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   root: {
     flex: 1,
-    backgroundColor: '#FAF8F2',
+    backgroundColor: '#F1FBEA',
   },
   headerWrap: {
-    backgroundColor: '#0E6626',
+    backgroundColor: '#087B2E',
     borderBottomWidth: 1.5,
-    borderBottomColor: '#D4AF37',
+    borderBottomColor: '#087B2E',
     paddingHorizontal: 10,
     paddingBottom: 10,
     alignItems: 'center',
@@ -1361,16 +1400,16 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: '#0A4B1C',
+    backgroundColor: '#087B2E',
     borderWidth: 1.5,
-    borderColor: '#D4AF37',
+    borderColor: '#087B2E',
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontFamily: Fonts.serif,
     fontSize: 15,
-    color: '#FFFDF7',
+    color: '#FFFFFF',
   },
   headerCopy: {
     flex: 1,
@@ -1389,13 +1428,13 @@ const styles = StyleSheet.create({
   partySub: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.85)',
+    color: '#FFFFFF',
     marginTop: 1,
   },
   contextStripWrap: {
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F1FBEA',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(212, 175, 55, 0.45)',
+    borderBottomColor: 'rgba(8, 123, 46, 0.45)',
     paddingHorizontal: 12,
     paddingVertical: 8,
     alignItems: 'center',
@@ -1411,30 +1450,30 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: 'rgba(14, 102, 38, 0.25)',
+    borderColor: 'rgba(7, 91, 37, 0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   contextTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#083A15',
+    color: '#173B22',
   },
   contextSub: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#4B5563',
+    color: '#4F6A57',
     marginTop: 1,
   },
   quickQuoteBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#0E6626',
+    backgroundColor: '#087B2E',
     borderWidth: 1,
-    borderColor: '#D4AF37',
+    borderColor: '#087B2E',
     borderRadius: Radii.pill,
     paddingHorizontal: 11,
     paddingVertical: 7,
@@ -1454,9 +1493,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#F5D56E',
+    backgroundColor: '#BFE3B2',
     borderWidth: 1,
-    borderColor: '#0E6626',
+    borderColor: '#075B25',
     borderRadius: Radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 7,
@@ -1465,7 +1504,7 @@ const styles = StyleSheet.create({
   requestPaymentBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#083A15',
+    color: '#173B22',
   },
   thread: {
     width: '100%',
@@ -1483,7 +1522,7 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#D4AF37',
+    borderColor: '#087B2E',
     borderRadius: Radii.pill,
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -1492,15 +1531,15 @@ const styles = StyleSheet.create({
   loadEarlierText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#0E6626',
+    color: '#173B22',
   },
   securityNote: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: 'rgba(14, 102, 38, 0.2)',
+    borderColor: 'rgba(7, 91, 37, 0.2)',
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 7,
@@ -1511,7 +1550,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 11,
     lineHeight: 15,
-    color: '#065F46',
+    color: '#173B22',
   },
   accessDeniedBox: {
     flexDirection: 'row',
@@ -1520,14 +1559,14 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
-    backgroundColor: '#FEF2F2',
+    borderColor: '#BFE3B2',
+    backgroundColor: '#F1FBEA',
   },
   accessDeniedText: {
     flex: 1,
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#991B1B',
+    color: '#075B25',
   },
   loadingBox: {
     paddingVertical: 32,
@@ -1537,12 +1576,12 @@ const styles = StyleSheet.create({
   loadingText: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#4B5563',
+    color: '#4F6A57',
   },
   emptyThreadCard: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1.2,
-    borderColor: '#D4AF37',
+    borderColor: '#087B2E',
     borderRadius: 18,
     padding: 22,
     alignItems: 'center',
@@ -1552,23 +1591,28 @@ const styles = StyleSheet.create({
   emptyThreadTitle: {
     fontFamily: Fonts.serif,
     fontSize: 17,
-    color: '#083A15',
+    color: '#173B22',
   },
   emptyThreadSub: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#4B5563',
+    color: '#4F6A57',
     textAlign: 'center',
     lineHeight: 18,
   },
+  requestCard: { alignSelf: 'center', width: '92%', backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#0B7A5A', padding: 12, gap: 3 },
+  requestCardHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  requestCardTitle: { fontSize: 11, fontWeight: '700', color: '#0B7A5A', letterSpacing: 0.6 },
+  requestCardMain: { fontSize: 16, fontWeight: '700', color: '#173B22' },
+  requestCardLine: { fontSize: 12.5, color: '#173B22' },
   systemPill: {
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FEF9E7',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#D4AF37',
+    borderColor: '#087B2E',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -1578,7 +1622,7 @@ const styles = StyleSheet.create({
   systemPillText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#083A15',
+    color: '#173B22',
     flexShrink: 1,
   },
   quoteBubbleWrap: {
@@ -1589,7 +1633,7 @@ const styles = StyleSheet.create({
   quoteTimestamp: {
     fontFamily: Fonts.sans,
     fontSize: 10,
-    color: '#6B7280',
+    color: '#4F6A57',
     alignSelf: 'flex-end',
     paddingRight: 4,
   },
@@ -1603,20 +1647,20 @@ const styles = StyleSheet.create({
   bubbleThem: {
     alignSelf: 'flex-start',
     backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(212, 175, 55, 0.55)',
+    borderColor: 'rgba(8, 123, 46, 0.55)',
     borderTopLeftRadius: 4,
   },
   bubbleMe: {
     alignSelf: 'flex-end',
-    backgroundColor: '#0E6626',
-    borderColor: '#D4AF37',
+    backgroundColor: '#087B2E',
+    borderColor: '#087B2E',
     borderTopRightRadius: 4,
   },
   bubbleText: {
     fontFamily: Fonts.sans,
     fontSize: 13.5,
     lineHeight: 19,
-    color: '#111827',
+    color: '#173B22',
   },
   bubbleTextMe: {
     color: '#FFFFFF',
@@ -1631,13 +1675,13 @@ const styles = StyleSheet.create({
   bubbleMeta: {
     fontFamily: Fonts.sans,
     fontSize: 10,
-    color: '#6B7280',
+    color: '#4F6A57',
   },
   bubbleMetaMe: {
     color: 'rgba(255, 255, 255, 0.78)',
   },
   retryChip: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#F1FBEA',
     borderRadius: 8,
     paddingHorizontal: 7,
     paddingVertical: 2,
@@ -1645,12 +1689,12 @@ const styles = StyleSheet.create({
   retryChipText: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#991B1B',
+    color: '#075B25',
   },
   composerWrap: {
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1.2,
-    borderTopColor: '#D4AF37',
+    borderTopColor: '#087B2E',
     paddingHorizontal: 10,
     paddingTop: 8,
     alignItems: 'center',
@@ -1666,9 +1710,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#FAF8F2',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: 'rgba(212, 175, 55, 0.45)',
+    borderColor: 'rgba(8, 123, 46, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1676,23 +1720,23 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 44,
     maxHeight: 96,
-    backgroundColor: '#FAF8F2',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: '#D5EBCB',
     borderRadius: 22,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontFamily: Fonts.sans,
     fontSize: 13.5,
-    color: '#111827',
+    color: '#173B22',
   },
   sendBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#0E6626',
+    backgroundColor: '#087B2E',
     borderWidth: 1.5,
-    borderColor: '#D4AF37',
+    borderColor: '#087B2E',
     alignItems: 'center',
     justifyContent: 'center',
   },

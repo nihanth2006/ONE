@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -589,7 +589,7 @@ export default function CustomerPaymentScreen() {
           <View style={styles.failureCard} accessibilityRole="alert">
             <View style={styles.failureHeader}>
               <View style={styles.failureIconCircle}>
-                <Ionicons name="close-circle" size={26} color="#DC2626" />
+                <Ionicons name="close-circle" size={26} color="#075B25" />
               </View>
               <View style={styles.failureCopy}>
                 <Text style={styles.failureBrand}>MA INTI PACHALLU</Text>
@@ -721,9 +721,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   failureCard: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1.5,
-    borderColor: '#FCA5A5',
+    borderColor: '#BFE3B2',
     borderRadius: Radii.xl,
     padding: 16,
     marginBottom: 18,
@@ -738,7 +738,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#F1FBEA',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -750,15 +750,15 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9,
     letterSpacing: 0.9,
-    color: '#B91C1C',
+    color: '#075B25',
   },
   failureTitle: {
     fontFamily: Fonts.serif,
     fontSize: 20,
-    color: '#7F1D1D',
+    color: '#075B25',
   },
   failureCodePill: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#F1FBEA',
     borderRadius: Radii.sm,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -766,18 +766,18 @@ const styles = StyleSheet.create({
   failureCodeText: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#991B1B',
+    color: '#075B25',
   },
   failureMessage: {
     fontFamily: Fonts.sans,
     fontSize: 13,
     lineHeight: 19,
-    color: '#7F1D1D',
+    color: '#075B25',
   },
   failureOrderRef: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: '#B91C1C',
+    color: '#075B25',
   },
   failureActions: {
     gap: 8,
@@ -811,7 +811,7 @@ const styles = StyleSheet.create({
   dismissFailureText: {
     fontFamily: Fonts.sansBold,
     fontSize: 13,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
   btnPressed: {
     opacity: 0.85,
@@ -826,7 +826,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
   },
-  amountLabel: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 0.8, color: 'rgba(255,255,255,0.85)' },
+  amountLabel: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 0.8, color: '#FFFFFF' },
   amountValue: { fontFamily: Fonts.serif, fontSize: 34, color: BrandPalette.white, marginTop: 4 },
   sectionTitle: { fontFamily: Fonts.serif, fontSize: 20, color: BrandPalette.textDark, marginBottom: 10 },
   list: { gap: 10 },
@@ -863,9 +863,9 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: BrandPalette.purple,
+    backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.22)',
+    borderTopColor: '#BFE3B2',
     paddingHorizontal: 18,
     paddingTop: 12,
     alignItems: 'center',

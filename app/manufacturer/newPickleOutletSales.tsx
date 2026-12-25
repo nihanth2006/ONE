@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -86,7 +86,7 @@ export default function ManufacturerPickleOutletSalesHubScreen() {
       <TopBar title="Pickle Outlet Sales" showBack avatarText="POS" />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <LinearGradient
-          colors={['rgba(217, 119, 6, 0.90)', 'rgba(180, 83, 9, 0.88)']}
+          colors={['#075B25', '#087B2E']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.heroZone}
@@ -131,9 +131,9 @@ const styles = StyleSheet.create({
     gap: 6,
     ...Shadows.card,
   },
-  heroKicker: { fontFamily: Fonts.sansBold, fontSize: 9.5, letterSpacing: 1, color: Burgundy.creamSoft },
-  heroTitle: { fontFamily: Fonts.serif, fontSize: 22, color: Burgundy.cream },
-  heroSub: { fontFamily: Fonts.sans, fontSize: 12, color: 'rgba(255,255,255,0.9)', lineHeight: 17 },
+  heroKicker: { fontFamily: Fonts.sansBold, fontSize: 9.5, letterSpacing: 1, color: '#FFFFFF' },
+  heroTitle: { fontFamily: Fonts.serif, fontSize: 22, color: '#FFFFFF' },
+  heroSub: { fontFamily: Fonts.sans, fontSize: 12, color: '#FFFFFF', lineHeight: 17 },
   grid: { gap: 10 },
   card: {
     backgroundColor: Burgundy.glass,

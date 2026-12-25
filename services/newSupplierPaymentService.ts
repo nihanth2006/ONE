@@ -350,7 +350,7 @@ class NewSupplierPaymentService {
           email: prefill?.email || undefined,
           contact: prefill?.contact || undefined,
         },
-        theme: { color: '#0E6626' },
+        theme: { color: '#173B22' },
       });
 
       if (checkoutResult.status === 'cancelled') {

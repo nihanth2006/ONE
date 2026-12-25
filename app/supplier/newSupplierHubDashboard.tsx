@@ -7,7 +7,7 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -270,7 +270,7 @@ export default function NewSupplierHubDashboardScreen() {
                 title="Supplier Business Chat Inbox"
                 variant="chilli"
                 compact
-                leftIcon={<Ionicons name="chatbubbles-outline" size={16} color={Burgundy.cream} />}
+                leftIcon={<Ionicons name="chatbubbles-outline" size={16} color="#FFFFFF" />}
                 onPress={() => router.push('/supplier/newSupplierChatInbox')}
               />
             </View>
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: Burgundy.redText,
-    backgroundColor: 'rgba(140, 20, 20, 0.35)',
+    backgroundColor: 'rgba(8, 123, 46, 0.35)',
   },
   errorText: { flex: 1, fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.cream },
   kpiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
@@ -826,7 +826,7 @@ const styles = StyleSheet.create({
   btnRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(14, 2, 2, 0.72)',
+    backgroundColor: 'rgba(7, 91, 37, 0.72)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 18,

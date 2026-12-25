@@ -1,10 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { BrandPalette, Fonts, Shadows, WebGlassStyle } from '@/constants/theme';
 import { getProductImageSource } from '@/data/mock/images';
+import NewBrandJarPhoto, { hasBrandJarPhoto } from '@/components/brand/newBrandJarPhoto';
 import { CustomerProduct } from '@/types';
 import { useAppStore } from '@/store/useAppStore';
 import { formatINR } from '@/utils/format';
@@ -32,6 +33,7 @@ export function ProductTile({ product, width }: ProductTileProps) {
   const isWishlisted = wishlistIds.includes(product.id);
   const isSubscribed = stockAlertProductIds.includes(product.id);
   const imageSource = getProductImageSource(product.image);
+  const isBrandJar = hasBrandJarPhoto(product);
   const isOutOfStock =
     product.isAvailable === false ||
     product.manualOutOfStock === true ||
@@ -71,12 +73,12 @@ export function ProductTile({ product, width }: ProductTileProps) {
         pressed && styles.pressed,
       ]}
     >
-      <View style={styles.imageBox}>
-        <Image
-          source={imageSource}
-          style={styles.image}
-          contentFit="cover"
-        />
+      <View style={[styles.imageBox, isBrandJar && styles.imageBoxSquare]}>
+        {isBrandJar ? (
+          <NewBrandJarPhoto product={product} style={styles.image} />
+        ) : (
+          <Image source={imageSource} style={styles.image} contentFit="cover" />
+        )}
         {(isOutOfStock || product.activeBatchStockJars !== undefined) && (
           <View style={[styles.stockTag, isOutOfStock && styles.stockTagOut]}>
             <Text style={[styles.stockTagText, isOutOfStock && styles.stockTagTextOut]}>
@@ -110,7 +112,7 @@ export function ProductTile({ product, width }: ProductTileProps) {
           {translateProductName(product.name, language)}
         </Text>
         <View style={styles.ratingRow}>
-          <Ionicons name="star" size={11} color="#D97706" />
+          <Ionicons name="star" size={11} color="#075B25" />
           <Text style={styles.ratingText} numberOfLines={1}>
             {product.rating.toFixed(1)} · {translateWeight(product.weightLabel, language)}
           </Text>
@@ -223,7 +225,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     borderRadius: 20,
     overflow: 'hidden',
     position: 'relative',
@@ -239,8 +241,12 @@ const styles = StyleSheet.create({
   imageBox: {
     height: 132,
     position: 'relative',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#F1FBEA',
     overflow: 'hidden',
+  },
+  imageBoxSquare: {
+    height: undefined as any,
+    aspectRatio: 1,
   },
   image: {
     width: '100%',
@@ -255,11 +261,11 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     backgroundColor: 'rgba(255, 255, 255, 0.92)',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
   },
   stockTagOut: {
     backgroundColor: BrandPalette.danger,
-    borderColor: '#FCA5A5',
+    borderColor: '#BFE3B2',
   },
   stockTagText: {
     fontFamily: Fonts.sansBold,
@@ -280,7 +286,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
   },
   body: {
     padding: 11,
@@ -347,7 +353,7 @@ const styles = StyleSheet.create({
   notifyPillText: {
     fontFamily: Fonts.sansBold,
     fontSize: 8.5,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   notifyPillTextSubscribed: {
     color: BrandPalette.emeraldDeep,

@@ -1,4 +1,5 @@
 import { invokeSupabaseEdgeFunction } from './newSupabaseEdgeClient';
+import { supabase } from '@/lib/supabase';
 
 export interface SupplierConfirmedRequirement {
   id: string;
@@ -43,30 +44,19 @@ export const newPurchaseOrderWorkflow = {
       }));
   },
 
+  /** Creates (or returns the existing) purchase order for a supplier-confirmed/fulfilled requirement. Safe to call repeatedly: the database serialises
+   *  the call and keeps one active purchase order per requirement. */
   async createPurchaseOrderFromRequirement(
     requirementId: string
-  ): Promise<{ ok: boolean; error?: string; poId?: string; alreadyExisted?: boolean; purchaseOrder?: any }> {
-    const res = await invokeSupabaseEdgeFunction<{
-      ok: boolean;
-      alreadyExisted?: boolean;
-      purchaseOrder?: any;
-    }>('new-procurement', {
-      action: 'po_from_requirement',
-      requirementId,
-    });
-
-    if (!res.ok) {
-      return {
-        ok: false,
-        error: res.error || 'Failed to create Purchase Order.',
-      };
-    }
-
+  ): Promise<{ ok: boolean; error?: string; poId?: string; poNumber?: string; alreadyExisted?: boolean; purchaseOrder?: any }> {
+    if (!supabase) return { ok: false, error: 'Backend is not configured.' };
+    const { data, error } = await supabase.rpc('new_po_from_requirement', { p_requirement_id: requirementId });
+    if (error) return { ok: false, error: error.message || 'Failed to create Purchase Order.' };
     return {
       ok: true,
-      poId: res.data?.purchaseOrder?.id,
-      alreadyExisted: Boolean(res.data?.alreadyExisted),
-      purchaseOrder: res.data?.purchaseOrder,
+      poId: data?.purchaseOrderId ? String(data.purchaseOrderId) : undefined,
+      poNumber: data?.poNumber ? String(data.poNumber) : undefined,
+      alreadyExisted: Boolean(data?.alreadyExisted),
     };
   },
 };

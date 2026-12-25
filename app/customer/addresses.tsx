@@ -9,7 +9,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: CustomerThemePalette.warmBorder,
   },
-  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: CustomerThemePalette.leafGreen },
+  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: BrandPalette.emeraldDeep },
   title: { fontFamily: Fonts.serif, fontSize: 25, color: BrandPalette.textDark, marginTop: 4 },
   sub: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary, marginTop: 4 },
   card: {
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
   },
   cardDefault: {
     borderColor: BrandPalette.emerald,
-    backgroundColor: 'rgba(236, 253, 245, 0.94)',
+    backgroundColor: 'rgba(248, 249, 250, 0.94)',
   },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   labelRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
@@ -292,14 +292,14 @@ const styles = StyleSheet.create({
   line1: { fontFamily: Fonts.sansBold, fontSize: 14, color: BrandPalette.textDark },
   line2: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary },
   defaultLink: { marginTop: 6 },
-  defaultLinkText: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.blue },
+  defaultLinkText: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.emeraldDeep },
   btnWrap: { marginTop: 8 },
   modalFlex: {
     flex: 1,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.56)',
+    backgroundColor: 'rgba(8, 123, 46, 0.56)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: '#D5EBCB',
     marginBottom: 4,
   },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
   },
   labelChipActive: {
     borderColor: BrandPalette.blue,
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 12,
     color: BrandPalette.textDark,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
   },
   checkboxRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 4 },
   checkboxText: { fontFamily: Fonts.sansMedium, fontSize: 12, color: BrandPalette.textDark },

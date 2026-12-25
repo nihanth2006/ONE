@@ -69,12 +69,7 @@ test('Phase 4A & Phase 6: Express server.ts is decommissioned, all 9 Razorpay Ed
     'create-payment-order',
     'verify-payment',
     'check-payment-status',
-    'get-b2b-payment-data',
-    'create-b2b-payment-request',
-    'get-b2b-checkout-config',
-    'verify-b2b-payment',
-    'cancel-b2b-payment-request',
-    'mark-b2b-payment-failed',
+    'new-b2b-payments',
   ];
   for (const fn of razorpayFns) {
     assert.ok(

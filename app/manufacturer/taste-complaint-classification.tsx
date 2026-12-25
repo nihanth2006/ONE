@@ -8,7 +8,7 @@ import {
   Pressable,
   Image,
   Modal,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
@@ -112,6 +112,20 @@ export default function ManufacturerTasteComplaintClassificationScreen() {
   }, [showToast]);
 
   // Core metrics calculated from actual state
+  // Product-wise view built only from real feedback records: count per product and the most frequent classified concern.
+  const productGroups = React.useMemo(() => {
+    const m = new Map<string, { name: string; count: number; concerns: Map<string, number> }>();
+    for (const f of tasteFeedbacks) {
+      const g = m.get(f.productName) ?? { name: f.productName, count: 0, concerns: new Map<string, number>() };
+      g.count += 1;
+      for (const c of f.categories ?? []) g.concerns.set(c.category, (g.concerns.get(c.category) ?? 0) + 1);
+      m.set(f.productName, g);
+    }
+    return Array.from(m.values()).sort((x, y) => y.count - x.count).map((g) => {
+      const top = Array.from(g.concerns.entries()).sort((x, y) => y[1] - x[1])[0];
+      return { name: g.name, count: g.count, topConcern: top ? `${top[0]} (${top[1]})` : 'Not classified yet' };
+    });
+  }, [tasteFeedbacks]);
   const totalFeedback = tasteFeedbacks.length;
   const newCount = tasteFeedbacks.filter((f) => f.investigationStatus === 'New').length;
   const underReviewCount = tasteFeedbacks.filter((f) => f.investigationStatus === 'Under Review').length;
@@ -503,13 +517,8 @@ export default function ManufacturerTasteComplaintClassificationScreen() {
               Comparison across manufactured products to pinpoint formulations with elevated sensory complaints.
             </Text>
 
-            {[
-              { name: 'Andhra Avakaya Mango Pickle', code: 'fg-avakaya-500', count: tasteFeedbacks.filter((f) => f.productName.includes('Avakaya')).length, topConcern: 'Spice Level (Too spicy)' },
-              { name: 'Classic Lemon Pickle', code: 'fg-lemon-500', count: tasteFeedbacks.filter((f) => f.productName.includes('Lemon')).length, topConcern: 'Sourness (Too sour)' },
-              { name: 'Gongura Pickle', code: 'fg-gongura-250', count: tasteFeedbacks.filter((f) => f.productName.includes('Gongura')).length, topConcern: 'Saltiness (Too salty)' },
-              { name: 'Garlic Mango Pickle', code: 'fg-garlic-500', count: tasteFeedbacks.filter((f) => f.productName.includes('Garlic')).length, topConcern: 'Aroma & Garlic intensity' },
-              { name: 'Spicy Tomato Pickle', code: 'fg-tomato-500', count: tasteFeedbacks.filter((f) => f.productName.includes('Tomato')).length, topConcern: 'Sweetness balance' },
-            ].map((p, i) => (
+            {productGroups.length === 0 ? <Text style={styles.secSub}>No taste feedback has been received yet.</Text> : null}
+            {productGroups.map((p, i) => (
               <View key={i} style={styles.productAnalysisCard}>
                 <FrostedBackdrop />
                 <View style={{ flex: 1 }}>
@@ -521,7 +530,7 @@ export default function ManufacturerTasteComplaintClassificationScreen() {
                   compact
                   variant="secondary"
                   onPress={() => {
-                    setSelectedProductFilter(p.name.split(' ')[0]);
+                    setSelectedProductFilter(p.name);
                     setActiveTab('overview');
                   }}
                 />
@@ -735,7 +744,7 @@ const styles = StyleSheet.create({
     maxWidth: 460,
     alignSelf: 'center',
     padding: 18,
-    paddingBottom: 40,
+    paddingBottom: 116,
     gap: 14,
   },
   heroSummaryCard: {
@@ -802,7 +811,7 @@ const styles = StyleSheet.create({
     borderColor: Burgundy.glassBorder,
     backgroundColor: Burgundy.glass,
   },
-  tabChipActive: { backgroundColor: '#059669', borderColor: '#047857' },
+  tabChipActive: { backgroundColor: '#087B2E', borderColor: '#075B25' },
   tabChipText: { fontFamily: Fonts.sansBold, fontSize: 12, color: Burgundy.creamSoft },
   tabChipTextActive: { color: '#FFFFFF' },
   filterCard: {
@@ -934,18 +943,18 @@ const styles = StyleSheet.create({
   emptySub: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted, textAlign: 'center' },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.52)',
+    backgroundColor: 'rgba(8, 123, 46, 0.52)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
   modalSheet: {
     width: '100%',
     maxWidth: 460,
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F1FBEA',
     borderTopWidth: 1.5,
     borderLeftWidth: 1,
     borderRightWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,

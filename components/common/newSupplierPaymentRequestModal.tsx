@@ -8,7 +8,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { Ionicons } from '@expo/vector-icons';
 import { Fonts, Radii } from '@/constants/theme';
 import {
@@ -181,7 +181,7 @@ export function NewSupplierPaymentRequestModal(props: NewSupplierPaymentRequestM
               </Text>
             </View>
             <Pressable onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close">
-              <Ionicons name="close" size={20} color="#083A15" />
+              <Ionicons name="close" size={20} color="#173B22" />
             </Pressable>
           </View>
 
@@ -192,7 +192,7 @@ export function NewSupplierPaymentRequestModal(props: NewSupplierPaymentRequestM
           >
             {razorpayMode === 'test' && (
               <View style={styles.testModeBanner}>
-                <Ionicons name="flask-outline" size={15} color="#92400E" />
+                <Ionicons name="flask-outline" size={15} color="#075B25" />
                 <Text style={styles.testModeText}>
                   Razorpay Test Mode active — generates real Test Mode Razorpay orders verified via Supabase Edge Functions & Razorpay API.
                 </Text>
@@ -202,12 +202,12 @@ export function NewSupplierPaymentRequestModal(props: NewSupplierPaymentRequestM
             <Text style={styles.sectionLabel}>1. Select Linked Order</Text>
             {loadingOrders ? (
               <View style={styles.loaderBox}>
-                <ActivityIndicator size="small" color="#0E6626" />
+                <ActivityIndicator size="small" color="#173B22" />
                 <Text style={styles.loaderText}>Loading orders for this manufacturer...</Text>
               </View>
             ) : orders.length === 0 ? (
               <View style={styles.emptyOrdersBox}>
-                <Ionicons name="receipt-outline" size={22} color="#B45309" />
+                <Ionicons name="receipt-outline" size={22} color="#075B25" />
                 <Text style={styles.emptyOrdersTitle}>No Linked Purchase Orders Yet</Text>
                 <Text style={styles.emptyOrdersSub}>
                   Accept a quotation in this chat to generate a Purchase Order first. Every payment request must link to a specific order.
@@ -251,7 +251,7 @@ export function NewSupplierPaymentRequestModal(props: NewSupplierPaymentRequestM
                       <Ionicons
                         name={isSelected ? 'radio-button-on' : 'radio-button-off'}
                         size={20}
-                        color={isSelected ? '#0E6626' : '#9CA3AF'}
+                        color={isSelected ? '#087B2E' : '#D5EBCB'}
                       />
                     </Pressable>
                   );
@@ -279,18 +279,18 @@ export function NewSupplierPaymentRequestModal(props: NewSupplierPaymentRequestM
                 </View>
 
                 <Text style={styles.sectionLabel}>2. Purchase Order Payable Amount (₹ · Server-Verified)</Text>
-                <View style={[styles.amountInputWrap, { backgroundColor: '#F3F4F6', borderColor: '#D1D5DB' }]}>
-                  <Text style={[styles.rupeePrefix, { color: '#4B5563' }]}>₹</Text>
+                <View style={[styles.amountInputWrap, { backgroundColor: '#F1FBEA', borderColor: '#D5EBCB' }]}>
+                  <Text style={[styles.rupeePrefix, { color: '#4F6A57' }]}>₹</Text>
                   <TextInput
                     value={amountInput}
                     editable={false}
                     placeholder="Derived from Purchase Order"
-                    placeholderTextColor="#9CA3AF"
-                    style={[styles.amountInput, { color: '#374151' }]}
+                    placeholderTextColor="#4F6A57"
+                    style={[styles.amountInput, { color: '#173B22' }]}
                   />
-                  <Ionicons name="lock-closed-outline" size={16} color="#6B7280" />
+                  <Ionicons name="lock-closed-outline" size={16} color="#4F6A57" />
                 </View>
-                <Text style={{ fontFamily: Fonts.sans, fontSize: 11, color: '#4B5563', marginTop: -4 }}>
+                <Text style={{ fontFamily: Fonts.sans, fontSize: 11, color: '#4F6A57', marginTop: -4 }}>
                   Locked to the accepted Purchase Order total. The server always computes the authoritative Razorpay Test Mode order amount.
                 </Text>
 
@@ -316,7 +316,7 @@ export function NewSupplierPaymentRequestModal(props: NewSupplierPaymentRequestM
                   onChangeText={setDescription}
                   editable={!selectedIsPaid && !submitting}
                   placeholder="e.g. Final agreed payment for 50 kg Raw Mango @ ₹17/kg"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#4F6A57"
                   style={styles.textInput}
                 />
 
@@ -327,7 +327,7 @@ export function NewSupplierPaymentRequestModal(props: NewSupplierPaymentRequestM
                   editable={!selectedIsPaid && !submitting}
                   multiline
                   placeholder="Optional invoice note, batch/lot reference, or dispatch schedule"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#4F6A57"
                   style={[styles.textInput, styles.remarksInput]}
                 />
               </>
@@ -335,7 +335,7 @@ export function NewSupplierPaymentRequestModal(props: NewSupplierPaymentRequestM
 
             {errorText && (
               <View style={styles.errorBox}>
-                <Ionicons name="alert-circle-outline" size={16} color="#991B1B" />
+                <Ionicons name="alert-circle-outline" size={16} color="#075B25" />
                 <Text style={styles.errorText}>{errorText}</Text>
               </View>
             )}
@@ -369,7 +369,7 @@ export function NewSupplierPaymentRequestModal(props: NewSupplierPaymentRequestM
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(8, 30, 15, 0.55)',
+    backgroundColor: 'rgba(7, 91, 37, 0.55)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -377,11 +377,11 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 500,
     maxHeight: '90%',
-    backgroundColor: '#FAF8F2',
+    backgroundColor: '#F1FBEA',
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
     borderTopWidth: 2,
-    borderColor: '#D4AF37',
+    borderColor: '#087B2E',
     overflow: 'hidden',
   },
   header: {
@@ -389,27 +389,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F1FBEA',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(212, 175, 55, 0.45)',
+    borderBottomColor: 'rgba(8, 123, 46, 0.45)',
     gap: 10,
   },
   title: {
     fontFamily: Fonts.serif,
     fontSize: 18,
-    color: '#083A15',
+    color: '#173B22',
   },
   subtitle: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#4B5563',
+    color: '#4F6A57',
     marginTop: 2,
   },
   closeBtn: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -424,9 +424,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#DDF5D0',
     borderWidth: 1,
-    borderColor: '#F59E0B',
+    borderColor: '#087B2E',
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -436,12 +436,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 11,
     lineHeight: 15,
-    color: '#92400E',
+    color: '#075B25',
   },
   sectionLabel: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#083A15',
+    color: '#173B22',
     marginTop: 4,
   },
   loaderBox: {
@@ -453,12 +453,12 @@ const styles = StyleSheet.create({
   loaderText: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#4B5563',
+    color: '#4F6A57',
   },
   emptyOrdersBox: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#F59E0B',
+    borderColor: '#087B2E',
     borderRadius: 14,
     padding: 14,
     alignItems: 'center',
@@ -467,12 +467,12 @@ const styles = StyleSheet.create({
   emptyOrdersTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 13,
-    color: '#92400E',
+    color: '#075B25',
   },
   emptyOrdersSub: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#78350F',
+    color: '#173B22',
     textAlign: 'center',
     lineHeight: 17,
   },
@@ -487,12 +487,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
   },
   orderRowSelected: {
-    borderColor: '#0E6626',
+    borderColor: '#075B25',
     borderWidth: 1.5,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
   },
   orderRowPaid: {
     opacity: 0.72,
@@ -506,18 +506,18 @@ const styles = StyleSheet.create({
   orderIdText: {
     fontFamily: Fonts.sansBold,
     fontSize: 13,
-    color: '#083A15',
+    color: '#173B22',
   },
   orderMeta: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#4B5563',
+    color: '#4F6A57',
     marginTop: 2,
   },
   paidBadge: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: '#DDF5D0',
     borderWidth: 1,
-    borderColor: '#16A34A',
+    borderColor: '#087B2E',
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 1,
@@ -525,12 +525,12 @@ const styles = StyleSheet.create({
   paidBadgeText: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#14532D',
+    color: '#173B22',
   },
   activeBadge: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#DDF5D0',
     borderWidth: 1,
-    borderColor: '#D97706',
+    borderColor: '#087B2E',
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 1,
@@ -538,12 +538,12 @@ const styles = StyleSheet.create({
   activeBadgeText: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#92400E',
+    color: '#075B25',
   },
   orderSummaryCard: {
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: 'rgba(212, 175, 55, 0.5)',
+    borderColor: 'rgba(8, 123, 46, 0.5)',
     borderRadius: 12,
     padding: 11,
     gap: 5,
@@ -556,12 +556,12 @@ const styles = StyleSheet.create({
   summaryKey: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4F6A57',
   },
   summaryVal: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#111827',
+    color: '#173B22',
     textAlign: 'right',
     flexShrink: 1,
   },
@@ -570,14 +570,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#0E6626',
+    borderColor: '#075B25',
     borderRadius: 12,
     paddingHorizontal: 12,
   },
   rupeePrefix: {
     fontFamily: Fonts.sansBold,
     fontSize: 18,
-    color: '#0E6626',
+    color: '#173B22',
     marginRight: 6,
   },
   amountInput: {
@@ -585,15 +585,15 @@ const styles = StyleSheet.create({
     height: 46,
     fontFamily: Fonts.sansBold,
     fontSize: 18,
-    color: '#083A15',
+    color: '#173B22',
   },
   amountPreviewBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#16A34A',
+    borderColor: '#087B2E',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -601,34 +601,34 @@ const styles = StyleSheet.create({
   amountPreviewLabel: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#065F46',
+    color: '#173B22',
   },
   amountPreviewPaise: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#047857',
+    color: '#173B22',
     marginTop: 1,
   },
   amountPreviewValue: {
     fontFamily: Fonts.serif,
     fontSize: 22,
-    color: '#083A15',
+    color: '#173B22',
   },
   inlineErr: {
     fontFamily: Fonts.sans,
     fontSize: 11.5,
-    color: '#B91C1C',
+    color: '#075B25',
   },
   textInput: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: '#D5EBCB',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontFamily: Fonts.sans,
     fontSize: 13,
-    color: '#111827',
+    color: '#173B22',
   },
   remarksInput: {
     minHeight: 68,
@@ -638,9 +638,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: '#BFE3B2',
     borderRadius: 10,
     padding: 10,
   },
@@ -648,7 +648,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#991B1B',
+    color: '#075B25',
   },
   footer: {
     flexDirection: 'row',
@@ -657,29 +657,29 @@ const styles = StyleSheet.create({
     padding: 14,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: '#D5EBCB',
   },
   cancelBtn: {
     paddingHorizontal: 16,
     height: 44,
     borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: '#D5EBCB',
     alignItems: 'center',
     justifyContent: 'center',
   },
   cancelBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 13,
-    color: '#374151',
+    color: '#173B22',
   },
   submitBtn: {
     flex: 1,
     height: 44,
     borderRadius: Radii.md,
-    backgroundColor: '#0E6626',
+    backgroundColor: '#087B2E',
     borderWidth: 1.2,
-    borderColor: '#D4AF37',
+    borderColor: '#087B2E',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -260,9 +260,9 @@ const styles = StyleSheet.create({
   cardSub: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary, lineHeight: 17 },
   field: { gap: 4, marginTop: 4 },
   row: { flexDirection: 'row', gap: 10 },
-  label: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.blue, letterSpacing: 0.6 },
+  label: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.emeraldDeep, letterSpacing: 0.6 },
   input: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
     borderRadius: Radii.md,
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
   },

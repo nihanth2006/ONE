@@ -7,7 +7,7 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { Ionicons } from '@expo/vector-icons';
 import { BrandPalette, Burgundy, Fonts, Radii, Shadows } from '@/constants/theme';
 import type { AuthoritativeInvoiceSnapshot } from '@/services/newCustomerOrderRules';
@@ -91,7 +91,7 @@ export function NewOrderInvoiceModal({
             </View>
           ) : error ? (
             <View style={styles.centerBox}>
-              <Ionicons name="alert-circle-outline" size={32} color="#DC2626" />
+              <Ionicons name="alert-circle-outline" size={32} color="#075B25" />
               <Text style={styles.errorText}>{error}</Text>
             </View>
           ) : !invoice ? (
@@ -127,8 +127,8 @@ export function NewOrderInvoiceModal({
                       {
                         color:
                           ['SUCCESS', 'PAID'].includes(String(invoice.paymentStatus).toUpperCase())
-                            ? '#059669'
-                            : '#DC2626',
+                            ? '#087B2E'
+                            : '#087B2E',
                       },
                     ]}
                   >
@@ -219,7 +219,7 @@ export function NewOrderInvoiceModal({
                 {invoice.discountAmount > 0 && (
                   <View style={styles.totalRow}>
                     <Text style={styles.totalLabel}>Discount</Text>
-                    <Text style={[styles.totalVal, { color: '#1E6B38' }]}>
+                    <Text style={[styles.totalVal, { color: '#173B22' }]}>
                       - {formatInr(invoice.discountAmount)}
                     </Text>
                   </View>
@@ -250,7 +250,7 @@ export function NewOrderInvoiceModal({
                   <Text
                     style={[
                       styles.totalVal,
-                      { color: invoice.amountDue > 0 ? '#DC2626' : '#059669' },
+                      { color: invoice.amountDue > 0 ? '#087B2E' : '#087B2E' },
                     ]}
                   >
                     {formatInr(invoice.amountDue)}
@@ -272,12 +272,12 @@ export function NewOrderInvoiceModal({
                         : 'checkmark-circle-outline'
                     }
                     size={16}
-                    color={downloadFeedback.type === 'error' ? '#DC2626' : '#059669'}
+                    color={downloadFeedback.type === 'error' ? '#087B2E' : '#087B2E'}
                   />
                   <Text
                     style={[
                       styles.feedbackText,
-                      { color: downloadFeedback.type === 'error' ? '#DC2626' : '#059669' },
+                      { color: downloadFeedback.type === 'error' ? '#087B2E' : '#087B2E' },
                     ]}
                   >
                     {downloadFeedback.message}
@@ -326,7 +326,7 @@ export function NewOrderInvoiceModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.62)',
+    backgroundColor: 'rgba(8, 123, 46, 0.62)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 14,
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontFamily: Fonts.sansMedium,
     fontSize: 13,
-    color: '#DC2626',
+    color: '#075B25',
     textAlign: 'center',
   },
   scrollBody: {
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   metaCell: {
     flexGrow: 1,
     minWidth: '46%',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderRadius: 12,
     padding: 10,
     borderWidth: 1,
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9.5,
     letterSpacing: 0.8,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
     marginBottom: 2,
   },
   partyName: {
@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
     borderTopColor: BrandPalette.borderLight,
   },
   tableRowAlt: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
   },
   tdTitle: {
     fontFamily: Fonts.sansBold,
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
     color: BrandPalette.textDark,
   },
   totalsCard: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
@@ -558,12 +558,12 @@ const styles = StyleSheet.create({
   grandLabel: {
     fontFamily: Fonts.serif,
     fontSize: 16,
-    color: BrandPalette.purple,
+    color: BrandPalette.emeraldDeep,
   },
   grandVal: {
     fontFamily: Fonts.sansBold,
     fontSize: 17,
-    color: BrandPalette.purple,
+    color: BrandPalette.emeraldDeep,
   },
   feedbackBox: {
     flexDirection: 'row',
@@ -578,8 +578,8 @@ const styles = StyleSheet.create({
     borderColor: BrandPalette.borderEmerald,
   },
   feedbackError: {
-    backgroundColor: '#FEF2F2',
-    borderColor: '#FCA5A5',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#BFE3B2',
   },
   feedbackText: {
     flex: 1,
@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 13,
-    color: BrandPalette.purpleDark,
+    color: BrandPalette.emeraldDeep,
   },
   primaryBtn: {
     flex: 1,

@@ -6,7 +6,7 @@ import {
   normalizeCheckoutContact,
 } from './newRazorpayCheckoutContract';
 
-test('buildRazorpayCheckoutOptions constructs native SDK payload with Chilli Red theme and sanitized prefill', () => {
+test('buildRazorpayCheckoutOptions constructs native SDK payload with brand orange theme and sanitized prefill', () => {
   const options = buildRazorpayCheckoutOptions({
     keyId: ' rzp_test_Abc123 ',
     amountInPaise: 48600,
@@ -30,7 +30,7 @@ test('buildRazorpayCheckoutOptions constructs native SDK payload with Chilli Red
       contact: '+919876543210',
     },
     theme: {
-      color: '#A8161A',
+      color: '#087B2E',
     },
   });
 });

@@ -48,6 +48,7 @@ export interface SupplierShipment {
   unit: string;
   stage: ShipmentStage;
   preparedQuantity: number | null;
+  deliveredQuantity: number | null;
   packagingDetails: string;
   transporterName: string;
   vehicleNumber: string;
@@ -104,7 +105,7 @@ function mapShipment(r: any): SupplierShipment {
   return {
     id: r.id, shipmentRef: r.shipment_ref, purchaseOrderId: r.purchase_order_id, manufacturerUserId: r.manufacturer_user_id,
     godownId: r.godown_id ?? null, ingredientId: r.ingredient_id ?? null, materialName: r.material_name, quantity: n(r.quantity),
-    unit: r.unit ?? 'kg', stage: r.stage, preparedQuantity: r.prepared_quantity == null ? null : n(r.prepared_quantity),
+    unit: r.unit ?? 'kg', stage: r.stage, preparedQuantity: r.prepared_quantity == null ? null : n(r.prepared_quantity), deliveredQuantity: r.delivered_quantity == null ? null : n(r.delivered_quantity),
     packagingDetails: r.packaging_details ?? '', transporterName: r.transporter_name ?? '', vehicleNumber: r.vehicle_number ?? '',
     trackingReference: r.tracking_reference ?? '', dispatchDate: r.dispatch_date ?? null, expectedArrival: r.expected_arrival ?? null,
     deliveryRemarks: r.delivery_remarks ?? '', proofOfDispatchPath: r.proof_of_dispatch_path ?? null,
@@ -142,13 +143,6 @@ export const newSupplierOpsService = {
     const { data: hist } = await supabase.from('new_purchase_order_history').select('to_status, note, created_at')
       .eq('purchase_order_id', id).order('created_at', { ascending: true });
     return { ok: true, data: { po: mapPo(data), history: (hist ?? []).map((h: any) => ({ toStatus: h.to_status, note: h.note ?? '', createdAt: h.created_at })) } };
-  },
-
-  async confirmPurchaseOrder(id: string): Promise<Result<SupplierPo>> {
-    if (!supabase) return fail('Backend is not configured.');
-    const { data, error } = await supabase.rpc('new_supplier_confirm_po', { p_purchase_order_id: id });
-    if (error) return fail(error.message);
-    return { ok: true, data: mapPo(data) };
   },
 
   /** Credit terms reuse the existing PO RPC (supplier grants credit while awaiting payment). This is not payment processing. */
@@ -482,8 +476,8 @@ export const newSupplierOpsService = {
         availableKg: ingRows.filter((r) => r.is_active).reduce((a, r) => a + n(r.available_quantity_kg), 0),
         reservedKg: ingRows.reduce((a, r) => a + n(r.reserved_quantity_kg), 0),
         openRequests: req.count ?? 0, inquiries: inq.count ?? 0, pendingQuotations: quo.count ?? 0,
-        newOrders: poRows.filter((r) => ['AWAITING_PAYMENT'].includes(r.status) || (r.status === 'CONFIRMED' && !r.supplier_confirmed_at)).length,
-        confirmedOrders: poRows.filter((r) => ['CONFIRMED', 'DISPATCHED', 'PARTIALLY_RECEIVED'].includes(r.status) && r.supplier_confirmed_at).length,
+        newOrders: poRows.filter((r) => r.status === 'AWAITING_PAYMENT').length,
+        confirmedOrders: poRows.filter((r) => ['CONFIRMED', 'DISPATCHED', 'PARTIALLY_RECEIVED'].includes(r.status)).length,
         pendingDeliveries: (sh.data ?? []).filter((r: any) => !['DELIVERED', 'CANCELLED'].includes(r.stage)).length,
         completedOrders: poRows.filter((r) => ['RECEIVED', 'CLOSED'].includes(r.status)).length,
         invoiced: recRows.reduce((a, r) => a + n(r.total_amount), 0),

@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { fetchListingMoq } from '@/services/newMarketplaceMoqService';
+import { checkMoq } from '@/services/newMarketplaceMoqRules';
 import {
   Image,
   ScrollView,
   StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
@@ -61,6 +63,8 @@ export default function NewSupplierIngredientDetailsScreen() {
   );
   const [additionalRequirements, setAdditionalRequirements] = useState('');
 
+  const [moqKg, setMoqKg] = useState<number | null>(null);
+
   const loadListing = useCallback(async () => {
     if (!listingId) {
       setErrorMsg('Missing ingredient listing ID.');
@@ -74,6 +78,7 @@ export default function NewSupplierIngredientDetailsScreen() {
       return;
     }
     setListing(res.listing);
+    void fetchListingMoq(res.listing.id).then(setMoqKg);
     setRequiredQualityGrade((prev) => prev || res.listing!.qualityGrade);
     setLoading(false);
   }, [listingId]);
@@ -108,6 +113,13 @@ export default function NewSupplierIngredientDetailsScreen() {
     if (!check.ok) {
       setErrorMsg(check.error);
       showToast(check.error);
+      return;
+    }
+
+    const moqError = checkMoq(Number(requiredQuantityKg), moqKg, listing.ingredientName);
+    if (moqError) {
+      setErrorMsg(moqError);
+      showToast(moqError);
       return;
     }
 
@@ -192,6 +204,10 @@ export default function NewSupplierIngredientDetailsScreen() {
                   <Text style={styles.metricVal}>
                     {stockLeft.toLocaleString('en-IN')} {unitMeta.shortUnit}
                   </Text>
+                </View>
+                <View style={styles.metricBox}>
+                  <Text style={styles.metricLabel}>MIN ORDER</Text>
+                  <Text style={styles.metricVal}>{moqKg != null ? `${moqKg.toLocaleString('en-IN')} kg` : 'None'}</Text>
                 </View>
                 <View style={styles.metricBox}>
                   <Text style={styles.metricLabel}>PRICE</Text>
@@ -396,7 +412,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: Burgundy.redText,
-    backgroundColor: 'rgba(140, 20, 20, 0.35)',
+    backgroundColor: 'rgba(8, 123, 46, 0.35)',
   },
   errorText: { flex: 1, fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.cream },
   soldOutBanner: {
@@ -406,7 +422,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: Burgundy.redText,
-    backgroundColor: 'rgba(120, 18, 18, 0.45)',
+    backgroundColor: 'rgba(8, 123, 46, 0.45)',
   },
   soldOutText: { flex: 1, fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.cream, lineHeight: 17 },
   successBox: {

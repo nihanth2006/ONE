@@ -1,3 +1,4 @@
+import { repriceCart, priceChangeMessage } from '@/services/newCartPriceSync';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -289,6 +290,8 @@ interface AppState {
     isLocalDemoOverride?: boolean
   ) => void;
   syncLiveProductAvailability: (updates: Array<{ id: string; isAvailable: boolean; manualOutOfStock?: boolean }>) => void;
+  /** Applies live per-size prices and per-size stock to the catalogue and re-prices existing cart lines from them. */
+  syncLiveCatalog: (rows: Array<{ id: string; price?: number; sizes?: Array<{ label: string; grams: number; price: number }>; sizeStockMap?: Record<string, number> }>) => void;
   setStockAlertProductIds: (ids: string[]) => void;
   addStockAlertProductId: (productId: string) => void;
   removeStockAlertProductId: (productId: string) => void;
@@ -380,38 +383,15 @@ export const useAppStore = create<AppState>()(
 
       categories: [],
       customerProducts: INITIAL_CUSTOMER_PRODUCTS,
-      cart: [
-        {
-          productId: 'prod-avakaya',
-          name: 'Andhra Avakaya',
-          maker: 'Amma’s Pantry · Andhra Pradesh',
-          sizeLabel: '500 g',
-          unitPrice: 249,
-          quantity: 1,
-          image: IMAGES.pickle,
-        },
-        {
-          productId: 'prod-lemon',
-          name: 'Classic Lemon Pickle',
-          maker: 'Sri Lakshmi Foods · Telangana',
-          sizeLabel: '500 g',
-          unitPrice: 199,
-          quantity: 1,
-          image: IMAGES.pickleJar,
-        },
-      ],
-      wishlistIds: ['prod-avakaya', 'prod-gongura', 'prod-amla'],
-      customerOrders: INITIAL_CUSTOMER_ORDERS,
-      returns: INITIAL_RETURNS,
-      customerComplaints: INITIAL_CUSTOMER_COMPLAINTS,
-      tasteFeedbacks: INITIAL_TASTE_FEEDBACK,
+      cart: [],
+      wishlistIds: [],
+      customerOrders: [],
+      returns: [],
+      customerComplaints: [],
+      tasteFeedbacks: [],
       tasteProfile: INITIAL_TASTE_PROFILE,
-      selectedAddress: 'Road No. 12, Banjara Hills, Hyderabad 500034',
-      addresses: [
-        { id: 'addr-1', label: 'Home', line1: 'Road No. 12, Banjara Hills', line2: 'Hyderabad, Telangana 500034', isDefault: true },
-        { id: 'addr-2', label: 'Work', line1: 'HITEC City, Cyber Towers Floor 4', line2: 'Madhapur, Hyderabad 500081', isDefault: false },
-        { id: 'addr-3', label: 'Friend', line1: 'Jubilee Hills Check Post', line2: 'Hyderabad, Telangana 500033', isDefault: false },
-      ],
+      selectedAddress: '',
+      addresses: [],
       promoCode: '',
       exploreCarouselIndex: 0,
       stockAlertProductIds: [],
@@ -468,7 +448,7 @@ export const useAppStore = create<AppState>()(
       marketplaceDataError: null,
       marketplaceMigrationPending: false,
 
-      notifications: INITIAL_NOTIFICATIONS,
+      notifications: [],
       conversations: INITIAL_CONVERSATIONS,
       chatMessages: INITIAL_CHAT_MESSAGES,
       activeConversationId: 'conv-1',
@@ -509,7 +489,7 @@ export const useAppStore = create<AppState>()(
           listingMatches: [],
           fpoQuotes: [],
           procurementNotifications: [],
-          notifications: isLive ? [] : INITIAL_NOTIFICATIONS,
+          notifications: [],
           marketplaceLoading: false,
           marketplaceDataError: null,
           marketplaceMigrationPending: false,
@@ -980,6 +960,27 @@ export const useAppStore = create<AppState>()(
             ),
           };
         }),
+
+      syncLiveCatalog: (rows) => {
+        if (!rows.length) return;
+        const byId = new Map(rows.map((r) => [r.id, r]));
+        const merged = get().customerProducts.map((p) => {
+          const r = byId.get(p.id);
+          if (!r) return p;
+          return {
+            ...p,
+            price: r.price && r.price > 0 ? r.price : p.price,
+            sizes: r.sizes && r.sizes.length > 0 ? r.sizes : p.sizes,
+            sizeStockMap: r.sizeStockMap ?? p.sizeStockMap,
+          };
+        });
+        const { cart, changes } = repriceCart(get().cart, rows);
+        set(changes.length > 0 ? { customerProducts: merged, cart, toastMessage: priceChangeMessage(changes) } : { customerProducts: merged });
+        for (const c of changes) {
+          const line = cart.find((l) => l.productId === c.productId && l.sizeLabel === c.sizeLabel);
+          if (line) customerSupabaseRepository.upsertCartItem(line).catch(() => {});
+        }
+      },
 
       syncLiveProductAvailability: (updates) => {
         if (!updates.length) return;
@@ -1738,9 +1739,9 @@ export const useAppStore = create<AppState>()(
       resetDemoData: () => {
         set({
           customerProducts: INITIAL_CUSTOMER_PRODUCTS,
-          customerOrders: INITIAL_CUSTOMER_ORDERS,
-          returns: INITIAL_RETURNS,
-          customerComplaints: INITIAL_CUSTOMER_COMPLAINTS,
+          customerOrders: [],
+          returns: [],
+          customerComplaints: [],
           tasteProfile: INITIAL_TASTE_PROFILE,
           supplierIngredients: [],
           quotations: INITIAL_QUOTATIONS,
@@ -1754,10 +1755,10 @@ export const useAppStore = create<AppState>()(
           activePlantStaffId: 'emp-8',
           manufacturerComplaints: INITIAL_MANUFACTURER_COMPLAINTS,
           auditLogs: INITIAL_AUDIT_LOGS,
-          notifications: INITIAL_NOTIFICATIONS,
+          notifications: [],
           conversations: INITIAL_CONVERSATIONS,
           chatMessages: INITIAL_CHAT_MESSAGES,
-          toastMessage: 'Demo data restored to defaults',
+          toastMessage: 'Local demo data cleared',
         });
       },
     }),

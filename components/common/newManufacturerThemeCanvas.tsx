@@ -1,6 +1,6 @@
 import React from 'react';
-import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { Image } from 'expo-image';
+import { StyleProp, StyleSheet, View, ViewStyle } from '@/theme/newThemedReactNative';
+import { NewGlossyBackground } from './newGlossyBackground';
 import { BrandPalette } from '@/constants/newTheme';
 import { MANUFACTURER_THEME_BACKGROUND_URI } from '@/services/newManufacturerThemeRules';
 
@@ -11,10 +11,10 @@ export { MANUFACTURER_THEME_BACKGROUND_URI };
  */
 export const ManufacturerThemePalette = {
   creamBase: BrandPalette.warmCream,
-  cardSurface: 'rgba(255, 253, 247, 0.88)',
+  cardSurface: 'rgba(248, 249, 250, 0.88)',
   elevatedSurface: 'rgba(255, 255, 255, 0.90)',
-  warmBorder: 'rgba(229, 231, 235, 0.92)',
-  warmBorderStrong: '#D1D5DB',
+  warmBorder: 'rgba(234, 234, 234, 0.92)',
+  warmBorderStrong: '#D5EBCB',
 } as const;
 
 interface NewManufacturerThemeCanvasProps {
@@ -28,14 +28,7 @@ export function NewManufacturerThemeCanvas({
 }: NewManufacturerThemeCanvasProps) {
   return (
     <View style={[styles.root, style]} testID="manufacturer-theme-canvas">
-      <Image
-        source={{ uri: MANUFACTURER_THEME_BACKGROUND_URI }}
-        style={styles.bgImage}
-        contentFit="cover"
-        pointerEvents="none"
-        accessibilityIgnoresInvertColors
-      />
-      <View pointerEvents="none" style={styles.creamVeil} />
+      <NewGlossyBackground />
       {children}
     </View>
   );
@@ -63,6 +56,6 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(255, 253, 247, 0.22)',
+    backgroundColor: 'rgba(248, 249, 250, 0.22)',
   },
 });

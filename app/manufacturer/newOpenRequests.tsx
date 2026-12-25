@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -50,22 +50,22 @@ export default function NewOpenRequestsScreen() {
           <View style={[styles.metricCard, WebGlassStyle.card(20)]}>
             <FrostedBackdrop intensity={22} variant="default" highlightOpacity={0.2} />
             <Text style={styles.metricLabel}>TOTAL</Text>
-            <Text style={[styles.metricVal, { color: BrandPalette.blue }]}>{total}</Text>
+            <Text style={[styles.metricVal, { color: BrandPalette.emeraldDeep }]}>{total}</Text>
           </View>
           <View style={[styles.metricCard, WebGlassStyle.card(20)]}>
             <FrostedBackdrop intensity={22} variant="default" highlightOpacity={0.2} />
             <Text style={styles.metricLabel}>ACTIVE</Text>
-            <Text style={[styles.metricVal, { color: '#D97706' }]}>{active}</Text>
+            <Text style={[styles.metricVal, { color: '#075B25' }]}>{active}</Text>
           </View>
           <View style={[styles.metricCard, WebGlassStyle.card(20)]}>
             <FrostedBackdrop intensity={22} variant="default" highlightOpacity={0.2} />
             <Text style={styles.metricLabel}>OFFERS</Text>
-            <Text style={[styles.metricVal, { color: BrandPalette.emeraldDark }]}>{responsesReceived}</Text>
+            <Text style={[styles.metricVal, { color: BrandPalette.emeraldDeep }]}>{responsesReceived}</Text>
           </View>
           <View style={[styles.metricCard, WebGlassStyle.card(20)]}>
             <FrostedBackdrop intensity={22} variant="default" highlightOpacity={0.2} />
             <Text style={styles.metricLabel}>ACCEPTED</Text>
-            <Text style={[styles.metricVal, { color: BrandPalette.purple }]}>{accepted}</Text>
+            <Text style={[styles.metricVal, { color: BrandPalette.emeraldDeep }]}>{accepted}</Text>
           </View>
         </View>
 
@@ -189,8 +189,8 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.9 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  catText: { fontFamily: Fonts.sansBold, fontSize: 10, color: BrandPalette.blue, letterSpacing: 0.8 },
+  catText: { fontFamily: Fonts.sansBold, fontSize: 10, color: BrandPalette.emeraldDeep, letterSpacing: 0.8 },
   ingName: { fontFamily: Fonts.serif, fontSize: 18, color: BrandPalette.textDark },
-  qtyText: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.emeraldDark },
+  qtyText: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.emeraldDeep },
   metaText: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textSecondary },
 });

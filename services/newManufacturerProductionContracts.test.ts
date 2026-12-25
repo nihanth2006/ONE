@@ -24,7 +24,7 @@ describe('manufacturer production and inventory write paths', () => {
     const src = read('app/manufacturer/tools/cost-simulator.tsx');
     assert.equal(src.includes('createProductionBatch'), false);
     assert.equal(src.includes('saveBatchSnapshot'), false);
-    assert.match(src, /\/manufacturer\/newBatchRecipeVerification/);
+    assert.match(src, /\/manufacturer\/newStartProduction/);
   });
 
   it('the repository has no writes to the legacy production or inventory tables', () => {

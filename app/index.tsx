@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from '@/theme/newThemedReactNative';
 import { Redirect } from 'expo-router';
 import { BrandPalette } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
@@ -79,7 +79,7 @@ export default function EntryIndex() {
       <View
         style={{
           flex: 1,
-          backgroundColor: '#FFFDF7',
+          backgroundColor: '#F1FBEA',
           alignItems: 'center',
           justifyContent: 'center',
         }}

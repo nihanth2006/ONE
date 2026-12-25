@@ -144,3 +144,9 @@
 *.stl                filter=lfs diff=lfs merge=lfs -text
 *.nc                 filter=lfs diff=lfs merge=lfs -text
 *.mat                filter=lfs diff=lfs merge=lfs -text
+
+# ---------------------------------------------------------------------------
+# MA INTI PACHALLU brand assets (logo + six original jar photos, ~1.9 MB total):
+# committed as normal git blobs, not via LFS. Later rules override the *.webp LFS rule above.
+# ---------------------------------------------------------------------------
+assets/newbrand/** -filter -diff -merge -text

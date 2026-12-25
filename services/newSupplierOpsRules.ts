@@ -8,6 +8,7 @@ export const SHIPMENT_STAGES = [
   'READY_FOR_DISPATCH',
   'DISPATCHED',
   'IN_TRANSIT',
+  'OUT_FOR_DELIVERY',
   'REACHED_DESTINATION',
   'DELIVERED',
 ] as const;
@@ -20,6 +21,7 @@ export const SHIPMENT_STAGE_LABEL: Record<ShipmentStage, string> = {
   READY_FOR_DISPATCH: 'Ready for dispatch',
   DISPATCHED: 'Dispatched',
   IN_TRANSIT: 'In transit',
+  OUT_FOR_DELIVERY: 'Out for delivery',
   REACHED_DESTINATION: 'Reached destination',
   DELIVERED: 'Delivered',
   CANCELLED: 'Cancelled',
@@ -44,6 +46,7 @@ export interface StageDetails {
   shipmentQuantity?: number;
   proofPath?: string | null;
   existingProofOfDelivery?: string | null;
+  deliveredQuantity?: string;
 }
 
 /** Returns an error message, or null when the details are enough to move to `toStage`. */
@@ -56,6 +59,12 @@ export function validateStageDetails(toStage: string, d: StageDetails): string |
   if (toStage === 'DISPATCHED') {
     if (!d.transporterName?.trim()) return 'Enter the transporter name before dispatch.';
     if (!d.trackingReference?.trim() && !d.vehicleNumber?.trim()) return 'Enter a tracking reference or a vehicle number before dispatch.';
+  }
+  if (toStage === 'DELIVERED') {
+    const q = (d.deliveredQuantity ?? '').trim();
+    const n = Number(q);
+    if (q === '' || !Number.isFinite(n) || n <= 0) return 'Enter the actual delivered quantity before marking the shipment delivered.';
+    if (d.shipmentQuantity != null && n > d.shipmentQuantity) return 'Delivered quantity cannot exceed the shipment quantity.';
   }
   if (toStage === 'DELIVERED' && !d.proofPath && !d.existingProofOfDelivery) {
     return 'Attach proof of delivery before marking the shipment delivered.';
@@ -74,13 +83,12 @@ export interface ShipmentLike {
   quantity: number;
 }
 
-/** Supplier order tab for a purchase order: NEW -> CONFIRMED -> PREPARING -> COMPLETED. */
+/** Supplier order tab for a purchase order: NEW (awaiting payment) -> CONFIRMED (payment verified, no separate acceptance step) -> PREPARING -> COMPLETED. */
 export function classifySupplierOrder(po: OrderLike, shipments: ShipmentLike[] = []): SupplierOrderBucket {
   const status = String(po.status).toUpperCase();
   if (status === 'CANCELLED') return 'CANCELLED';
   if (status === 'RECEIVED' || status === 'CLOSED') return 'COMPLETED';
   if (status === 'AWAITING_PAYMENT') return 'NEW';
-  if (!po.supplierConfirmedAt) return 'NEW';
   const active = shipments.filter((s) => s.stage !== 'CANCELLED');
   if (active.length === 0 && status === 'CONFIRMED') return 'CONFIRMED';
   return 'PREPARING';

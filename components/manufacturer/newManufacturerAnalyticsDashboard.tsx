@@ -6,7 +6,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BrandPalette, Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -143,9 +143,9 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
               style={[
                 styles.liveDot,
                 errorMsg
-                  ? { backgroundColor: '#DC2626' }
+                  ? { backgroundColor: '#087B2E' }
                   : loading && !dashboard
-                  ? { backgroundColor: '#D97706' }
+                  ? { backgroundColor: '#087B2E' }
                   : null,
               ]}
             />
@@ -153,9 +153,9 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
               style={[
                 styles.liveText,
                 errorMsg
-                  ? { color: '#991B1B' }
+                  ? { color: '#075B25' }
                   : loading && !dashboard
-                  ? { color: '#92400E' }
+                  ? { color: '#075B25' }
                   : null,
               ]}
             >
@@ -258,7 +258,7 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
       {/* Error State (Never silently replaced with fake zeros) */}
       {errorMsg ? (
         <View style={styles.errorBox} testID="analytics-error-box">
-          <Ionicons name="warning-outline" size={20} color="#DC2626" />
+          <Ionicons name="warning-outline" size={20} color="#075B25" />
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.errorTitle}>Could not load live analytics</Text>
             <Text style={styles.errorSub}>{errorMsg}</Text>
@@ -292,10 +292,10 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
             >
               <View style={styles.kpiTopRow}>
                 <Ionicons name="car-outline" size={18} color={BrandPalette.blue} />
-                <Text style={[styles.stageTag, { color: BrandPalette.blueDark, borderColor: BrandPalette.borderBlue, backgroundColor: BrandPalette.white }]}>RAW</Text>
+                <Text style={[styles.stageTag, { color: BrandPalette.emeraldDeep, borderColor: BrandPalette.borderBlue, backgroundColor: BrandPalette.white }]}>RAW</Text>
               </View>
               <Text style={styles.kpiLabel}>Raw Material Procurement</Text>
-              <Text style={[styles.kpiHero, { color: BrandPalette.blue }]}>{formatKg(kpis.procurement.totalOrderedKg)}</Text>
+              <Text style={[styles.kpiHero, { color: BrandPalette.emeraldDeep }]}>{formatKg(kpis.procurement.totalOrderedKg)}</Text>
               <Text style={styles.kpiCaption}>
                 Accepted {formatKg(kpis.procurement.supplierAcceptedKg)} · In transit {formatKg(kpis.procurement.inTransitKg)}
               </Text>
@@ -322,7 +322,7 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
                 <Text style={[styles.stageTag, { color: BrandPalette.emeraldDeep, borderColor: BrandPalette.borderEmerald, backgroundColor: BrandPalette.white }]}>RAW</Text>
               </View>
               <Text style={styles.kpiLabel}>Raw Material Inventory</Text>
-              <Text style={[styles.kpiHero, { color: BrandPalette.emeraldDark }]}>{formatKg(kpis.rawInventory.availableKg)}</Text>
+              <Text style={[styles.kpiHero, { color: BrandPalette.emeraldDeep }]}>{formatKg(kpis.rawInventory.availableKg)}</Text>
               <Text style={styles.kpiCaption}>
                 Accepted available · Reserved {formatKg(kpis.rawInventory.reservedKg)}
               </Text>
@@ -344,13 +344,13 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
               ]}
             >
               <View style={styles.kpiTopRow}>
-                <Ionicons name="flask-outline" size={18} color="#B45309" />
-                <Text style={[styles.stageTag, { color: '#92400E', borderColor: '#FCD34D', backgroundColor: BrandPalette.white }]}>
+                <Ionicons name="flask-outline" size={18} color="#075B25" />
+                <Text style={[styles.stageTag, { color: '#075B25', borderColor: '#BFE3B2', backgroundColor: BrandPalette.white }]}>
                   PICKLE
                 </Text>
               </View>
               <Text style={styles.kpiLabel}>Production Overview</Text>
-              <Text style={[styles.kpiHero, { color: '#B45309' }]}>{formatKg(kpis.production.actualProductionOutputKg)}</Text>
+              <Text style={[styles.kpiHero, { color: '#075B25' }]}>{formatKg(kpis.production.actualProductionOutputKg)}</Text>
               <Text style={styles.kpiCaption}>
                 Actual output · In progress {formatKg(kpis.production.productionInProgressKg)}
               </Text>
@@ -367,18 +367,18 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
               accessibilityLabel="Preservation and Maturation KPI, open Preservation Management"
               style={({ pressed }) => [
                 styles.kpiCard,
-                { borderColor: '#FDE68A', backgroundColor: '#FFFBEB' },
+                { borderColor: '#BFE3B2', backgroundColor: '#F1FBEA' },
                 pressed && styles.pressed,
               ]}
             >
               <View style={styles.kpiTopRow}>
-                <Ionicons name="time-outline" size={18} color="#D97706" />
-                <Text style={[styles.stageTag, { color: '#92400E', borderColor: '#FDE68A', backgroundColor: BrandPalette.white }]}>
+                <Ionicons name="time-outline" size={18} color="#075B25" />
+                <Text style={[styles.stageTag, { color: '#075B25', borderColor: '#BFE3B2', backgroundColor: BrandPalette.white }]}>
                   CURING
                 </Text>
               </View>
               <Text style={styles.kpiLabel}>Preservation & Maturation</Text>
-              <Text style={[styles.kpiHero, { color: '#B45309' }]}>{formatKg(kpis.preservation.quantityMaturingKg)}</Text>
+              <Text style={[styles.kpiHero, { color: '#075B25' }]}>{formatKg(kpis.preservation.quantityMaturingKg)}</Text>
               <Text style={styles.kpiCaption}>
                 {kpis.preservation.totalUnderPreservation} batches curing · Overdue {kpis.preservation.overdueBatchesCount}
               </Text>
@@ -401,10 +401,10 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
             >
               <View style={styles.kpiTopRow}>
                 <Ionicons name="shield-checkmark-outline" size={18} color={BrandPalette.purple} />
-                <Text style={[styles.stageTag, { color: BrandPalette.purpleDark, borderColor: BrandPalette.borderPurple, backgroundColor: BrandPalette.white }]}>QA</Text>
+                <Text style={[styles.stageTag, { color: BrandPalette.emeraldDeep, borderColor: BrandPalette.borderPurple, backgroundColor: BrandPalette.white }]}>QA</Text>
               </View>
               <Text style={styles.kpiLabel}>Quality Check</Text>
-              <Text style={[styles.kpiHero, { color: BrandPalette.purple }]}>{formatKg(kpis.qualityCheck.qaApprovedKg)}</Text>
+              <Text style={[styles.kpiHero, { color: BrandPalette.emeraldDeep }]}>{formatKg(kpis.qualityCheck.qaApprovedKg)}</Text>
               <Text style={styles.kpiCaption}>
                 QA approved · Awaiting {formatKg(kpis.qualityCheck.awaitingInspectionKg)}
               </Text>
@@ -431,7 +431,7 @@ export function NewManufacturerAnalyticsDashboard({ refreshToken = 0 }: Props) {
                 </Text>
               </View>
               <Text style={styles.kpiLabel}>Finished Goods</Text>
-              <Text style={[styles.kpiHero, { color: BrandPalette.purpleDark }]}>{formatKg(kpis.finishedGoods.saleableStockKg)}</Text>
+              <Text style={[styles.kpiHero, { color: BrandPalette.emeraldDeep }]}>{formatKg(kpis.finishedGoods.saleableStockKg)}</Text>
               <Text style={styles.kpiCaption}>
                 QA-approved saleable · OOS {kpis.finishedGoods.outOfStockProductCount}/{kpis.finishedGoods.totalCatalogProducts}
               </Text>
@@ -495,12 +495,12 @@ const styles = StyleSheet.create({
     borderColor: BrandPalette.borderEmerald,
   },
   livePillSyncing: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#FCD34D',
+    backgroundColor: '#DDF5D0',
+    borderColor: '#BFE3B2',
   },
   livePillError: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#FCA5A5',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#BFE3B2',
   },
   liveDot: {
     width: 6.5,
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
   unitBadgeText: {
     fontFamily: Fonts.sansBold,
     fontSize: 10.5,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
     letterSpacing: 0.6,
   },
   presetRow: {
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
   },
   presetChipActive: {
     backgroundColor: BrandPalette.blue,
@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
     color: BrandPalette.white,
   },
   customRangeBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
@@ -624,7 +624,7 @@ const styles = StyleSheet.create({
   validationErr: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#DC2626',
+    color: '#075B25',
   },
   stateBox: {
     alignItems: 'center',
@@ -649,19 +649,19 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: Radii.md,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: '#BFE3B2',
   },
   errorTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 12.5,
-    color: '#991B1B',
+    color: '#075B25',
   },
   errorSub: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#B91C1C',
+    color: '#075B25',
   },
   retryBtn: {
     paddingHorizontal: 12,
@@ -757,7 +757,7 @@ const styles = StyleSheet.create({
     width: 158,
     borderRadius: 14,
     padding: 11,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
     gap: 4,
@@ -771,7 +771,7 @@ const styles = StyleSheet.create({
   stageStep: {
     fontFamily: Fonts.sansBold,
     fontSize: 9.5,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
     letterSpacing: 0.5,
   },
   weightBadge: {
@@ -800,7 +800,7 @@ const styles = StyleSheet.create({
   stageQty: {
     fontFamily: Fonts.sansBold,
     fontSize: 16,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
   stageMeta: {
     fontFamily: Fonts.sans,
@@ -829,7 +829,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
   },
   tabBtnActive: {
     backgroundColor: BrandPalette.blue,
@@ -847,7 +847,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   panelCard: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
     borderRadius: Radii.lg,
@@ -922,19 +922,19 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: Radii.md,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: '#BFE3B2',
   },
   warningTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: '#92400E',
+    color: '#075B25',
   },
   warningSub: {
     fontFamily: Fonts.sans,
     fontSize: 11,
-    color: '#B45309',
+    color: '#075B25',
     lineHeight: 15,
   },
   tableHeaderRow: {
@@ -948,13 +948,13 @@ const styles = StyleSheet.create({
   th: {
     fontFamily: Fonts.sansBold,
     fontSize: 10.5,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   tableDataRow: {
     flexDirection: 'row',
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#D5EBCB',
     gap: 6,
     alignItems: 'center',
   },
@@ -971,7 +971,7 @@ const styles = StyleSheet.create({
   tdStatus: {
     fontFamily: Fonts.sansBold,
     fontSize: 10.5,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
   emptyTableText: {
     fontFamily: Fonts.sans,
@@ -986,7 +986,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#D5EBCB',
   },
   ledgerSub: {
     fontFamily: Fonts.sans,
@@ -1005,7 +1005,7 @@ const styles = StyleSheet.create({
   smallLinkText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   searchBox: {
     flexDirection: 'row',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, StatusTone, WebGlassStyle } from '@/constants/theme';
 import { Button } from '@/components/common/Button';
@@ -171,7 +171,7 @@ export function NewNotebookPdfUpload({
             </View>
             <View style={styles.metricCell}>
               <Text style={styles.metricLabel}>Completed</Text>
-              <Text style={[styles.metricValue, { color: '#86EFAC' }]}>
+              <Text style={[styles.metricValue, { color: '#F1FBEA' }]}>
                 {progress.completedPages}
               </Text>
             </View>
@@ -265,7 +265,7 @@ export function NewNotebookPdfUpload({
                 <Ionicons
                   name={failedPages.length > 0 ? 'warning-outline' : 'checkmark-circle'}
                   size={20}
-                  color={failedPages.length > 0 ? Burgundy.goldLight : '#86EFAC'}
+                  color={failedPages.length > 0 ? Burgundy.goldLight : '#BFE3B2'}
                 />
                 <Text style={styles.completionTitle}>
                   {failedPages.length > 0
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.sm,
     backgroundColor: Burgundy.redBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 180, 172, 0.35)',
+    borderColor: 'rgba(191, 227, 178, 0.35)',
   },
   smallDangerText: {
     fontFamily: Fonts.sansBold,
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: Burgundy.redBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 180, 172, 0.35)',
+    borderColor: 'rgba(191, 227, 178, 0.35)',
     borderRadius: Radii.md,
     padding: 10,
   },
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
   progressFill: {
     height: '100%',
     borderRadius: 4,
-    backgroundColor: '#D4AF37',
+    backgroundColor: '#087B2E',
   },
   metricsRow: {
     flexDirection: 'row',
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
   },
   pageRowFailed: {
     backgroundColor: Burgundy.redBg,
-    borderColor: 'rgba(255, 180, 172, 0.4)',
+    borderColor: 'rgba(191, 227, 178, 0.4)',
   },
   pageThumb: {
     width: 36,
@@ -552,7 +552,7 @@ const styles = StyleSheet.create({
     color: Burgundy.cream,
   },
   completionCard: {
-    backgroundColor: 'rgba(14, 102, 38, 0.28)',
+    backgroundColor: 'rgba(8, 123, 46, 0.28)',
     borderWidth: 1.2,
     borderColor: Burgundy.goldLight,
     borderRadius: Radii.md,

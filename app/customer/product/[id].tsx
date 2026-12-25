@@ -1,5 +1,6 @@
+import { firstInStockSizeLabel, isSizeSoldOut, sizeStockFor } from '@/services/newSizeStockRules';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -53,9 +54,15 @@ export default function CustomerProductDetailScreen() {
   const product = id ? products.find((p) => p.id === id) : products[0];
 
   const [selectedSize, setSelectedSize] = useState(
-    product?.sizes[0]?.label ?? product?.weightLabel ?? '250 g'
+    product ? firstInStockSizeLabel(product) : '250 g'
   );
   const [quantity, setQuantity] = useState(1);
+  // Stock can arrive after the page opens (deep link, live refresh): never stay on a size that has no jars.
+  const stockKey = JSON.stringify(product?.sizeStockMap ?? null);
+  useEffect(() => {
+    if (product && isSizeSoldOut(product.sizeStockMap, selectedSize)) setSelectedSize(firstInStockSizeLabel(product));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stockKey]);
   const [openSection, setOpenSection] = useState<string | null>('ingredients');
   const [notifying, setNotifying] = useState(false);
   const [notifyFeedback, setNotifyFeedback] = useState<string | null>(null);
@@ -84,9 +91,7 @@ export default function CustomerProductDetailScreen() {
 
   useEffect(() => {
     if (product) {
-      setSelectedSize(
-        product.sizes[0]?.label ?? product.weightLabel
-      );
+      setSelectedSize(firstInStockSizeLabel(product));
       setQuantity(1);
       setOpenSection('ingredients');
     }
@@ -115,7 +120,7 @@ export default function CustomerProductDetailScreen() {
       label: product.weightLabel,
       price: product.price,
     };
-  const sizeStockCount = product.sizeStockMap?.[currentOption.label];
+  const sizeStockCount = sizeStockFor(product.sizeStockMap, currentOption.label);
   const isProductUnavailable =
     product.isAvailable === false || product.manualOutOfStock === true;
   const isSizeOutOfStock =
@@ -226,7 +231,7 @@ export default function CustomerProductDetailScreen() {
           {/* Rating, Reviews & Bestseller / Spice Badge Row */}
           <View style={styles.ratingBadgeRow}>
             <View style={styles.starRow}>
-              <Ionicons name="star" size={15} color="#E69B14" />
+              <Ionicons name="star" size={15} color="#075B25" />
               <Text style={styles.starScore}>{product.rating.toFixed(1)}</Text>
               <Text style={styles.starReviews}>
                 ({t('customer.product.reviewsCount', '{{count}} reviews', { count: product.reviewsCount })})
@@ -279,7 +284,7 @@ export default function CustomerProductDetailScreen() {
           <View style={styles.sizeRow}>
             {product.sizes.map((sz) => {
               const active = sz.label === selectedSize;
-              const stockForSz = product.sizeStockMap?.[sz.label];
+              const stockForSz = sizeStockFor(product.sizeStockMap, sz.label);
               const soldOut = stockForSz !== undefined && stockForSz <= 0;
               return (
                 <Pressable
@@ -497,7 +502,7 @@ const styles = StyleSheet.create({
   imageBox: {
     height: 294,
     position: 'relative',
-    backgroundColor: 'rgba(255, 252, 246, 0.34)',
+    backgroundColor: 'rgba(248, 249, 250, 0.34)',
     overflow: 'hidden',
   },
   studioHeroWrap: {
@@ -650,7 +655,7 @@ const styles = StyleSheet.create({
   spicePillText: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   maker: {
     fontFamily: Fonts.sansMedium,
@@ -803,7 +808,7 @@ const styles = StyleSheet.create({
   outOfStockBannerSub: {
     fontFamily: Fonts.sans,
     fontSize: 11.5,
-    color: '#FEE2E2',
+    color: '#F1FBEA',
     flex: 1,
   },
   notifyBox: {
@@ -848,7 +853,7 @@ const styles = StyleSheet.create({
   signInLinkText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
     textDecorationLine: 'underline',
   },
   buyNowBtn: {
@@ -891,7 +896,7 @@ const styles = StyleSheet.create({
   deliveryTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   deliverySub: {
     fontFamily: Fonts.sans,
@@ -902,7 +907,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(180, 140, 80, 0.25)',
+    borderTopColor: 'rgba(8, 123, 46, 0.25)',
   },
   sectionTitle: {
     fontFamily: Fonts.serif,
@@ -912,7 +917,7 @@ const styles = StyleSheet.create({
   },
   accordionItem: {
     borderTopWidth: 1,
-    borderTopColor: 'rgba(180, 140, 80, 0.18)',
+    borderTopColor: 'rgba(8, 123, 46, 0.18)',
   },
   accordionHeader: {
     minHeight: 46,
@@ -944,7 +949,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: BrandPalette.emeraldSoft,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#BFE3B2',
     overflow: 'hidden',
   },
   cautionText: {

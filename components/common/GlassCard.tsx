@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from '@/theme/newThemedReactNative';
 import {
   GLASS_PALETTE,
   Radii,
@@ -25,7 +25,7 @@ export function GlassCard({ children, style, intensity = 'medium' }: GlassCardPr
     <View
       style={[
         styles.card,
-        { backgroundColor: surfaceBg, borderColor: '#E5E7EB' },
+        { backgroundColor: surfaceBg, borderColor: '#D5EBCB' },
         intensity === 'heavy' ? WebGlassStyle.elevated(16) : WebGlassStyle.card(14),
         style,
       ]}

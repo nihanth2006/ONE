@@ -17,15 +17,14 @@ describe('Toast tone handling & Manufacturer product mapping authorization', () 
     assert.equal(banner.includes("'information-circle'"), true);
     assert.equal(banner.includes("'checkmark-circle'"), true);
     assert.equal(banner.includes('toastTone'), true);
-    assert.equal(banner.includes('#F87171'), true);
-    assert.equal(banner.includes('#34D399'), true);
+    assert.equal(banner.includes('#FFFFFF'), true); // error icon: white on charcoal
+    assert.equal(banner.includes('#7BE08F'), true); // success icon: light brand green (readable on the dark toast)
   });
 
   it('manufacturer screens pass explicit error and success toast tones and have no admin assignment gate', () => {
-    const verify = read('app/manufacturer/newBatchRecipeVerification.tsx');
-    assert.match(verify, /showToast\(['"]Your production batch has been created successfully!['"],\s*'success'\)/);
-    assert.match(verify, /showToast\((translated\.userMessage|firstIssue),\s*'error'\)/);
-    assert.equal(verify.includes('translateProductionStartError'), true);
+    const verify = read('app/manufacturer/newStartProduction.tsx');
+    assert.match(verify, /showToast\(`Production started for batch \$\{r\.batchCode\}\.`,\s*'success'\)/);
+    assert.match(verify, /showToast\(e\?\.message \?\? 'Could not cancel this batch\.',\s*'error'\)/);
     assert.equal(verify.includes('Admin assignment required'), false);
     assert.equal(verify.includes('Administrator assignment required'), false);
     assert.equal(verify.includes('new_my_assigned_products'), false);

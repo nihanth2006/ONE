@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { Burgundy, Fonts } from '@/constants/theme';
 
 interface BarPoint {
@@ -54,10 +54,10 @@ const styles = StyleSheet.create({
     width: 18,
     borderTopLeftRadius: 6,
     borderTopRightRadius: 6,
-    backgroundColor: '#93C5FD',
+    backgroundColor: '#BFE3B2',
   },
   barHighlight: {
-    backgroundColor: '#059669',
+    backgroundColor: '#087B2E',
   },
   label: {
     fontFamily: Fonts.sansMedium,

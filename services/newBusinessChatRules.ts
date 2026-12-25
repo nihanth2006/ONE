@@ -77,6 +77,10 @@ export interface BusinessChatQuotation {
   quotePdfName?: string | null;
   quotePdfMimeType?: string | null;
   quotePdfSize?: number | null;
+  deliveryCharge?: number | null;
+  otherCharge?: number | null;
+  validityDays?: number | null;
+  revisionNote?: string | null;
   status: QuotationStatus;
   linkedPurchaseOrderId?: string | null;
   expiresAt?: string | null;

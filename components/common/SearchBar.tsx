@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
 import { Ionicons } from '@expo/vector-icons';
 import {
   BrandPalette,
@@ -37,7 +37,7 @@ export function SearchBar({
       <Ionicons
         name="search-outline"
         size={18}
-        color={focused ? '#0E6626' : BrandPalette.textMuted}
+        color={focused ? '#087B2E' : BrandPalette.textMuted}
       />
       <TextInput
         value={value}
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   container: {
     height: 46,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     borderRadius: Radii.pill,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 15,
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   containerFocused: {
-    borderColor: '#D4AF37',
+    borderColor: '#087B2E',
     backgroundColor: '#FFFFFF',
   },
   input: {

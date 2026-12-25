@@ -9,7 +9,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
@@ -352,7 +352,7 @@ export default function CostSimulatorScreen() {
   const handleConfirmAndGenerateBatch = () => {
     setShowApprovalModal(false);
     showToast('Open Recipe Verification to start a production batch from FIFO stock.');
-    router.push('/manufacturer/newBatchRecipeVerification' as any);
+    router.push('/manufacturer/newStartProduction' as any);
   };
 
 
@@ -372,7 +372,7 @@ export default function CostSimulatorScreen() {
             ) : (
               costBatches.map((b) => (
                 <Pressable key={b.id} onPress={() => setCostBatchId(b.id)}>
-                  <Text style={{ color: costBatchId === b.id ? '#D4AF37' : Burgundy.cream, fontSize: 13 }}>
+                  <Text style={{ color: costBatchId === b.id ? '#087B2E' : Burgundy.cream, fontSize: 13 }}>
                     {costBatchId === b.id ? '● ' : '○ '}{b.batch_code} · {b.product_name} · {Number(b.produced_kg)} kg
                   </Text>
                 </Pressable>
@@ -395,7 +395,7 @@ export default function CostSimulatorScreen() {
             </View>
             {costResult && (
               <View style={{ gap: 2 }}>
-                {costResult.warning ? <Text style={{ color: '#F59E0B', fontSize: 12 }}>{costResult.warning}</Text> : null}
+                {costResult.warning ? <Text style={{ color: '#075B25', fontSize: 12 }}>{costResult.warning}</Text> : null}
                 <Text style={{ color: Burgundy.cream, fontSize: 12 }}>
                   Material {costResult.materialCost != null ? formatINR(Number(costResult.materialCost)) : 'n/a'} · Expenses {formatINR(Number(costResult.expenseTotal))}
                 </Text>
@@ -404,6 +404,16 @@ export default function CostSimulatorScreen() {
                     COGS {formatINR(Number(costResult.cogsTotal))} ({formatINR(Number(costResult.cogsPerKg))}/kg)
                     {costResult.grossMarginPct != null ? ` · Gross margin ${Number(costResult.grossMarginPct).toFixed(2)}%` : ''}
                   </Text>
+                )}
+                {costResult.cogsTotal != null && (
+                  <Button
+                    testID="cost-publish-price-btn"
+                    title="Set & publish the selling price"
+                    variant="turmeric"
+                    fullWidth
+                    onPress={() => router.push('/manufacturer/newPricePublish' as any)}
+                    style={{ marginTop: 8 }}
+                  />
                 )}
               </View>
             )}
@@ -993,7 +1003,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: Burgundy.glassDark,
   },
-  unitBtnActive: { backgroundColor: '#059669', borderColor: '#047857' },
+  unitBtnActive: { backgroundColor: '#087B2E', borderColor: '#075B25' },
   unitText: { fontFamily: Fonts.sansBold, fontSize: 12, color: Burgundy.creamSoft },
   unitTextActive: { color: '#FFFFFF' },
   itemRow: {
@@ -1020,7 +1030,7 @@ const styles = StyleSheet.create({
     borderColor: Burgundy.glassBorder,
     backgroundColor: Burgundy.glassDark,
   },
-  marginChipActive: { backgroundColor: '#059669', borderColor: '#047857' },
+  marginChipActive: { backgroundColor: '#087B2E', borderColor: '#075B25' },
   marginChipText: { fontFamily: Fonts.sansBold, fontSize: 12, color: Burgundy.creamSoft },
   marginChipTextActive: { color: '#FFFFFF' },
   summaryBox: {
@@ -1066,7 +1076,7 @@ const styles = StyleSheet.create({
   actSub: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamSoft },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.52)',
+    backgroundColor: 'rgba(8, 123, 46, 0.52)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -1075,9 +1085,9 @@ const styles = StyleSheet.create({
     maxWidth: 460,
     position: 'relative',
     overflow: 'hidden',
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F1FBEA',
     borderTopWidth: 1.5,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,

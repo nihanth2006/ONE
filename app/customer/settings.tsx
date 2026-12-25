@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
@@ -176,7 +176,7 @@ export default function CustomerSettingsScreen() {
             <Switch
               value={orderAlerts}
               onValueChange={setOrderAlerts}
-              trackColor={{ true: Burgundy.chilliRed, false: 'rgba(255, 224, 190, 0.22)' }}
+              trackColor={{ true: Burgundy.chilliRed, false: 'rgba(221, 245, 208, 0.22)' }}
               thumbColor={Burgundy.cream}
             />
           </View>
@@ -189,7 +189,7 @@ export default function CustomerSettingsScreen() {
             <Switch
               value={promoAlerts}
               onValueChange={setPromoAlerts}
-              trackColor={{ true: Burgundy.chilliRed, false: 'rgba(255, 224, 190, 0.22)' }}
+              trackColor={{ true: Burgundy.chilliRed, false: 'rgba(221, 245, 208, 0.22)' }}
               thumbColor={Burgundy.cream}
             />
           </View>
@@ -200,7 +200,7 @@ export default function CustomerSettingsScreen() {
           <Pressable onPress={() => setConfirmReset(true)} style={[styles.row, styles.lastRow]}>
             <View style={styles.rowCopy}>
               <Text style={styles.rowTitle}>{t('customer.settings.resetDemo', 'Reset prototype demo data')}</Text>
-              <Text style={styles.rowSub}>{t('customer.settings.resetDemoSub', 'Restore initial orders, cart & listings')}</Text>
+              <Text style={styles.rowSub}>{t('customer.settings.resetDemoSub', 'Clear locally stored demo orders, returns & notifications')}</Text>
             </View>
             <Ionicons name="refresh-outline" size={18} color={Burgundy.goldLight} />
           </Pressable>
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: '#059669',
+    backgroundColor: '#087B2E',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -286,16 +286,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#BFE3B2',
     alignItems: 'center',
     justifyContent: 'center',
   },
   photoSecondaryBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11.5,
-    color: '#065F46',
+    color: '#173B22',
   },
   btnPressed: { opacity: 0.85 },
   row: {
@@ -316,8 +316,8 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: 'rgba(220, 38, 38, 0.35)',
-    backgroundColor: 'rgba(254, 242, 242, 0.94)',
+    borderColor: 'rgba(8, 123, 46, 0.35)',
+    backgroundColor: 'rgba(248, 249, 250, 0.94)',
     ...WebGlassStyle.capsule(Radii.pill),
   },
   signOutText: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.redText },

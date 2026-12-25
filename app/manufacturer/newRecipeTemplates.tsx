@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -31,11 +31,11 @@ export default function NewRecipeTemplatesScreen() {
 
   return (
     <BurgundyCanvas style={styles.root}>
-      <TopBar title="Recipe Template Library" showBack />
+      <TopBar title="6. Recipe Library" showBack />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={[styles.notice, WebGlassStyle.elevated(24)]}>
           <FrostedBackdrop intensity={26} variant="elevated" highlightOpacity={0.24} />
-          <Ionicons name="flask-outline" size={20} color="#B45309" />
+          <Ionicons name="flask-outline" size={20} color="#075B25" />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.noticeTitle}>Reference templates, not validated recipes</Text>
             <Text style={styles.noticeSub}>
@@ -76,12 +76,12 @@ export default function NewRecipeTemplatesScreen() {
           ))}
         </ScrollView>
 
-        <SectionTitle title={`Templates (${filtered.length} of ${templates.length})`} />
+        <SectionTitle title={`Recipe Library — ${templates.length} pickles (showing ${filtered.length})`} />
 
         {loading ? <Text style={styles.stateText}>Loading templates…</Text> : null}
         {error ? (
           <View style={{ gap: 8 }}>
-            <Text style={[styles.stateText, { color: '#B91C1C' }]}>{error}</Text>
+            <Text style={[styles.stateText, { color: '#075B25' }]}>{error}</Text>
             <Button title="Retry" compact variant="secondary" onPress={refresh} />
           </View>
         ) : null}
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     gap: 12,
     backgroundColor: BrandPalette.white,
     borderWidth: 1,
-    borderColor: '#D97706',
+    borderColor: '#087B2E',
     borderRadius: Radii.xl,
     padding: 16,
     marginBottom: 16,
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     ...Shadows.card,
   },
-  noticeTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: '#B45309' },
+  noticeTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: '#075B25' },
   noticeSub: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textSecondary, lineHeight: 16 },
   searchBox: {
     flexDirection: 'row',
@@ -180,8 +180,8 @@ const styles = StyleSheet.create({
     ...Shadows.card,
   },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  code: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.blue },
+  code: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.emeraldDeep },
   name: { fontFamily: Fonts.serif, fontSize: 18, color: BrandPalette.textDark },
   meta: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textSecondary },
-  pending: { fontFamily: Fonts.sansBold, fontSize: 11, color: '#B45309', marginTop: 2 },
+  pending: { fontFamily: Fonts.sansBold, fontSize: 11, color: '#075B25', marginTop: 2 },
 });

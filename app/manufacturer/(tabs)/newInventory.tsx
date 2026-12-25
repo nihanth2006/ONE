@@ -1,680 +1,197 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Fonts, Radii } from '@/constants/theme';
-import { TopBar } from '@/components/common/TopBar';
-import { StatusBadge } from '@/components/common/StatusBadge';
-import { EmptyState } from '@/components/common/EmptyState';
-import { ManufacturerDesignTokens } from '@/components/manufacturer/newManufacturerThemeTokens';
-import { newPhase1InventoryService } from '@/services/newPhase1InventoryService';
-import { ManufacturerInventoryLot } from '@/types';
+import React, { useEffect, useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from '@/theme/newThemedReactNative';
+import { Fonts } from '@/constants/theme';
+import { ManufacturerDesignTokens as T } from '@/components/manufacturer/newManufacturerThemeTokens';
+import { useRouter } from 'expo-router';
+import { Button } from '@/components/common/Button';
+import { Card, Chips, Empty, ErrorBox, Hero, Loading, MfgPage, Pill, Row, SearchBox, Stat, Grid, fmtDate, fmtQty, money, useAsyncData } from '@/components/manufacturer/newMfgUi';
+import { LEDGERS, fetchFinishedStock, fetchLedger, type FinishedStockRow, type LedgerKind } from '@/services/newMfgRedesignService';
 import { supabase } from '@/lib/supabase';
-import { formatINR } from '@/utils/format';
-import { useAppStore } from '@/store/useAppStore';
 
-type InventorySegment = 'raw' | 'finished' | 'ledger';
+type Segment = 'raw' | 'finished' | 'ledger';
 
-interface LedgerRow {
-  id: string;
-  ingredientName: string;
-  transactionType: string;
-  quantity: number;
-  unit: string;
-  referenceId?: string;
-  previousBalance: number;
-  newBalance: number;
-  createdAt: string;
+interface RawLotRow {
+  id: string; lotCode: string; material: string; supplier: string; procurementId: string | null; receiptNo: string | null; unit: string;
+  received: number; used: number; reserved: number; remaining: number; receivedAt: string | null; expiry: string | null; status: string;
 }
 
-interface FinishedLotRow {
-  id: string;
-  productName: string;
-  batchId: string;
-  lotCode: string;
-  jarSize: string;
-  acceptedJars: number;
-  reservedJars: number;
-  soldJars: number;
-  saleableJars: number;
-  sellingPrice: number;
-  status: string;
-  expiryDate: string;
+const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+
+async function fetchRawLots(): Promise<RawLotRow[]> {
+  if (!supabase) throw new Error('Backend is not configured.');
+  const { data, error } = await supabase.from('new_raw_material_lots').select('*').order('received_at', { ascending: true });
+  if (error) throw new Error(error.message);
+  const lots = data ?? [];
+  const poIds = Array.from(new Set(lots.map((l: any) => l.purchase_order_id).filter(Boolean)));
+  const rcIds = Array.from(new Set(lots.map((l: any) => l.receipt_id).filter(Boolean)));
+  const [pos, rcs] = await Promise.all([
+    poIds.length ? supabase.from('new_purchase_orders').select('id,po_number').in('id', poIds) : Promise.resolve({ data: [] as any[] }),
+    rcIds.length ? supabase.from('new_material_receipts').select('id,receipt_no').in('id', rcIds) : Promise.resolve({ data: [] as any[] }),
+  ]);
+  const poMap = new Map((pos.data ?? []).map((p: any) => [p.id, p.po_number]));
+  const rcMap = new Map((rcs.data ?? []).map((r: any) => [r.id, r.receipt_no]));
+  const today = new Date().toISOString().slice(0, 10);
+  return lots.map((l: any) => {
+    const remaining = num(l.on_hand_quantity);
+    const expired = !!l.expiry_date && String(l.expiry_date).slice(0, 10) < today;
+    return {
+      id: l.id, lotCode: l.lot_code, material: l.material_name, supplier: l.supplier_name || '—', procurementId: poMap.get(l.purchase_order_id) ?? null, receiptNo: rcMap.get(l.receipt_id) ?? null,
+      unit: l.unit, received: num(l.received_quantity), used: Math.max(0, num(l.received_quantity) - remaining), reserved: num(l.reserved_quantity), remaining,
+      receivedAt: l.received_at, expiry: l.expiry_date, status: expired ? 'EXPIRED' : l.status === 'QUARANTINE' ? 'QUARANTINE' : remaining <= 0 ? 'DEPLETED' : 'ACTIVE',
+    };
+  });
 }
 
+/** Inventory has exactly three sections: Raw Stock, Finished Stock and Ledgers. Every figure is read from Supabase. */
 export default function ManufacturerInventoryTabScreen() {
   const router = useRouter();
-  const manufacturerProfile = useAppStore((s) => s.manufacturerProfile);
-  const [segment, setSegment] = useState<InventorySegment>('raw');
-  const [search, setSearch] = useState('');
-  const [rawLots, setRawLots] = useState<ManufacturerInventoryLot[]>([]);
-  const [ledger, setLedger] = useState<LedgerRow[]>([]);
-  const [finishedLots, setFinishedLots] = useState<FinishedLotRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [segment, setSegment] = useState<Segment>('raw');
+  const raw = useAsyncData(fetchRawLots);
+  const fin = useAsyncData(fetchFinishedStock);
+  const [kind, setKind] = useState<LedgerKind>('raw');
+  const ledger = useAsyncData(() => fetchLedger(kind), [kind]);
+  const [q, setQ] = useState('');
+  const [rawFilter, setRawFilter] = useState<'all' | 'active' | 'expiring' | 'expired' | 'depleted'>('all');
+  const [finFilter, setFinFilter] = useState<'all' | 'available' | 'expiring' | 'damaged' | 'unpublished'>('all');
+  const [openLot, setOpenLot] = useState<string | null>(null);
 
-  const loadAllInventory = useCallback(async (isRefresh = false) => {
-    if (isRefresh) setRefreshing(true);
-    else setLoading(true);
-
-    try {
-      const [{ lots, ledger: rawLedger }, finishedData] = await Promise.all([
-        newPhase1InventoryService.getManufacturerInventory(),
-        (async (): Promise<FinishedLotRow[]> => {
-          if (!supabase) return [];
-          // QC-approved finished stock only (created by new_qc_inspect). jars_remaining is already net of customer/outlet allocations.
-          const { data } = await supabase
-            .from('new_finished_batch_stock')
-            .select('*, customer_products(name, price)')
-            .order('manufactured_on', { ascending: true });
-          return (data ?? []).map((r: any) => {
-            const total = Number(r.jars_total ?? 0);
-            const left = Number(r.jars_remaining ?? 0);
-            return {
-              id: String(r.id),
-              productName: String(r.customer_products?.name ?? r.product_id),
-              batchId: String(r.batch_id ?? ''),
-              lotCode: String(r.batch_code ?? ''),
-              jarSize: String(r.size_label ?? ''),
-              acceptedJars: total,
-              reservedJars: 0,
-              soldJars: Math.max(0, total - left),
-              saleableJars: r.status === 'ELIGIBLE' ? left : 0,
-              sellingPrice: Number(r.customer_products?.price ?? 0),
-              status: String(r.status ?? 'ELIGIBLE'),
-              expiryDate: r.expiry_date ? String(r.expiry_date).slice(0, 10) : '',
-            };
-          });
-        })(),
-      ]);
-
-      setRawLots(lots);
-      setLedger(
-        (rawLedger ?? []).map((r: any) => ({
-          id: String(r.id),
-          ingredientName: String(r.ingredient_name ?? ''),
-          transactionType: String(r.transaction_type ?? ''),
-          quantity: Number(r.quantity ?? 0),
-          unit: String(r.unit ?? 'kg'),
-          referenceId: r.reference_id ? String(r.reference_id) : undefined,
-          previousBalance: Number(r.previous_balance ?? 0),
-          newBalance: Number(r.new_balance ?? 0),
-          createdAt: r.created_at
-            ? String(r.created_at).replace('T', ' ').slice(0, 16)
-            : '',
-        }))
-      );
-      setFinishedLots(finishedData);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
+  // Stock changes elsewhere (receipt, batch consumed, publish) show up here without a manual refresh.
+  useEffect(() => {
+    if (!supabase) return;
+    const client = supabase; let t: ReturnType<typeof setTimeout> | null = null;
+    const bump = () => { if (t) clearTimeout(t); t = setTimeout(() => { void raw.reload(false); void fin.reload(false); }, 600); };
+    const ch = client.channel(`mfg-inventory-${Date.now()}`).on('postgres_changes' as any, { event: '*', schema: 'public', table: 'new_finished_batch_stock' }, bump).on('postgres_changes' as any, { event: '*', schema: 'public', table: 'new_batch_publications' }, bump).subscribe();
+    return () => { if (t) clearTimeout(t); void client.removeChannel(ch); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      void loadAllInventory(false);
-    }, [loadAllInventory])
-  );
+  const soon = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  const rawList = useMemo(() => (raw.data ?? []).filter((r) => {
+    if (q && !`${r.material} ${r.supplier} ${r.lotCode} ${r.procurementId ?? ''} ${r.receiptNo ?? ''}`.toLowerCase().includes(q.toLowerCase())) return false;
+    if (rawFilter === 'active') return r.status === 'ACTIVE';
+    if (rawFilter === 'expired') return r.status === 'EXPIRED';
+    if (rawFilter === 'depleted') return r.status === 'DEPLETED';
+    if (rawFilter === 'expiring') return r.status === 'ACTIVE' && !!r.expiry && String(r.expiry).slice(0, 10) <= soon;
+    return true;
+  }), [raw.data, q, rawFilter, soon]);
+  const finList = useMemo(() => (fin.data ?? []).filter((r) => {
+    if (q && !`${r.productName} ${r.batchCode} ${r.category}`.toLowerCase().includes(q.toLowerCase())) return false;
+    if (finFilter === 'available') return r.availableJars > 0;
+    if (finFilter === 'damaged') return r.damagedJars > 0;
+    if (finFilter === 'unpublished') return !r.isPublished;
+    if (finFilter === 'expiring') return r.availableJars > 0 && !!r.expiryDate && String(r.expiryDate).slice(0, 10) <= soon;
+    return true;
+  }), [fin.data, q, finFilter, soon]);
 
-  const q = search.trim().toLowerCase();
-
-  const filteredRaw = useMemo(
-    () =>
-      !q
-        ? rawLots
-        : rawLots.filter((l) =>
-            [l.materialName, l.supplierName, l.lotId, l.storageLocation]
-              .filter(Boolean)
-              .join(' ')
-              .toLowerCase()
-              .includes(q)
-          ),
-    [rawLots, q]
-  );
-
-  const filteredFinished = useMemo(
-    () =>
-      !q
-        ? finishedLots
-        : finishedLots.filter((l) =>
-            [l.productName, l.lotCode, l.batchId, l.status]
-              .filter(Boolean)
-              .join(' ')
-              .toLowerCase()
-              .includes(q)
-          ),
-    [finishedLots, q]
-  );
-
-  const filteredLedger = useMemo(
-    () =>
-      !q
-        ? ledger
-        : ledger.filter((r) =>
-            [r.ingredientName, r.transactionType, r.referenceId]
-              .filter(Boolean)
-              .join(' ')
-              .toLowerCase()
-              .includes(q)
-          ),
-    [ledger, q]
-  );
-
-  const totalRawAvailableKg = rawLots.reduce((s, l) => s + l.availableQty, 0);
-  const totalRawReservedKg = rawLots.reduce((s, l) => s + l.reservedQty, 0);
-  const totalFinishedJars = finishedLots.reduce((s, l) => s + l.saleableJars, 0);
-
-  const orgTitle = manufacturerProfile?.companyName || 'Your business';
-  const avatarInitials =
-    orgTitle
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() ?? '')
-      .join('') || 'SL';
+  const state = segment === 'raw' ? raw : segment === 'finished' ? fin : ledger;
+  const totals = useMemo(() => (fin.data ?? []).reduce((a, r) => ({ avail: a.avail + r.availableJars, res: a.res + r.reservedJars, out: a.out + r.outletJars, sold: a.sold + r.soldJars, dmg: a.dmg + r.damagedJars }), { avail: 0, res: 0, out: 0, sold: 0, dmg: 0 }), [fin.data]);
 
   return (
-    <View style={styles.root} testID="manufacturer-inventory-screen">
-      <TopBar title="Production Inventory & Ledger" avatarText={avatarInitials} />
+    <MfgPage title="Inventory" showBack={false} state={state} testID="manufacturer-inventory-screen">
+      <Hero kicker="INVENTORY" title="Stock you can trust" sub="Raw stock, finished stock and the six ledgers. Every change has an auditable record." />
+      <Chips value={segment} onChange={(v) => { setSegment(v); setQ(''); }} options={[{ value: 'raw', label: 'Raw Stock' }, { value: 'finished', label: 'Finished Stock' }, { value: 'ledger', label: 'Ledgers' }]} />
 
-      <ScrollView
-        contentContainerStyle={styles.scroll}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={() => void loadAllInventory(true)}
-            tintColor={ManufacturerDesignTokens.forestGreen}
-            colors={[ManufacturerDesignTokens.forestGreen]}
-          />
-        }
-      >
-        {/* Top Summary KPI Strip */}
-        <View style={styles.kpiRow}>
-          <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Raw Available</Text>
-            <Text style={styles.kpiVal}>{totalRawAvailableKg.toFixed(1)} kg</Text>
-            <Text style={styles.kpiSub}>{rawLots.length} active lots</Text>
-          </View>
-          <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Reserved</Text>
-            <Text style={styles.kpiVal}>{totalRawReservedKg.toFixed(1)} kg</Text>
-            <Text style={styles.kpiSub}>For open batches</Text>
-          </View>
-          <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Finished Stock</Text>
-            <Text style={styles.kpiVal}>{totalFinishedJars}</Text>
-            <Text style={styles.kpiSub}>Saleable jars</Text>
-          </View>
-        </View>
+      {segment !== 'ledger' ? <SearchBox value={q} onChange={setQ} placeholder={segment === 'raw' ? 'Search ingredient, supplier, lot, procurement or receipt ID' : 'Search pickle or batch'} /> : null}
+      {state.error ? <ErrorBox message={state.error} onRetry={() => state.reload(true)} /> : null}
 
-        {/* Quick Inventory Shortcuts */}
-        <View style={styles.quickActionRow}>
-          <Pressable
-            onPress={() => router.push('/manufacturer/newMaterialReceiving')}
-            style={({ pressed }) => [styles.quickBtn, pressed && { opacity: 0.85 }]}
-          >
-            <Ionicons
-              name="checkmark-done-outline"
-              size={15}
-              color={ManufacturerDesignTokens.deepGreen}
-            />
-            <Text style={styles.quickBtnText}>Receive Stock</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => router.push('/manufacturer/newQualityFinishedStock')}
-            style={({ pressed }) => [styles.quickBtn, pressed && { opacity: 0.85 }]}
-          >
-            <Ionicons
-              name="shield-checkmark-outline"
-              size={15}
-              color={ManufacturerDesignTokens.deepGreen}
-            />
-            <Text style={styles.quickBtnText}>QA Release</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => router.push('/manufacturer/newOutStockManagement')}
-            style={({ pressed }) => [styles.quickBtnDark, pressed && { opacity: 0.9 }]}
-          >
-            <Ionicons name="swap-horizontal-outline" size={15} color="#FFFFFF" />
-            <Text style={styles.quickBtnDarkText}>Out of Stock</Text>
-          </Pressable>
-        </View>
-
-        {/* Search Input */}
-        <View style={styles.searchBox}>
-          <Ionicons
-            name="search-outline"
-            size={17}
-            color={ManufacturerDesignTokens.forestGreen}
-          />
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search raw material, finished pickle, lot ID..."
-            placeholderTextColor={ManufacturerDesignTokens.mutedText}
-            style={styles.searchInput}
-          />
-          {search.length > 0 && (
-            <Pressable onPress={() => setSearch('')}>
-              <Ionicons
-                name="close-circle"
-                size={17}
-                color={ManufacturerDesignTokens.mutedText}
-              />
-            </Pressable>
-          )}
-        </View>
-
-        {/* Segmented Control: Raw Material | Finished Stock | Stock Ledger */}
-        <View style={styles.segmentWrap}>
-          {(
-            [
-              { id: 'raw', label: `Raw Stock (${rawLots.length})` },
-              { id: 'finished', label: `Finished (${finishedLots.length})` },
-              { id: 'ledger', label: `Ledger (${ledger.length})` },
-            ] as const
-          ).map((tab) => {
-            const active = segment === tab.id;
-            return (
-              <Pressable
-                key={tab.id}
-                onPress={() => setSegment(tab.id)}
-                testID={`inv-segment-${tab.id}`}
-                style={[styles.segmentBtn, active && styles.segmentBtnActive]}
-              >
-                <Text
-                  style={[styles.segmentText, active && styles.segmentTextActive]}
-                  numberOfLines={1}
-                >
-                  {tab.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {loading ? (
-          <View style={styles.loadingCard}>
-            <ActivityIndicator size="small" color={ManufacturerDesignTokens.forestGreen} />
-            <Text style={styles.loadingText}>Loading live inventory records...</Text>
-          </View>
-        ) : segment === 'raw' ? (
-          filteredRaw.length === 0 ? (
-            <EmptyState
-              icon="layers-outline"
-              title="No Raw Material Lots Found"
-              description="Accept delivered materials in Material Receiving (Step 2) to populate your usable dry store stock."
-              actionLabel="Open Material Receiving"
-              onAction={() => router.push('/manufacturer/newMaterialReceiving')}
-            />
-          ) : (
-            <View style={styles.list}>
-              {filteredRaw.map((lot) => (
-                <Pressable
-                  key={lot.id}
-                  onPress={() => router.push('/manufacturer/newRawMaterialInventory')}
-                  style={({ pressed }) => [styles.lotCard, pressed && { opacity: 0.92 }]}
-                >
-                  <View style={styles.lotHeader}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.lotTitle}>{lot.materialName}</Text>
-                      <Text style={styles.lotMeta}>
-                        {lot.supplierName} · Lot {lot.lotId}
-                      </Text>
-                    </View>
-                    <StatusBadge label={lot.qualityStatus} tone="green" />
-                  </View>
-                  <Text style={styles.lotLoc}>{lot.storageLocation}</Text>
-                  <View style={styles.lotFooter}>
-                    <View>
-                      <Text style={styles.footLabel}>Available</Text>
-                      <Text style={styles.footValGreen}>
-                        {lot.availableQty} {lot.unit}
-                      </Text>
-                    </View>
-                    <View>
-                      <Text style={styles.footLabel}>Reserved</Text>
-                      <Text style={styles.footValGold}>
-                        {lot.reservedQty} {lot.unit}
-                      </Text>
-                    </View>
-                    {lot.expiryDate ? (
-                      <View style={{ alignItems: 'flex-end' }}>
-                        <Text style={styles.footLabel}>Expires</Text>
-                        <Text style={styles.footValMuted}>{lot.expiryDate}</Text>
-                      </View>
-                    ) : null}
-                  </View>
-                </Pressable>
-              ))}
-            </View>
-          )
-        ) : segment === 'finished' ? (
-          filteredFinished.length === 0 ? (
-            <EmptyState
-              icon="cube-outline"
-              title="No Finished Pickle Lots Yet"
-              description="Approve matured batches in Quality Check & Finished Stock (Step 7) to release finished pickle inventory."
-              actionLabel="Open Quality Check"
-              onAction={() => router.push('/manufacturer/newQualityFinishedStock')}
-            />
-          ) : (
-            <View style={styles.list}>
-              {filteredFinished.map((lot) => (
-                <Pressable
-                  key={lot.id}
-                  onPress={() => router.push('/manufacturer/newCustomerExploreStock')}
-                  style={({ pressed }) => [styles.lotCard, pressed && { opacity: 0.92 }]}
-                >
-                  <View style={styles.lotHeader}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.lotTitle}>{lot.productName}</Text>
-                      <Text style={styles.lotMeta}>
-                        {lot.lotCode} · Batch {lot.batchId} · {lot.jarSize}
-                      </Text>
-                    </View>
-                    <StatusBadge
-                      label={lot.saleableJars > 0 ? 'SALEABLE' : lot.status.toUpperCase()}
-                      tone={lot.saleableJars > 0 ? 'green' : 'amber'}
-                    />
-                  </View>
-                  <View style={styles.lotFooter}>
-                    <View>
-                      <Text style={styles.footLabel}>Saleable Jars</Text>
-                      <Text style={styles.footValGreen}>{lot.saleableJars} jars</Text>
-                    </View>
-                    <View>
-                      <Text style={styles.footLabel}>Sold / Reserved</Text>
-                      <Text style={styles.footValMuted}>
-                        {lot.soldJars} / {lot.reservedJars}
-                      </Text>
-                    </View>
-                    <View style={{ alignItems: 'flex-end' }}>
-                      <Text style={styles.footLabel}>Price</Text>
-                      <Text style={styles.footValGold}>{formatINR(lot.sellingPrice)}</Text>
-                    </View>
-                  </View>
-                </Pressable>
-              ))}
-            </View>
-          )
-        ) : filteredLedger.length === 0 ? (
-          <EmptyState
-            icon="document-text-outline"
-            title="No Ledger Transactions"
-            description="Stock inflows, reservations, and production deductions will be recorded here automatically."
-          />
-        ) : (
-          <View style={styles.list}>
-            {filteredLedger.map((entry) => (
-              <View key={entry.id} style={styles.ledgerCard}>
-                <View style={styles.lotHeader}>
-                  <Text style={styles.ledgerTitle}>{entry.ingredientName}</Text>
-                  <StatusBadge label={entry.transactionType} tone="amber" />
-                </View>
-                <Text style={styles.ledgerQty}>
-                  Qty: {entry.quantity} {entry.unit} · Balance: {entry.previousBalance} →{' '}
-                  {entry.newBalance} {entry.unit}
-                </Text>
-                <Text style={styles.ledgerTime}>
-                  {entry.createdAt}
-                  {entry.referenceId ? ` · Ref #${entry.referenceId}` : ''}
-                </Text>
+      {segment === 'raw' ? (
+        <>
+          <Button title="Record opening stock" variant="secondary" compact onPress={() => router.push('/manufacturer/newOpeningStock' as any)} />
+          <Chips value={rawFilter} onChange={setRawFilter} options={[{ value: 'all', label: 'All' }, { value: 'active', label: 'In stock' }, { value: 'expiring', label: 'Expiring ≤30d' }, { value: 'expired', label: 'Expired' }, { value: 'depleted', label: 'Used up' }]} />
+          {raw.loading && !raw.data ? <Loading /> : null}
+          {!raw.loading && rawList.length === 0 ? <Empty icon="layers-outline" title="No raw stock lots" text="Stock appears here after you record a goods receipt for a delivery." /> : null}
+          {rawList.map((r) => (
+            <Card key={r.id} onPress={() => setOpenLot(openLot === r.id ? null : r.id)} testID={`raw-lot-${r.lotCode}`}>
+              <View style={st.head}><Text style={st.title}>{r.material}</Text><Pill label={r.status} /></View>
+              <Text style={st.muted}>{r.supplier} · Lot {r.lotCode}</Text>
+              <View style={st.cols}>
+                <Col label="Received" value={fmtQty(r.received, r.unit)} /><Col label="Used" value={fmtQty(r.used, r.unit)} /><Col label="Remaining" value={fmtQty(r.remaining, r.unit)} bold /><Col label="Reserved" value={fmtQty(r.reserved, r.unit)} />
               </View>
-            ))}
-          </View>
-        )}
-      </ScrollView>
+              <Text style={st.muted}>Procurement {r.procurementId ?? '—'} · Receipt {r.receiptNo ?? '—'} · Received {fmtDate(r.receivedAt)} · Expiry {fmtDate(r.expiry)}</Text>
+              {openLot === r.id ? <LotHistory lotId={r.id} unit={r.unit} /> : <Text style={st.hint}>Tap for this lot’s history</Text>}
+            </Card>
+          ))}
+        </>
+      ) : null}
+
+      {segment === 'finished' ? (
+        <>
+          <Grid>
+            <Stat icon="checkmark-circle-outline" label="Available" value={totals.avail} tone="good" />
+            <Stat icon="lock-closed-outline" label="Reserved" value={totals.res} />
+            <Stat icon="storefront-outline" label="Outlet" value={totals.out} />
+            <Stat icon="bag-check-outline" label="Sold" value={totals.sold} />
+            <Stat icon="warning-outline" label="Damaged / expired" value={totals.dmg} tone={totals.dmg > 0 ? 'alert' : 'neutral'} />
+          </Grid>
+          <Chips value={finFilter} onChange={setFinFilter} options={[{ value: 'all', label: 'All' }, { value: 'available', label: 'Available' }, { value: 'expiring', label: 'Expiring ≤30d' }, { value: 'damaged', label: 'Damaged' }, { value: 'unpublished', label: 'Not published' }]} />
+          {fin.loading && !fin.data ? <Loading /> : null}
+          {!fin.loading && finList.length === 0 ? <Empty icon="ribbon-outline" title="No finished stock" text="Packed, quality-approved jars appear here once you push a batch to customer stock." /> : null}
+          {finList.map((r) => <FinishedCard key={r.finishedStockId} r={r} />)}
+        </>
+      ) : null}
+
+      {segment === 'ledger' ? (
+        <>
+          <Chips value={kind} onChange={setKind} options={LEDGERS.map((l) => ({ value: l.kind, label: l.title }))} />
+          <Text style={st.muted}>{LEDGERS.find((l) => l.kind === kind)?.hint}</Text>
+          {ledger.loading && !ledger.data ? <Loading /> : null}
+          {!ledger.loading && (ledger.data ?? []).length === 0 ? <Empty icon="document-text-outline" title="No entries yet" text="Entries are written automatically when stock moves." /> : null}
+          {(ledger.data ?? []).map((l, i) => (
+            <Card key={`${l.ref}-${l.at}-${i}`}>
+              <View style={st.head}><Text style={st.title} numberOfLines={2}>{l.title}</Text>{l.status ? <Pill label={l.status} /> : null}</View>
+              {l.subtitle ? <Text style={st.muted}>{l.subtitle}</Text> : null}
+              <Row label={`${fmtDate(l.at)}${l.ref ? ` · ${l.ref}` : ''}`} value={`${l.qty != null ? fmtQty(l.qty, l.unit) : ''}${l.amount != null ? `  ${money(l.amount)}` : ''}`} bold />
+              {l.balance != null ? <Row label="Balance after" value={fmtQty(l.balance, l.unit)} /> : null}
+            </Card>
+          ))}
+        </>
+      ) : null}
+    </MfgPage>
+  );
+}
+
+const Col = ({ label, value, bold }: { label: string; value: string; bold?: boolean }) => (
+  <View style={{ flex: 1, minWidth: 70 }}><Text style={st.colLabel}>{label}</Text><Text style={[st.colValue, bold && { fontFamily: Fonts.sansBold }]}>{value}</Text></View>
+);
+
+function FinishedCard({ r }: { r: FinishedStockRow }) {
+  return (
+    <Card testID={`finished-${r.batchCode}-${r.sizeLabel}`}>
+      <View style={st.head}><Text style={st.title}>{r.productName} · {r.sizeLabel}</Text><Pill label={r.qualityStatus} /></View>
+      <Text style={st.muted}>Batch {r.batchCode}{r.recipeRevision != null ? ` · recipe v${r.recipeRevision}` : ''} · {r.isPublished ? 'Published' : 'Not published'} · {money(r.customerPrice)}</Text>
+      <View style={st.cols}>
+        <Col label="Packed" value={String(r.packagedJars)} /><Col label="Available" value={String(r.availableJars)} bold /><Col label="Reserved" value={String(r.reservedJars)} /><Col label="Outlet" value={String(r.outletJars)} /><Col label="Sold" value={String(r.soldJars)} /><Col label="Damaged" value={String(r.damagedJars)} />
+      </View>
+      <Text style={st.muted}>Made {fmtDate(r.manufacturedOn)} · Best before {fmtDate(r.expiryDate)}</Text>
+    </Card>
+  );
+}
+
+function LotHistory({ lotId, unit }: { lotId: string; unit: string }) {
+  const h = useAsyncData(async () => {
+    if (!supabase) throw new Error('Backend is not configured.');
+    const { data, error } = await supabase.from('new_raw_material_ledger').select('id,entry_type,quantity,on_hand_after,ref_type,ref_id,note,created_at').eq('lot_id', lotId).order('created_at', { ascending: false }).limit(50);
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  }, [lotId]);
+  if (h.loading) return <Loading text="Loading history…" />;
+  if (h.error) return <ErrorBox message={h.error} onRetry={() => h.reload(true)} />;
+  if (!(h.data ?? []).length) return <Text style={st.muted}>No history yet.</Text>;
+  return (
+    <View style={{ gap: 6, borderTopWidth: 1, borderTopColor: '#E7E1D2', paddingTop: 8 }}>
+      {(h.data ?? []).map((e: any) => (
+        <Row key={e.id} label={`${fmtDate(e.created_at)} · ${e.entry_type}${e.ref_type ? ` · ${e.ref_type}` : ''}${e.note ? ` · ${e.note}` : ''}`} value={`${fmtQty(num(e.quantity), unit)} → ${fmtQty(num(e.on_hand_after), unit)}`} />
+      ))}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: ManufacturerDesignTokens.warmCreamBg,
-  },
-  scroll: {
-    width: '100%',
-    maxWidth: 460,
-    alignSelf: 'center',
-    paddingHorizontal: 14,
-    paddingTop: 14,
-    paddingBottom: 118,
-    gap: 12,
-  },
-  kpiRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  kpiCard: {
-    flex: 1,
-    backgroundColor: ManufacturerDesignTokens.cardWhiteSurface,
-    borderWidth: 1.5,
-    borderColor: ManufacturerDesignTokens.gold,
-    borderRadius: 16,
-    padding: 11,
-    gap: 2,
-    ...Platform.select({
-      web: { boxShadow: '0 3px 10px rgba(6, 77, 32, 0.06)' } as any,
-      default: { elevation: 2 },
-    }),
-  },
-  kpiLabel: {
-    fontFamily: Fonts.sansBold,
-    fontSize: 10,
-    color: ManufacturerDesignTokens.mutedText,
-  },
-  kpiVal: {
-    fontFamily: Fonts.serif,
-    fontSize: 19,
-    color: ManufacturerDesignTokens.deepGreen,
-  },
-  kpiSub: {
-    fontFamily: Fonts.sans,
-    fontSize: 10,
-    color: ManufacturerDesignTokens.bodyText,
-  },
-  quickActionRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  quickBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    paddingVertical: 9,
-    paddingHorizontal: 8,
-    borderRadius: Radii.pill,
-    backgroundColor: ManufacturerDesignTokens.cardWhiteSurface,
-    borderWidth: 1.2,
-    borderColor: ManufacturerDesignTokens.gold,
-  },
-  quickBtnText: {
-    fontFamily: Fonts.sansBold,
-    fontSize: 11,
-    color: ManufacturerDesignTokens.deepGreen,
-  },
-  quickBtnDark: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    paddingVertical: 9,
-    paddingHorizontal: 8,
-    borderRadius: Radii.pill,
-    backgroundColor: ManufacturerDesignTokens.forestGreen,
-    borderWidth: 1.2,
-    borderColor: ManufacturerDesignTokens.gold,
-  },
-  quickBtnDarkText: {
-    fontFamily: Fonts.sansBold,
-    fontSize: 11,
-    color: '#FFFFFF',
-  },
-  searchBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: ManufacturerDesignTokens.cardWhiteSurface,
-    borderWidth: 1.2,
-    borderColor: ManufacturerDesignTokens.gold,
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    height: 42,
-  },
-  searchInput: {
-    flex: 1,
-    fontFamily: Fonts.sans,
-    fontSize: 12.5,
-    color: ManufacturerDesignTokens.deepGreen,
-  },
-  segmentWrap: {
-    flexDirection: 'row',
-    backgroundColor: '#EFE8D5',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: ManufacturerDesignTokens.goldBorderSubtle,
-    padding: 4,
-    gap: 4,
-  },
-  segmentBtn: {
-    flex: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 6,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  segmentBtnActive: {
-    backgroundColor: ManufacturerDesignTokens.forestGreen,
-    borderWidth: 1,
-    borderColor: ManufacturerDesignTokens.gold,
-  },
-  segmentText: {
-    fontFamily: Fonts.sansBold,
-    fontSize: 11,
-    color: ManufacturerDesignTokens.deepGreen,
-  },
-  segmentTextActive: {
-    color: '#FFFFFF',
-  },
-  loadingCard: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 28,
-    gap: 8,
-    backgroundColor: ManufacturerDesignTokens.cardWhiteSurface,
-    borderRadius: 18,
-    borderWidth: 1.2,
-    borderColor: ManufacturerDesignTokens.gold,
-  },
-  loadingText: {
-    fontFamily: Fonts.sansMedium,
-    fontSize: 12,
-    color: ManufacturerDesignTokens.mutedText,
-  },
-  list: {
-    gap: 10,
-  },
-  lotCard: {
-    backgroundColor: ManufacturerDesignTokens.cardWhiteSurface,
-    borderWidth: 1.3,
-    borderColor: ManufacturerDesignTokens.gold,
-    borderRadius: 18,
-    padding: 14,
-    gap: 6,
-    ...Platform.select({
-      web: { boxShadow: '0 3px 10px rgba(6, 77, 32, 0.06)' } as any,
-      default: { elevation: 2 },
-    }),
-  },
-  lotHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 8,
-  },
-  lotTitle: {
-    fontFamily: Fonts.serif,
-    fontSize: 17,
-    color: ManufacturerDesignTokens.deepGreen,
-  },
-  lotMeta: {
-    fontFamily: Fonts.sans,
-    fontSize: 11.5,
-    color: ManufacturerDesignTokens.mutedText,
-    marginTop: 1,
-  },
-  lotLoc: {
-    fontFamily: Fonts.sansMedium,
-    fontSize: 11.5,
-    color: ManufacturerDesignTokens.forestGreen,
-  },
-  lotFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    borderTopWidth: 1,
-    borderTopColor: '#EFE6CF',
-    paddingTop: 8,
-    marginTop: 4,
-  },
-  footLabel: {
-    fontFamily: Fonts.sans,
-    fontSize: 10,
-    color: ManufacturerDesignTokens.mutedText,
-  },
-  footValGreen: {
-    fontFamily: Fonts.sansBold,
-    fontSize: 13.5,
-    color: ManufacturerDesignTokens.forestGreen,
-  },
-  footValGold: {
-    fontFamily: Fonts.sansBold,
-    fontSize: 13.5,
-    color: '#92400E',
-  },
-  footValMuted: {
-    fontFamily: Fonts.sansBold,
-    fontSize: 12,
-    color: ManufacturerDesignTokens.bodyText,
-  },
-  ledgerCard: {
-    backgroundColor: ManufacturerDesignTokens.cardWhiteSurface,
-    borderWidth: 1.2,
-    borderColor: ManufacturerDesignTokens.gold,
-    borderRadius: 16,
-    padding: 12,
-    gap: 4,
-  },
-  ledgerTitle: {
-    fontFamily: Fonts.sansBold,
-    fontSize: 13.5,
-    color: ManufacturerDesignTokens.deepGreen,
-    flex: 1,
-  },
-  ledgerQty: {
-    fontFamily: Fonts.sansMedium,
-    fontSize: 11.5,
-    color: ManufacturerDesignTokens.bodyText,
-  },
-  ledgerTime: {
-    fontFamily: Fonts.sans,
-    fontSize: 10.5,
-    color: ManufacturerDesignTokens.mutedText,
-  },
+const st = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  title: { flex: 1, fontFamily: Fonts.sansBold, fontSize: 14, color: T.deepGreen },
+  muted: { fontFamily: Fonts.sans, fontSize: 11.5, color: T.mutedText, lineHeight: 16 },
+  hint: { fontFamily: Fonts.sansMedium, fontSize: 11, color: '#075B25' },
+  cols: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  colLabel: { fontFamily: Fonts.sans, fontSize: 10.5, color: T.mutedText },
+  colValue: { fontFamily: Fonts.sansMedium, fontSize: 13, color: T.deepGreen },
 });

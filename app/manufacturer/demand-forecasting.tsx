@@ -6,7 +6,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { newMfgBackend } from '@/services/newMfgBackendService';
 import {

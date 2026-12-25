@@ -6,7 +6,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/common/Button';
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     backgroundColor: Burgundy.redBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 180, 172, 0.35)',
+    borderColor: 'rgba(191, 227, 178, 0.35)',
     fontFamily: Fonts.sans,
     fontSize: 12,
     color: Burgundy.redText,

@@ -23,7 +23,14 @@ export interface BatchReadinessInput {
   hasPrepSteps: boolean;
   ingredientCount: number;
   readyIngredientCount: number;
-  shortageIngredientCount: number;
+  /** @deprecated Recorded stock never blocks or warns on production; kept only so older callers still type-check. */
+  shortageIngredientCount?: number;
+  /**
+   * Result of the server-side `new_production_check` (recipe data and preservation period only; recorded stock is never
+   * a condition). No Admin assignment or recipe approval is required. When supplied, production can start only if `ok`.
+   * `checked: false` means the check has not completed (loading or unreachable).
+   */
+  serverCheck?: { checked: boolean; ok: boolean; errors: string[] } | null;
 }
 
 export interface BatchReadinessResult {
@@ -40,7 +47,7 @@ export interface BatchReadinessResult {
 
 export interface TranslatedProductionError {
   userMessage: string;
-  category: 'assignment' | 'auth' | 'validation' | 'stock' | 'duplicate' | 'network' | 'unknown';
+  category: 'assignment' | 'recipe' | 'auth' | 'validation' | 'stock' | 'duplicate' | 'network' | 'unknown';
   technicalDetail: string;
 }
 
@@ -102,7 +109,7 @@ export function validateProductionQuantity(raw: string): QuantityValidationResul
 
 /**
  * Evaluates Step D ("Review Batch Details") readiness before Step E confirmation.
- * Any approved manufacturer can proceed directly without waiting for admin product assignment.
+ * Production can start only when the server-side check (assignment, verified recipe, stock) passes.
  */
 export function evaluateBatchReadiness(input: BatchReadinessInput): BatchReadinessResult {
   const quantity = validateProductionQuantity(input.quantityInput);
@@ -118,10 +125,13 @@ export function evaluateBatchReadiness(input: BatchReadinessInput): BatchReadine
   if (!input.hasPrepSteps && input.hasProduct) {
     warnings.push('Preparation steps are not loaded for this pickle yet. Review your kitchen sheet before starting.');
   }
-  if (input.shortageIngredientCount > 0 && quantity.valid) {
-    warnings.push(
-      `${input.shortageIngredientCount} ingredient(s) show low or expired stock for ${quantity.value} KG. If an approved recipe exists on the server, stock check must pass to start.`
-    );
+  const server = input.serverCheck;
+  if (server) {
+    if (server.checked && !server.ok) {
+      for (const e of server.errors) if (e && !blockingReasons.includes(e)) blockingReasons.push(e);
+    } else if (!server.checked && input.hasProduct && quantity.valid) {
+      blockingReasons.push('Checking the recipe…');
+    }
   }
 
   const prerequisites = [
@@ -140,6 +150,15 @@ export function evaluateBatchReadiness(input: BatchReadinessInput): BatchReadine
       ok: input.hasPrepSteps,
       detail: input.hasPrepSteps ? '4 steps ready' : 'Not loaded yet',
     },
+    ...(server
+      ? [
+          {
+            label: 'Recipe',
+            ok: server.checked && server.ok,
+            detail: !server.checked ? 'Checking…' : server.ok ? 'Ready' : `${server.errors.length} issue(s) to fix`,
+          },
+        ]
+      : []),
   ];
 
   return {
@@ -165,10 +184,18 @@ export function translateProductionStartError(err: unknown): TranslatedProductio
     lower.includes('not assigned to your manufacturing unit') ||
     (code === '42501' && lower.includes('assigned'))
   ) {
+    // Legacy servers only: assignment is no longer required, so never tell the manufacturer to wait for an administrator.
     return {
-      userMessage:
-        'Database migration required: apply the updated supabase/new_start_production_direct_verify.sql script in Supabase so approved manufacturers can start production without product assignment.',
+      userMessage: 'This batch could not be started for this pickle. Please try again, or contact support if it continues.',
       category: 'assignment',
+      technicalDetail: `[${code || 'NO_CODE'}] ${rawMessage}`,
+    };
+  }
+
+  if (code !== '23502' && (lower.includes('recipe') || lower.includes('approval snapshot') || lower.includes('preservation period') || lower.includes('maturation') || lower.includes('shelf life'))) {
+    return {
+      userMessage: rawMessage,
+      category: 'recipe',
       technicalDetail: `[${code || 'NO_CODE'}] ${rawMessage}`,
     };
   }
@@ -198,12 +225,9 @@ export function translateProductionStartError(err: unknown): TranslatedProductio
     };
   }
 
-  if (lower.includes('insufficient')) {
-    return {
-      userMessage: `Not enough raw material stock to start this batch. ${rawMessage}`,
-      category: 'stock',
-      technicalDetail: `[${code || 'NO_CODE'}] ${rawMessage}`,
-    };
+  if (lower.includes('please confirm')) {
+    // The manufacturer's ingredient confirmation is the only gate; the message never talks about stock levels.
+    return { userMessage: rawMessage, category: 'validation', technicalDetail: `[${code || 'NO_CODE'}] ${rawMessage}` };
   }
 
   if (
@@ -212,15 +236,15 @@ export function translateProductionStartError(err: unknown): TranslatedProductio
   ) {
     return {
       userMessage:
-        'Database migration required: re-run the updated supabase/new_start_production_direct_verify.sql script in Supabase SQL Editor so batches without a saved recipe can create preservation records.',
+        'The batch could not be saved because its recipe details are incomplete. Open the recipe, complete it and try again.',
       category: 'validation',
       technicalDetail: `[${code || 'NO_CODE'}] ${rawMessage}`,
     };
   }
 
-  if (code === '23505' || lower.includes('duplicate')) {
+  if (code === '23505' || lower.includes('duplicate') || lower.includes('identical batch')) {
     return {
-      userMessage: 'A batch with this ID already exists. Please wait a moment and try again.',
+      userMessage: 'An identical batch was just started. Check Production before starting another.',
       category: 'duplicate',
       technicalDetail: `[${code || 'NO_CODE'}] ${rawMessage}`,
     };

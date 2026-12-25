@@ -7,7 +7,7 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -261,6 +261,20 @@ export default function CustomerOrderDetailScreen() {
             View & Download Order Invoice ({order.invoiceNumber})
           </Text>
         </Pressable>
+
+        {String(order.paymentStatus || '').toUpperCase() === 'PAID' ? (
+          <Pressable
+            onPress={() =>
+              router.push({ pathname: '/customer/newOrderReceipt', params: { orderId: order.id } })
+            }
+            accessibilityRole="button"
+            testID="customer-open-receipt-btn"
+            style={styles.invoiceBannerBtn}
+          >
+            <Ionicons name="receipt-outline" size={18} color={BrandPalette.white} />
+            <Text style={styles.invoiceBannerText}>View & Download Payment Receipt</Text>
+          </Pressable>
+        ) : null}
 
         {order.fulfillments && (order.fulfillments.length > 1 || order.routingStatus === 'PENDING_ADMIN_RESOLUTION') && (
           <View style={styles.card}>
@@ -587,7 +601,7 @@ const styles = StyleSheet.create({
     borderColor: BrandPalette.borderBlue,
     gap: 3,
   },
-  courierText: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.blueDark },
+  courierText: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.emeraldDeep },
   timelineWrap: { marginTop: 4 },
   tlRow: { flexDirection: 'row', gap: 12 },
   tlLeft: { alignItems: 'center', width: 18 },
@@ -595,19 +609,19 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#D5EBCB',
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: '#D5EBCB',
     marginTop: 4,
   },
   tlDotDone: { backgroundColor: BrandPalette.emerald, borderColor: BrandPalette.emeraldDark },
   tlDotCurrent: { backgroundColor: BrandPalette.blue, borderColor: BrandPalette.blueDark, width: 14, height: 14, borderRadius: 7 },
-  tlLine: { width: 2, flex: 1, minHeight: 22, backgroundColor: '#E5E7EB', marginVertical: 2 },
+  tlLine: { width: 2, flex: 1, minHeight: 22, backgroundColor: '#D5EBCB', marginVertical: 2 },
   tlLineDone: { backgroundColor: BrandPalette.emerald },
   tlBody: { flex: 1, paddingBottom: 12 },
   tlLabel: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.textMuted },
   tlTime: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textMuted, marginTop: 1 },
-  tlNote: { fontFamily: Fonts.sansMedium, fontSize: 11.5, color: BrandPalette.blue, marginTop: 2 },
+  tlNote: { fontFamily: Fonts.sansMedium, fontSize: 11.5, color: BrandPalette.emeraldDeep, marginTop: 2 },
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   thumb: { width: 52, height: 52, borderRadius: 9, backgroundColor: Burgundy.wineDeep },
   itemCopy: { flex: 1, gap: 2 },
@@ -621,16 +635,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   itemBatchPillAssigned: {
-    backgroundColor: 'rgba(16, 185, 129, 0.14)',
-    borderColor: 'rgba(16, 185, 129, 0.4)',
+    backgroundColor: 'rgba(8, 123, 46, 0.14)',
+    borderColor: 'rgba(8, 123, 46, 0.4)',
   },
   itemBatchPillPending: {
-    backgroundColor: 'rgba(245, 158, 11, 0.14)',
-    borderColor: 'rgba(245, 158, 11, 0.35)',
+    backgroundColor: 'rgba(8, 123, 46, 0.14)',
+    borderColor: 'rgba(8, 123, 46, 0.35)',
   },
   itemBatchText: { fontFamily: Fonts.sansBold, fontSize: 10 },
-  itemBatchTextAssigned: { color: BrandPalette.emeraldDark },
-  itemBatchTextPending: { color: '#B45309' },
+  itemBatchTextAssigned: { color: BrandPalette.emeraldDeep },
+  itemBatchTextPending: { color: '#075B25' },
   itemPrice: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.goldLight },
   histRow: {
     paddingVertical: 7,

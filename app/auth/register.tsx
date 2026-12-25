@@ -9,9 +9,10 @@ import {
   TextInput,
   useWindowDimensions,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
+import { NewGlossyBackground } from '@/components/common/newGlossyBackground';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Controller, useForm } from 'react-hook-form';
@@ -24,6 +25,7 @@ import { TopBar } from '@/components/common/TopBar';
 import { Button } from '@/components/common/Button';
 import { ManufacturerOnboardingWizard } from '@/components/manufacturer/ManufacturerOnboardingWizard';
 import { RoleSelectionCarousel } from '@/components/auth/RoleSelectionCarousel';
+import { NewShopOwnerRegistration } from '@/components/shopowner/newShopOwnerRegistration';
 import { useAppStore } from '@/store/useAppStore';
 import {
   CUSTOMER_GENDER_OPTIONS,
@@ -38,7 +40,7 @@ import {
 import { customerSupabaseRepository } from '@/data/repositories/customerSupabaseRepository';
 import { IMAGES } from '@/data/mock/images';
 
-type PublicRegistrationRole = 'customer' | 'supplier' | 'manufacturer';
+type PublicRegistrationRole = 'customer' | 'supplier' | 'manufacturer' | 'shop_owner';
 
 
 const SUPPLIER_TYPES = [
@@ -56,6 +58,7 @@ function parsePublicRegisterRoleParam(
   if (normalized === 'customer' || normalized === 'supplier' || normalized === 'manufacturer') {
     return normalized;
   }
+  if (normalized === 'shop_owner' || normalized === 'shop-owner' || normalized === 'shop') return 'shop_owner';
   return null;
 }
 
@@ -88,7 +91,7 @@ export default function RegisterScreen() {
     }
   }, [params.role]);
 
-  const handleRoleContinue = useCallback((roleId: RoleSlideId) => {
+  const handleRoleContinue = useCallback((roleId: RoleSlideId | 'shop_owner') => {
     setSubmitError(null);
     setPendingEmailConfirm(false);
     setSupplierStep(1);
@@ -360,12 +363,7 @@ export default function RegisterScreen() {
 
     return (
       <View style={styles.carouselScreenRoot}>
-        <Image
-          source={{ uri: '/assets/aistudio/Ornate_Gold_and_Green_Shield_Frame_1__1300bce9.png' }}
-          style={StyleSheet.absoluteFill}
-          contentFit="fill"
-          pointerEvents="none"
-        />
+        <NewGlossyBackground />
 
         {/* Complete content container strictly inset inside the deep-green inner shield area */}
         <View
@@ -421,17 +419,17 @@ export default function RegisterScreen() {
                   pressed && styles.pressed,
                 ]}
               >
-                <Ionicons name="arrow-back" size={16} color="#FFF7DF" />
+                <Ionicons name="arrow-back" size={16} color="#FFFFFF" />
               </Pressable>
             </View>
 
             {/* 3. Small Cream Pill with Leaf Accents: ROLE-BASED REGISTRATION */}
             <View style={styles.kickerRow}>
-              <Ionicons name="leaf" size={14} color="#86EFAC" style={styles.kickerLeafLeft} />
+              <Ionicons name="leaf" size={14} color="#087B2E" style={styles.kickerLeafLeft} />
               <View style={styles.kickerPill}>
                 <Text style={styles.kickerPillText}>ROLE-BASED REGISTRATION</Text>
               </View>
-              <Ionicons name="leaf" size={14} color="#86EFAC" />
+              <Ionicons name="leaf" size={14} color="#087B2E" />
             </View>
 
             {/* 4. Main Heading */}
@@ -452,14 +450,14 @@ export default function RegisterScreen() {
             </Text>
             <View style={styles.heroFlourishRow}>
               <LinearGradient
-                colors={['rgba(255, 255, 255, 0)', 'rgba(255, 243, 196, 0.78)']}
+                colors={['rgba(255, 255, 255, 0)', 'rgba(221, 245, 208, 0.78)']}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 0.5 }}
                 style={styles.heroFlourishLine}
               />
               <View style={styles.heroFlourishDiamond} />
               <LinearGradient
-                colors={['rgba(255, 243, 196, 0.78)', 'rgba(255, 255, 255, 0)']}
+                colors={['rgba(221, 245, 208, 0.78)', 'rgba(255, 255, 255, 0)']}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 0.5 }}
                 style={styles.heroFlourishLine}
@@ -476,17 +474,33 @@ export default function RegisterScreen() {
               />
             </View>
 
+            {/* Shop Owner entry: a separate public role, kept outside the 3-card carousel so the existing role cards are unchanged */}
+            <Pressable
+              onPress={() => handleRoleContinue('shop_owner' as any)}
+              accessibilityRole="button"
+              accessibilityLabel="Register as a Shop Owner"
+              testID="register-shop-owner-link"
+              style={({ pressed }) => [styles.shopOwnerLink, pressed && styles.pressed]}
+            >
+              <Ionicons name="storefront" size={18} color="#075B25" />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.shopOwnerLinkTitle}>Own a shop? Register as a Shop Owner</Text>
+                <Text style={styles.shopOwnerLinkSub}>Request leftover finished pickles directly from manufacturers.</Text>
+              </View>
+              <Ionicons name="arrow-forward" size={15} color="#075B25" />
+            </Pressable>
+
             {/* 8. Invitation-Only Administrator Security Notice (Glowing Green Card) */}
             <View
               style={[
                 styles.securityNoticeCard,
                 Platform.OS === 'web'
-                  ? ({ boxShadow: '0 0 18px rgba(74, 222, 128, 0.24)' } as any)
+                  ? ({ boxShadow: '0 0 18px rgba(8, 123, 46, 0.24)' } as any)
                   : undefined,
               ]}
             >
               <View style={styles.securityIconWrap}>
-                <Ionicons name="lock-closed" size={16} color="#7C3AED" />
+                <Ionicons name="lock-closed" size={16} color="#075B25" />
               </View>
               <View style={{ flex: 1, gap: 3 }}>
                 <Text style={styles.securityNoticeText}>
@@ -531,13 +545,18 @@ export default function RegisterScreen() {
                 ]}
               >
                 <Text style={styles.bottomSignInBtnText}>Sign In</Text>
-                <Ionicons name="arrow-forward" size={13} color="#111827" />
+                <Ionicons name="arrow-forward" size={13} color="#173B22" />
               </Pressable>
             </View>
           </ScrollView>
         </View>
       </View>
     );
+  }
+
+  // Shop Owner registration (separate role; the account is created, then the shop profile is saved and the role granted by the database)
+  if (selectedRole === 'shop_owner') {
+    return <NewShopOwnerRegistration onBack={() => setSelectedRole(null)} />;
   }
 
   // Manufacturer Role Form (Full Onboarding Wizard)
@@ -1274,7 +1293,7 @@ const styles = StyleSheet.create({
   },
   carouselScreenRoot: {
     flex: 1,
-    backgroundColor: '#0E4D14',
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
   greenInnerSafeFrame: {
@@ -1314,7 +1333,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: 'hidden',
     borderWidth: 1.4,
-    borderColor: '#E5B94C',
+    borderColor: '#087B2E',
     backgroundColor: BrandPalette.warmCream,
     ...Shadows.card,
   },
@@ -1328,14 +1347,14 @@ const styles = StyleSheet.create({
   brandTelugu: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#FFF3C4',
+    color: '#4F6A57',
     lineHeight: 12.5,
     textAlign: 'center',
   },
   brandEnglish: {
     fontFamily: Fonts.serif,
     fontSize: 14,
-    color: BrandPalette.white,
+    color: '#173B22',
     letterSpacing: 0.6,
     lineHeight: 16,
     textAlign: 'center',
@@ -1350,12 +1369,12 @@ const styles = StyleSheet.create({
   brandGoldRule: {
     width: 20,
     height: 1,
-    backgroundColor: 'rgba(255, 243, 196, 0.55)',
+    backgroundColor: 'rgba(221, 245, 208, 0.55)',
   },
   brandPicklePro: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
-    color: '#FFF3C4',
+    color: '#075B25',
     letterSpacing: 0.4,
   },
   headerBackBtn: {
@@ -1365,8 +1384,8 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     borderWidth: 1.3,
-    borderColor: '#E5B94C',
-    backgroundColor: 'rgba(10, 48, 14, 0.78)',
+    borderColor: '#087B2E',
+    backgroundColor: 'rgba(8, 123, 46, 0.78)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1381,9 +1400,9 @@ const styles = StyleSheet.create({
     transform: [{ scaleX: -1 }],
   },
   kickerPill: {
-    backgroundColor: '#FFF7DF',
+    backgroundColor: '#DDF5D0',
     borderWidth: 1,
-    borderColor: '#E5B94C',
+    borderColor: '#087B2E',
     paddingHorizontal: 13,
     paddingVertical: 3.5,
     borderRadius: 999,
@@ -1393,17 +1412,17 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 10,
     letterSpacing: 1.0,
-    color: '#134E18',
+    color: '#173B22',
   },
   heroHeading: {
     fontFamily: Fonts.serif,
     fontSize: 23,
     lineHeight: 28,
-    color: '#FFFDF5',
+    color: '#173B22',
     textAlign: 'center',
     paddingHorizontal: 6,
     marginBottom: 3,
-    textShadowColor: 'rgba(6, 30, 8, 0.35)',
+    textShadowColor: 'rgba(7, 91, 37, 0.35)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
   },
@@ -1411,7 +1430,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 11.5,
     lineHeight: 15.5,
-    color: 'rgba(255, 255, 255, 0.92)',
+    color: '#4F6A57',
     textAlign: 'center',
     paddingHorizontal: 12,
     maxWidth: 300,
@@ -1435,7 +1454,7 @@ const styles = StyleSheet.create({
   heroFlourishDiamond: {
     width: 5,
     height: 5,
-    backgroundColor: '#FFF3C4',
+    backgroundColor: '#DDF5D0',
     transform: [{ rotate: '45deg' }],
   },
   carouselFrameMask: {
@@ -1448,9 +1467,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 8,
     borderRadius: 14,
-    backgroundColor: 'rgba(13, 66, 22, 0.78)',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1.2,
-    borderColor: 'rgba(134, 239, 172, 0.78)',
+    borderColor: '#BFE3B2',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -1460,7 +1479,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(243, 232, 255, 0.94)',
+    backgroundColor: 'rgba(248, 249, 250, 0.94)',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -1469,12 +1488,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 10.8,
     lineHeight: 14.5,
-    color: '#F0FDF4',
+    color: '#173B22',
   },
   adminPortalLink: {
     fontFamily: Fonts.sansBold,
     fontSize: 11.2,
-    color: '#FDE047',
+    color: '#075B25',
   },
   bottomSignInRow: {
     flexDirection: 'row',
@@ -1486,7 +1505,7 @@ const styles = StyleSheet.create({
   bottomSignInPrompt: {
     fontFamily: Fonts.sans,
     fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.94)',
+    color: '#4F6A57',
   },
   bottomSignInPromptCompact: {
     fontSize: 11.2,
@@ -1496,8 +1515,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 999,
     borderWidth: 1.3,
-    borderColor: '#E5B94C',
-    backgroundColor: '#FFF7DF',
+    borderColor: '#087B2E',
+    backgroundColor: '#DDF5D0',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1510,7 +1529,7 @@ const styles = StyleSheet.create({
   bottomSignInBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12.2,
-    color: '#111827',
+    color: '#173B22',
   },
   pressed: {
     opacity: 0.85,
@@ -1522,6 +1541,19 @@ const styles = StyleSheet.create({
     maxWidth: 460,
     alignSelf: 'center',
   },
+  shopOwnerLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    marginBottom: 10,
+    borderRadius: 14,
+    backgroundColor: '#DDF5D0',
+    borderWidth: 1,
+    borderColor: '#087B2E',
+  },
+  shopOwnerLinkTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: '#075B25' },
+  shopOwnerLinkSub: { fontFamily: Fonts.sans, fontSize: 11, color: '#3F4D43', marginTop: 2 },
   kicker: {
     fontFamily: Fonts.sansBold,
     fontSize: 10,
@@ -1561,7 +1593,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255, 243, 223, 0.2)',
+    backgroundColor: 'rgba(221, 245, 208, 0.2)',
   },
   progressOn: {
     backgroundColor: Burgundy.gold,
@@ -1574,7 +1606,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     backgroundColor: Burgundy.redBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 180, 172, 0.35)',
+    borderColor: 'rgba(191, 227, 178, 0.35)',
     marginBottom: 12,
   },
   errBannerText: {
@@ -1712,7 +1744,7 @@ const styles = StyleSheet.create({
   },
   genderOptionTextSelected: {
     fontFamily: Fonts.sansBold,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   pillRow: {
     flexDirection: 'row',

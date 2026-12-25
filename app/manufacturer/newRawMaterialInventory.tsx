@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -8,10 +8,6 @@ import { FrostedBackdrop } from '@/components/common/FrostedBackdrop';
 import { TopBar } from '@/components/common/TopBar';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { SectionTitle } from '@/components/common/SectionTitle';
-import {
-  NewWorkflowStepFooter,
-  NewWorkflowStepTopBanner,
-} from '@/components/manufacturer/newWorkflowStepChrome';
 import { newPhase1InventoryService } from '@/services/newPhase1InventoryService';
 import { ManufacturerInventoryLot } from '@/types';
 
@@ -70,9 +66,8 @@ export default function NewRawMaterialInventoryScreen() {
 
   return (
     <BurgundyCanvas style={styles.root}>
-      <TopBar title="3. Raw Material Stock" showBack />
+      <TopBar title="5. Raw Material Inventory" showBack />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <NewWorkflowStepTopBanner stepNumber={3} />
         <View style={[styles.heroCard, WebGlassStyle.elevated(24)]}>
           <FrostedBackdrop intensity={28} variant="elevated" highlightOpacity={0.24} />
           <Text style={styles.heroKicker}>INVENTORY & LEDGER · PHASE 1</Text>
@@ -141,7 +136,6 @@ export default function NewRawMaterialInventoryScreen() {
             </View>
           ))}
         </View>
-        <NewWorkflowStepFooter stepNumber={3} continueLabel="Next: Select Pickle Recipe" />
       </ScrollView>
     </BurgundyCanvas>
   );
@@ -198,13 +192,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: '#D5EBCB',
     paddingTop: 8,
     marginTop: 4,
   },
   stockLabel: { fontFamily: Fonts.sans, fontSize: 10, color: Burgundy.creamMuted },
-  stockVal: { fontFamily: Fonts.sansBold, fontSize: 14, color: '#059669' },
-  stockValRes: { fontFamily: Fonts.sansBold, fontSize: 14, color: '#2563EB' },
+  stockVal: { fontFamily: Fonts.sansBold, fontSize: 14, color: '#075B25' },
+  stockValRes: { fontFamily: Fonts.sansBold, fontSize: 14, color: '#075B25' },
   ledgerCard: {
     backgroundColor: Burgundy.glass,
     borderWidth: 1,

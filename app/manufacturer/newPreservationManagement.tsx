@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
@@ -11,8 +11,10 @@ import { Button } from '@/components/common/Button';
 import { useAppStore } from '@/store/useAppStore';
 import { supabase } from '@/lib/supabase';
 import NewBatchMaturationPanel from '@/components/manufacturer/newBatchMaturationPanel';
+import NewBatchBanner from '@/components/manufacturer/newBatchBanner';
+import { BATCH_STATUS_LABEL } from '@/services/newSimpleProductionRules';
 
-type Maturing = { id: string; batch_code: string; product_name: string; status: string; production_date: string; eligible_date: string; maturation_days: number };
+type Maturing = { planned_output_kg?: number; id: string; batch_code: string; product_name: string; status: string; production_date: string; maturation_days: number; recipe_id: string | null; shelf_life_days: number | null; new_batch_preservation: { status: string; actual_duration_days: number | null; actual_temperature_c: number | null; verified_at: string | null } | null };
 type Stock = { id: string; batch_id: string; batch_code: string; product_id: string; size_label: string; jars_remaining: number; jars_total: number; manufactured_on: string; expiry_date: string; status: string; status_reason: string | null; customer_products: { name: string } | null };
 type Alloc = { id: string; order_number: string; batch_code: string; product_name: string; size_label: string; jars: number; manufactured_on: string; expiry_date: string; created_at: string };
 
@@ -36,7 +38,7 @@ export default function NewPreservationManagementScreen() {
     if (!supabase) return;
     setRefreshing(true);
     const [m, s, a] = await Promise.all([
-      supabase.from('new_production_batches').select('id, batch_code, product_name, status, production_date, eligible_date, maturation_days').in('status', ['IN_PRODUCTION', 'MATURING', 'QC_PENDING', 'NEEDS_REVIEW']).order('eligible_date'),
+      supabase.from('new_production_batches').select('id, batch_code, product_name, status, production_date, maturation_days, recipe_id, shelf_life_days, planned_output_kg, new_batch_preservation(status, actual_duration_days, actual_temperature_c, verified_at)').in('status', ['IN_PRODUCTION', 'MATURING', 'QC_PENDING', 'NEEDS_REVIEW']).order('production_date'),
       supabase.from('new_finished_batch_stock').select('id, batch_id, batch_code, product_id, size_label, jars_remaining, jars_total, manufactured_on, expiry_date, status, status_reason, customer_products(name)').order('manufactured_on').order('created_at'),
       supabase.from('new_batch_allocations').select('id, order_number, batch_code, product_name, size_label, jars, manufactured_on, expiry_date, created_at').order('created_at', { ascending: false }).limit(30),
     ]);
@@ -63,28 +65,29 @@ export default function NewPreservationManagementScreen() {
 
   return (
     <BurgundyCanvas>
-      <TopBar title="Preservation & FIFO" showBack avatarText="PF" />
+      <TopBar title="Preservation & Maturation" showBack avatarText="PM" />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}>
-        <Text style={styles.h}>Maturation</Text>
-        {maturing.length === 0 ? <Text style={styles.muted}>No batches are maturing. Batches appear here once production starts.</Text> : null}
+        <Text style={styles.h}>Preservation & Maturation</Text>
+        {maturing.length === 0 ? <Text style={styles.muted}>No batches are in preservation. Start a production batch and it appears here.</Text> : null}
         {maturing.map((b) => {
-          const left = daysBetween(today, b.eligible_date);
+          const pres: any = Array.isArray(b.new_batch_preservation) ? b.new_batch_preservation[0] : b.new_batch_preservation;
+          const verified = pres?.status === 'COMPLETED';
           return (
-            <View key={b.id} style={styles.card}>
-              <FrostedBackdrop />
-              <View style={styles.row}><Text style={[styles.code, { flex: 1 }]}>{b.batch_code} · {b.product_name}</Text>
-                <StatusBadge label={left > 0 ? `${left}d to QC` : 'QC eligible'} tone={left > 0 ? 'amber' : 'green'} /></View>
-              <Text style={styles.muted}>Started {b.production_date} · maturation {b.maturation_days} days · QC from {b.eligible_date}</Text>
-              <Text style={styles.muted}>Stock is not sellable until maturation is recorded complete and it passes QC.</Text>
-              {b.status !== 'IN_PRODUCTION' ? <NewBatchMaturationPanel batchId={b.id} onChanged={load} /> : null}
+            <View key={b.id} style={{ gap: 8 }}>
+              <NewBatchBanner heading="BATCH" batchCode={b.batch_code} pickleName={b.product_name} statusLabel={BATCH_STATUS_LABEL[b.status] ?? b.status} plannedKg={b.planned_output_kg != null ? Number(b.planned_output_kg) : null} />
+              <View style={styles.card}>
+                <FrostedBackdrop />
+                <NewBatchMaturationPanel batchId={b.id} onChanged={load} />
+                {verified ? <Button title="Record finished quantity →" compact onPress={() => router.push({ pathname: '/manufacturer/newQualityFinishedStock', params: { batchId: b.id } } as any)} /> : null}
+              </View>
             </View>
           );
         })}
 
         <Text style={styles.h}>Finished stock in FIFO order</Text>
         <Text style={styles.muted}>Oldest manufactured ships first. Expired or recalled stock is never offered, even if it is the oldest.</Text>
-        {stock.length === 0 ? <Text style={styles.muted}>No QC-approved stock yet.</Text> : null}
+        {stock.length === 0 ? <Text style={styles.muted}>No customer stock yet.</Text> : null}
         {stock.map((r) => {
           const expired = r.expiry_date <= today || r.status === 'EXPIRED';
           const soon = !expired && daysBetween(today, r.expiry_date) <= 30;
@@ -123,7 +126,7 @@ export default function NewPreservationManagementScreen() {
             <Text style={styles.muted}>{a.product_name} ({a.size_label}) × {a.jars} · made {a.manufactured_on} · expires {a.expiry_date}</Text>
           </View>
         ))}
-        <Button title="Go to QC" variant="secondary" fullWidth onPress={() => router.push('/manufacturer/newQualityFinishedStock' as any)} />
+        <Button title="Quality & Quantity Recording" variant="secondary" fullWidth onPress={() => router.push('/manufacturer/newQualityFinishedStock' as any)} />
       </ScrollView>
     </BurgundyCanvas>
   );
@@ -136,6 +139,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   code: { fontFamily: Fonts.sansBold, fontSize: 13, color: Burgundy.goldLight },
   muted: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted },
-  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#F59E0B' },
+  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#075B25' },
   input: { minHeight: 44, borderWidth: 1, borderColor: Burgundy.glassBorder, borderRadius: Radii.md, backgroundColor: Burgundy.glassInput, paddingHorizontal: 12, fontFamily: Fonts.sans, fontSize: 13, color: Burgundy.cream },
 });

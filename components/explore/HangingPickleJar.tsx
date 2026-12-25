@@ -1,14 +1,23 @@
-import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Fonts } from '@/constants/theme';
-import { getProductImageSource } from '@/data/mock/images';
+import NewBrandLogo from '@/components/brand/newBrandLogo';
+import { NewNoTheme } from '@/theme/newNoTheme';
+import { getBrandContentsSource, getBrandLabelSource } from '@/constants/newBrandAssets';
+import { resolveJarKey } from '@/services/newBrandProductImageRules';
+import { getJarBubbles, getJarChunkLayout } from '@/services/newJarChunkLayout';
 import { getJarVisualProfile } from '@/services/exploreCarouselEngine';
 import { CustomerProduct } from '@/types';
 
 export const JAR_BASE_WIDTH = 136;
 export const JAR_BASE_HEIGHT = 208;
+
+const BODY_W = 118;
+const BODY_H = 146;
+const LABEL_W = 104;
+const LABEL_H = Math.round((LABEL_W * 413) / 480); // the real label crop is 480 x 413
 
 interface HangingPickleJarProps {
   product: CustomerProduct;
@@ -23,13 +32,15 @@ interface HangingPickleJarProps {
 }
 
 /**
- * Photorealistic hanging glass pickle jar matching MA INTI PACHALLU packaging:
- * - Curved golden metal hook clasping over the rope + brass hanging ring + lid eyelet
- * - Brushed metallic golden screw lid with rim bevels
- * - Rounded transparent glass jar with natural pickle color fill, real pickle texture,
- *   warm oil meniscus, and curved specular glass reflections (zero baked-in logo leaks)
- * - Heritage green MA INTI PACHALLU arch crest + warm cream parchment label
- * - Crisp UI <Text> product name
+ * Physically shaded hanging glass jar, one per product (all 56 use the same consistent jar system):
+ * - golden hook + ring clasping the rope, brushed metal screw cap with bevel, glass neck
+ * - thick-walled glass body: back interior, product-coloured pickle + oil contents with a deterministic
+ *   per-product arrangement of pieces, air gap, meniscus, bubbles
+ * - the front label: for the six original products it is the real printed label cropped from the uploaded
+ *   photograph (and the real pickle contents above it); for every other product it is a MA INTI PACHALLU label
+ *   built from the exact brand logo asset plus that product's real name, size and spice level
+ * - cylindrical edge shading, curved specular streaks, thick glass base, contact shadow for depth
+ * Layered perspective 3D (the carousel applies perspective + rotateY + pendulum swing); not a WebGL mesh.
  */
 export const HangingPickleJar = React.memo(function HangingPickleJar({
   product,
@@ -43,10 +54,13 @@ export const HangingPickleJar = React.memo(function HangingPickleJar({
   testID,
 }: HangingPickleJarProps) {
   const visual = getJarVisualProfile(product.name, product.category);
-  const imageSource = getProductImageSource(product.image);
+  const jarKey = resolveJarKey(product);
+  const seed = product.id || product.name;
+  const chunks = useMemo(() => getJarChunkLayout(seed, 18), [seed]);
+  const bubbles = useMemo(() => getJarBubbles(seed), [seed]);
+  const tones = [visual.fillDeep, visual.fillMid, visual.fillAccent];
 
-  const fontSize = displayName.length > 22 ? 9.5 : displayName.length > 16 ? 10.5 : 11.8;
-  const lineHeight = displayName.length > 22 ? 11.5 : displayName.length > 16 ? 12.5 : 14;
+  const fontSize = displayName.length > 22 ? 8.2 : displayName.length > 16 ? 9.2 : 10.6;
   const isOutOfStock = product.isAvailable === false || product.manualOutOfStock === true;
 
   return (
@@ -55,258 +69,275 @@ export const HangingPickleJar = React.memo(function HangingPickleJar({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={`${displayName}, ${positionNumber} of ${totalCount}`}
-      style={({ pressed }) => [
-        styles.root,
-        pressed && styles.rootPressed,
-      ]}
+      style={({ pressed }) => [styles.root, pressed && styles.rootPressed]}
     >
-      {/* Subtle golden aura glow behind center/highlighted jar */}
-      {(isCenter || isHighlighted) && (
+      <NewNoTheme>
+        {/* Soft golden aura behind the centre / selected jar */}
+        {(isCenter || isHighlighted) && (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.auraWrap,
+              isHighlighted && styles.auraWrapStrong,
+              Platform.OS === 'web' && ({ filter: isHighlighted ? 'blur(20px)' : 'blur(14px)' } as any),
+            ]}
+          >
+            <LinearGradient
+              colors={
+                isHighlighted
+                  ? ['rgba(255, 224, 122, 0.7)', 'rgba(244, 174, 52, 0.38)', 'rgba(218, 62, 28, 0.12)', 'rgba(0, 0, 0, 0)']
+                  : ['rgba(255, 214, 108, 0.4)', 'rgba(242, 166, 52, 0.18)', 'rgba(0, 0, 0, 0)']
+              }
+              style={styles.auraCircle}
+            />
+          </View>
+        )}
+
+        {/* Cast shadow on the wall behind the jar (gives depth between jars) */}
         <View
           pointerEvents="none"
           style={[
-            styles.auraWrap,
-            isHighlighted && styles.auraWrapStrong,
+            styles.castShadow,
+            isHighlighted && styles.castShadowStrong,
+            Platform.OS === 'web' && ({ filter: 'blur(9px)' } as any),
+          ]}
+        />
+
+        {/* 1. Golden metal hook & ring (clasps the rope) */}
+        {showHook && (
+          <View style={styles.hookAssembly} pointerEvents="none">
+            <View style={styles.hookTopArc}>
+              <View style={styles.hookTopArcInner} />
+            </View>
+            <LinearGradient colors={['#7B4F12', '#F8DB84', '#C68D26']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.hookStem} />
+            <View style={styles.hangingRingOuter}>
+              <View style={styles.hangingRingInner} />
+            </View>
+            <LinearGradient colors={['#9E6B18', '#FFE496', '#A8711A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.lidEyelet} />
+          </View>
+        )}
+
+        {/* 2. Brushed gold screw cap */}
+        <View style={styles.lidWrap} pointerEvents="none">
+          <LinearGradient
+            colors={['#6B410B', '#C99028', '#FFF0B0', '#F4C450', '#B37A1A', '#5A340A']}
+            locations={[0, 0.16, 0.34, 0.56, 0.82, 1]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={styles.lidBody}
+          >
+            <View style={styles.lidTopSpecular} />
+            {/* knurled ridges */}
+            <View style={styles.lidRidges}>
+              {Array.from({ length: 16 }).map((_, i) => (
+                <View key={i} style={styles.lidRidge} />
+              ))}
+            </View>
+            <View style={styles.lidGroove} />
+            <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(34, 14, 2, 0.6)']} style={styles.lidBottomShade} />
+          </LinearGradient>
+          <View style={styles.lidNeckShadow} />
+        </View>
+
+        {/* 3. Glass neck with thread ring */}
+        <View style={styles.glassNeck} pointerEvents="none">
+          <LinearGradient
+            colors={['rgba(255,244,218,0.34)', visual.fillDeep, 'rgba(255,232,188,0.3)']}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={styles.neckHighlight} />
+          <View style={styles.neckThread} />
+        </View>
+
+        {/* 4. Thick-walled glass body */}
+        <View
+          style={[
+            styles.jarBody,
+            {
+              backgroundColor: visual.fillDeep,
+              borderColor: isHighlighted
+                ? 'rgba(255, 232, 160, 0.95)'
+                : isCenter
+                ? 'rgba(255, 236, 190, 0.7)'
+                : 'rgba(255, 236, 200, 0.5)',
+            },
             Platform.OS === 'web' &&
               ({
-                filter: isHighlighted ? 'blur(20px)' : 'blur(14px)',
+                boxShadow: isHighlighted
+                  ? '0 18px 30px rgba(8, 2, 2, 0.6), 0 0 26px rgba(248, 198, 76, 0.5)'
+                  : isCenter
+                  ? '0 14px 24px rgba(8, 2, 2, 0.52), 0 0 14px rgba(248, 198, 76, 0.22)'
+                  : '0 9px 16px rgba(8, 2, 2, 0.42)',
               } as any),
           ]}
         >
+          {/* back wall of the glass + oil / pickle colour body */}
           <LinearGradient
-            colors={
-              isHighlighted
-                ? [
-                    'rgba(255, 224, 122, 0.78)',
-                    'rgba(244, 174, 52, 0.44)',
-                    'rgba(218, 62, 28, 0.16)',
-                    'rgba(0, 0, 0, 0)',
-                  ]
-                : [
-                    'rgba(255, 214, 108, 0.48)',
-                    'rgba(242, 166, 52, 0.22)',
-                    'rgba(0, 0, 0, 0)',
-                  ]
-            }
-            style={styles.auraCircle}
+            pointerEvents="none"
+            colors={[visual.fillMid, visual.fillDeep, visual.fillDeep, visual.fillMid]}
+            locations={[0, 0.3, 0.72, 1]}
+            style={StyleSheet.absoluteFill}
           />
-        </View>
-      )}
 
-      {/* 1. Golden Metal Hook & Hanging Ring Assembly (clasps over the braided rope) */}
-      {showHook && (
-        <View style={styles.hookAssembly} pointerEvents="none">
-          <View style={styles.hookTopArc}>
-            <View style={styles.hookTopArcInner} />
-          </View>
+          {/* air gap under the cap */}
           <LinearGradient
-            colors={['#7B4F12', '#F8DB84', '#C68D26']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.hookStem}
+            pointerEvents="none"
+            colors={['rgba(255, 248, 226, 0.5)', 'rgba(255, 244, 214, 0.18)', 'rgba(255, 244, 214, 0)']}
+            style={styles.airGap}
           />
-          <View style={styles.hangingRingOuter}>
-            <View style={styles.hangingRingInner} />
-          </View>
+
+          {/* real pickle contents above the label (original six) */}
+          {jarKey ? (
+            <Image
+              source={getBrandContentsSource(jarKey) as any}
+              style={styles.realContents}
+              contentFit="cover"
+              testID={`jar-real-contents-${jarKey}`}
+            />
+          ) : null}
+
+          {/* pickle pieces seen through the glass (unique arrangement per product) */}
+          {chunks.map((c, i) => (
+            <View
+              key={i}
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: Math.max(-4, c.x * BODY_W - c.w / 2),
+                top: c.y * BODY_H - c.h / 2,
+                width: c.w,
+                height: c.h,
+                borderRadius: c.h / 2.1,
+                backgroundColor: tones[c.tone],
+                opacity: 0.9,
+                transform: [{ rotate: `${c.rotateDeg}deg` }],
+                borderTopWidth: c.glossy ? 1 : 0,
+                borderTopColor: 'rgba(255, 236, 190, 0.5)',
+              }}
+            />
+          ))}
+
+          {/* oil meniscus + glow */}
           <LinearGradient
-            colors={['#9E6B18', '#FFE496', '#A8711A']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.lidEyelet}
+            pointerEvents="none"
+            colors={[visual.fillMid, visual.oilGlow, 'rgba(0,0,0,0)']}
+            locations={[0, 0.5, 1]}
+            style={styles.meniscus}
           />
-        </View>
-      )}
+          <View pointerEvents="none" style={styles.meniscusLine} />
 
-      {/* 2. Brushed Metallic Golden Lid */}
-      <View style={styles.lidWrap} pointerEvents="none">
-        <LinearGradient
-          colors={['#7A4D10', '#C99028', '#FFE89E', '#F4C450', '#B37A1A', '#643C0A']}
-          locations={[0, 0.18, 0.36, 0.56, 0.82, 1]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
-          style={styles.lidBody}
-        >
-          <View style={styles.lidTopSpecular} />
-          <View style={styles.lidGroove} />
-          <LinearGradient
-            colors={['rgba(0,0,0,0)', 'rgba(34, 14, 2, 0.54)']}
-            style={styles.lidBottomShade}
-          />
-        </LinearGradient>
-        <View style={styles.lidNeckShadow} />
-      </View>
+          {bubbles.map((b, i) => (
+            <View
+              key={i}
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: b.x * BODY_W,
+                top: b.y * BODY_H,
+                width: b.size,
+                height: b.size,
+                borderRadius: b.size,
+                backgroundColor: 'rgba(255, 244, 214, 0.55)',
+              }}
+            />
+          ))}
 
-      {/* 3. Transparent Glass Neck */}
-      <View style={styles.glassNeck} pointerEvents="none">
-        <LinearGradient
-          colors={['rgba(255,244,218,0.22)', visual.fillDeep, 'rgba(255,232,188,0.18)']}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
-          style={StyleSheet.absoluteFill}
-        />
-        <View style={styles.neckHighlight} />
-      </View>
-
-      {/* 4. Photorealistic Curved Glass Jar Body */}
-      <View
-        style={[
-          styles.jarBody,
-          {
-            backgroundColor: visual.fillDeep,
-            borderColor: isHighlighted
-              ? 'rgba(255, 224, 130, 0.88)'
-              : isCenter
-              ? 'rgba(255, 228, 168, 0.62)'
-              : 'rgba(255, 224, 174, 0.36)',
-          },
-          Platform.OS === 'web' &&
-            ({
-              boxShadow: isHighlighted
-                ? '0 20px 36px rgba(10, 2, 2, 0.74), 0 0 28px rgba(248, 198, 76, 0.54)'
-                : isCenter
-                ? '0 16px 28px rgba(10, 2, 2, 0.68), 0 0 16px rgba(248, 198, 76, 0.26)'
-                : '0 10px 18px rgba(10, 2, 2, 0.54)',
-            } as any),
-        ]}
-      >
-        {/* Base rich natural pickle-fill & spice oil gradient */}
-        <LinearGradient
-          pointerEvents="none"
-          colors={[visual.fillMid, visual.fillDeep, visual.fillMid, visual.fillDeep]}
-          locations={[0, 0.32, 0.72, 1]}
-          start={{ x: 0.2, y: 0 }}
-          end={{ x: 0.85, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-
-        {/* Real pickle photography tightly cropped into bottom pickle-fill zone (no baked-in logo leaks) */}
-        <View style={styles.pickleTextureCrop} pointerEvents="none">
-          <Image
-            source={imageSource}
-            style={styles.picklePhotoLower}
-            contentFit="cover"
-            transition={120}
-          />
-        </View>
-
-        {/* Rich spiced oil shoulder meniscus & natural chunk highlights at top of jar */}
-        <LinearGradient
-          pointerEvents="none"
-          colors={[
-            visual.fillDeep,
-            visual.fillMid,
-            visual.oilGlow,
-            'rgba(0, 0, 0, 0)',
-          ]}
-          locations={[0, 0.42, 0.78, 1]}
-          style={styles.topOilShoulder}
-        />
-
-        {/* Subtle organic pickle chunk & spice texture pockets along shoulders and base */}
-        <View pointerEvents="none" style={[styles.chunkBubble, styles.chunk1, { backgroundColor: visual.fillAccent }]} />
-        <View pointerEvents="none" style={[styles.chunkBubble, styles.chunk2, { backgroundColor: visual.fillDeep }]} />
-        <View pointerEvents="none" style={[styles.chunkBubble, styles.chunk3, { backgroundColor: visual.fillAccent }]} />
-        <View pointerEvents="none" style={[styles.chunkBubble, styles.chunk4, { backgroundColor: visual.fillMid }]} />
-        <View pointerEvents="none" style={[styles.chunkBubble, styles.chunk5, { backgroundColor: visual.fillAccent }]} />
-        <View pointerEvents="none" style={[styles.chunkBubble, styles.chunk6, { backgroundColor: visual.fillDeep }]} />
-
-        {/* Cylindrical edge shading for authentic 3D round glass depth */}
-        <LinearGradient
-          pointerEvents="none"
-          colors={[
-            'rgba(24, 4, 2, 0.62)',
-            'rgba(24, 4, 2, 0.08)',
-            'rgba(24, 4, 2, 0)',
-            'rgba(24, 4, 2, 0.10)',
-            'rgba(24, 4, 2, 0.64)',
-          ]}
-          locations={[0, 0.18, 0.5, 0.82, 1]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
-          style={StyleSheet.absoluteFill}
-        />
-
-        {/* Curved left glass specular streak */}
-        <LinearGradient
-          pointerEvents="none"
-          colors={[
-            'rgba(255, 252, 240, 0.48)',
-            'rgba(255, 250, 232, 0.14)',
-            'rgba(255, 250, 232, 0)',
-          ]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0.15 }}
-          style={styles.glassSpecularLeft}
-        />
-
-        {/* Subtle right glass rim reflection */}
-        <LinearGradient
-          pointerEvents="none"
-          colors={['rgba(255, 242, 204, 0)', 'rgba(255, 242, 204, 0.34)']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={styles.glassSpecularRight}
-        />
-
-        {/* 5. Signature MA INTI PACHALLU Packaging Label (Green Crest + Cream Parchment + Crisp UI Text) */}
-        <View style={styles.labelOuter}>
-          <LinearGradient
-            colors={['#1F6E30', '#144D21', '#0D3616']}
-            start={{ x: 0.1, y: 0 }}
-            end={{ x: 0.9, y: 1 }}
-            style={styles.brandGreenArch}
-          >
-            <Text style={styles.brandArchText} numberOfLines={1}>
-              MA INTI PACHALLU
-            </Text>
-          </LinearGradient>
-
-          <LinearGradient
-            colors={['#FDF7E6', '#F7E9C4', '#ECD29A']}
-            start={{ x: 0.15, y: 0 }}
-            end={{ x: 0.85, y: 1 }}
-            style={styles.creamLabelFace}
-          >
-            <View style={styles.creamInnerBorder}>
-              <View style={styles.ornamentRow}>
-                <View style={styles.ornamentLine} />
-                <View style={[styles.ornamentDiamond, { backgroundColor: visual.labelAccent }]} />
-                <View style={styles.ornamentLine} />
-              </View>
-
-              <Text
-                style={[styles.labelProductName, { fontSize, lineHeight }]}
-                numberOfLines={3}
-                ellipsizeMode="tail"
-              >
-                {displayName}
-              </Text>
-
-              <View style={styles.labelFooterRow}>
-                <View style={[styles.flavorDot, { backgroundColor: visual.fillMid }]} />
-                <Text style={styles.labelSubTag} numberOfLines={1}>
-                  {product.spiceLevel}
+          {/* 5. The front label */}
+          <View style={styles.labelOuter} testID={`jar-label-${jarKey ?? 'brand'}`}>
+            {jarKey ? (
+              <Image
+                source={getBrandLabelSource(jarKey) as any}
+                style={styles.labelImage}
+                contentFit="fill"
+                accessibilityLabel={`${displayName} label`}
+              />
+            ) : (
+              <LinearGradient colors={['#FDF7E6', '#F7E9C4', '#EAD09A']} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={styles.labelFace}>
+                <View style={styles.labelLogoWrap}>
+                  <NewBrandLogo height={27} />
+                </View>
+                <Text style={styles.labelTagline} numberOfLines={1}>
+                  Home Style Pickles
                 </Text>
-                <View style={[styles.flavorDot, { backgroundColor: visual.fillAccent }]} />
-              </View>
-            </View>
-          </LinearGradient>
-        </View>
-
-        {/* Thick bottom glass refraction rim */}
-        <LinearGradient
-          pointerEvents="none"
-          colors={['rgba(255, 224, 150, 0)', 'rgba(255, 214, 128, 0.34)', 'rgba(24, 4, 2, 0.68)']}
-          locations={[0, 0.55, 1]}
-          style={styles.glassBottomRim}
-        />
-
-        {isOutOfStock && (
-          <View pointerEvents="none" style={styles.outOfStockRibbon}>
-            <Text style={styles.outOfStockRibbonText}>OUT OF STOCK</Text>
+                <View style={[styles.labelNamePill, { backgroundColor: visual.labelAccent }]}>
+                  <Text style={[styles.labelNameText, { fontSize }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
+                    {displayName}
+                  </Text>
+                </View>
+                <View style={styles.labelFooterRow}>
+                  <View style={[styles.flavorDot, { backgroundColor: visual.fillMid }]} />
+                  <Text style={styles.labelSubTag} numberOfLines={1}>
+                    {[product.weightLabel, product.spiceLevel].filter(Boolean).join(' · ')}
+                  </Text>
+                  <View style={[styles.flavorDot, { backgroundColor: visual.fillAccent }]} />
+                </View>
+              </LinearGradient>
+            )}
+            {/* label wraps the cylinder: darker toward the edges */}
+            <LinearGradient
+              pointerEvents="none"
+              colors={['rgba(30, 10, 4, 0.34)', 'rgba(30, 10, 4, 0)', 'rgba(255, 255, 255, 0.08)', 'rgba(30, 10, 4, 0)', 'rgba(30, 10, 4, 0.38)']}
+              locations={[0, 0.2, 0.4, 0.8, 1]}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              style={StyleSheet.absoluteFill}
+            />
           </View>
-        )}
-      </View>
+
+          {/* cylindrical glass depth */}
+          <LinearGradient
+            pointerEvents="none"
+            colors={['rgba(20, 4, 2, 0.58)', 'rgba(20, 4, 2, 0.1)', 'rgba(20, 4, 2, 0)', 'rgba(20, 4, 2, 0.12)', 'rgba(20, 4, 2, 0.6)']}
+            locations={[0, 0.16, 0.5, 0.84, 1]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={StyleSheet.absoluteFill}
+          />
+
+          {/* shoulder highlight */}
+          <LinearGradient
+            pointerEvents="none"
+            colors={['rgba(255, 252, 240, 0.5)', 'rgba(255, 252, 240, 0)']}
+            style={styles.shoulderGlint}
+          />
+          {/* tall curved specular streak (left) */}
+          <LinearGradient
+            pointerEvents="none"
+            colors={['rgba(255, 253, 244, 0.7)', 'rgba(255, 250, 232, 0.22)', 'rgba(255, 250, 232, 0)']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0.2 }}
+            style={styles.specLeft}
+          />
+          <View pointerEvents="none" style={styles.specLeftThin} />
+          {/* soft rim reflection (right) + warm bounce light */}
+          <LinearGradient
+            pointerEvents="none"
+            colors={['rgba(255, 238, 196, 0)', 'rgba(255, 238, 196, 0.42)']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.specRight}
+          />
+          {/* thick glass base */}
+          <LinearGradient
+            pointerEvents="none"
+            colors={['rgba(255, 232, 170, 0)', 'rgba(255, 226, 160, 0.4)', 'rgba(20, 4, 2, 0.62)']}
+            locations={[0, 0.5, 1]}
+            style={styles.glassBase}
+          />
+          <View pointerEvents="none" style={styles.baseEdgeLine} />
+
+          {isOutOfStock && (
+            <>
+              <View pointerEvents="none" style={styles.outOfStockVeil} />
+              <View pointerEvents="none" style={styles.outOfStockRibbon}>
+                <Text style={styles.outOfStockRibbonText}>OUT OF STOCK</Text>
+              </View>
+            </>
+          )}
+        </View>
+      </NewNoTheme>
     </Pressable>
   );
 });
@@ -468,165 +499,217 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   jarBody: {
-    width: 118,
-    height: 146,
+    width: BODY_W,
+    height: BODY_H,
     marginTop: -2,
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
     borderBottomLeftRadius: 22,
     borderBottomRightRadius: 22,
-    borderWidth: 1.5,
+    borderWidth: 2,
     overflow: 'hidden',
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 2,
-    shadowColor: '#0E0202',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.62,
-    shadowRadius: 16,
-    elevation: 10,
+    zIndex: 1,
   },
-  pickleTextureCrop: {
+  castShadow: {
+    position: 'absolute',
+    top: 52,
+    left: 26,
+    width: 104,
+    height: 150,
+    borderRadius: 30,
+    backgroundColor: 'rgba(8, 4, 2, 0.2)',
+    zIndex: 0,
+  },
+  castShadowStrong: {
+    left: 30,
+    top: 60,
+    backgroundColor: 'rgba(8, 4, 2, 0.3)',
+  },
+  neckThread: {
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
-    height: 62,
-    overflow: 'hidden',
-    opacity: 0.72,
+    bottom: 2,
+    height: 1.5,
+    backgroundColor: 'rgba(255, 244, 214, 0.5)',
   },
-  picklePhotoLower: {
+  lidRidges: {
     position: 'absolute',
-    left: -18,
-    right: -18,
-    bottom: -14,
-    height: 140,
+    top: 4,
+    bottom: 5,
+    left: 3,
+    right: 3,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
-  topOilShoulder: {
+  lidRidge: {
+    width: 1,
+    height: '100%',
+    backgroundColor: 'rgba(70, 40, 6, 0.3)',
+  },
+  airGap: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    height: 54,
+    height: 14,
   },
-  chunkBubble: {
+  realContents: {
     position: 'absolute',
-    borderRadius: 9,
-    opacity: 0.42,
-  },
-  chunk1: { top: 8, left: 16, width: 22, height: 14, transform: [{ rotate: '-18deg' }] },
-  chunk2: { top: 14, right: 18, width: 20, height: 12, transform: [{ rotate: '22deg' }] },
-  chunk3: { top: 24, left: 38, width: 24, height: 11, transform: [{ rotate: '8deg' }] },
-  chunk4: { bottom: 18, left: 12, width: 24, height: 15, transform: [{ rotate: '14deg' }] },
-  chunk5: { bottom: 14, right: 14, width: 22, height: 14, transform: [{ rotate: '-12deg' }] },
-  chunk6: { bottom: 26, left: 46, width: 18, height: 11, transform: [{ rotate: '26deg' }] },
-  glassSpecularLeft: {
-    position: 'absolute',
-    left: 7,
     top: 10,
-    bottom: 14,
-    width: 18,
-    borderRadius: 10,
+    left: 0,
+    width: BODY_W,
+    height: 30,
+    opacity: 0.98,
   },
-  glassSpecularRight: {
+  meniscus: {
     position: 'absolute',
-    right: 6,
-    top: 14,
-    bottom: 16,
-    width: 10,
-    borderRadius: 6,
+    top: 8,
+    left: 0,
+    right: 0,
+    height: 22,
+    opacity: 0.8,
+  },
+  meniscusLine: {
+    position: 'absolute',
+    top: 9,
+    left: 5,
+    right: 5,
+    height: 1.2,
+    borderRadius: 1,
+    backgroundColor: 'rgba(255, 238, 190, 0.55)',
   },
   labelOuter: {
-    width: 96,
-    borderRadius: 11,
+    position: 'absolute',
+    top: 36,
+    left: (BODY_W - LABEL_W) / 2 - 2,
+    width: LABEL_W,
+    height: LABEL_H,
+    borderRadius: 9,
     overflow: 'hidden',
-    borderWidth: 1.25,
-    borderColor: '#EAC05E',
+    borderWidth: 1,
+    borderColor: '#E3B755',
     backgroundColor: '#F7E9C4',
-    shadowColor: '#160402',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.56,
-    shadowRadius: 6,
-    elevation: 6,
-    marginTop: 6,
+    shadowColor: '#120302',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.5,
+    shadowRadius: 4,
+    elevation: 5,
   },
-  brandGreenArch: {
-    paddingVertical: 4,
-    paddingHorizontal: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(246, 208, 108, 0.75)',
+  labelImage: {
+    width: '100%',
+    height: '100%',
   },
-  brandArchText: {
-    fontFamily: Fonts.sansBold,
-    fontSize: 6.3,
-    letterSpacing: 0.55,
-    color: '#FCE49E',
-  },
-  creamLabelFace: {
-    padding: 3.5,
-  },
-  creamInnerBorder: {
-    borderWidth: 0.75,
-    borderColor: 'rgba(176, 128, 38, 0.55)',
-    borderRadius: 6,
-    paddingHorizontal: 5,
-    paddingVertical: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 62,
-    gap: 3,
-  },
-  ornamentRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    width: '72%',
-  },
-  ornamentLine: {
+  labelFace: {
     flex: 1,
-    height: 0.75,
-    backgroundColor: 'rgba(168, 118, 32, 0.52)',
+    alignItems: 'center',
+    paddingTop: 3,
+    paddingHorizontal: 4,
   },
-  ornamentDiamond: {
-    width: 4,
-    height: 4,
-    transform: [{ rotate: '45deg' }],
+  labelLogoWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  labelProductName: {
+  labelTagline: {
+    fontFamily: Fonts.serifItalic,
+    fontSize: 7.5,
+    color: '#5B3A16',
+    marginTop: 1,
+  },
+  labelNamePill: {
+    width: LABEL_W - 16,
+    minHeight: 21,
+    borderRadius: 11,
+    marginTop: 3,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  labelNameText: {
     fontFamily: Fonts.serif,
-    color: '#340A08',
+    color: '#FFFFFF',
     textAlign: 'center',
-    fontWeight: '700',
   },
   labelFooterRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    marginTop: 1,
+    marginTop: 4,
   },
   flavorDot: {
-    width: 4.5,
-    height: 4.5,
-    borderRadius: 2.5,
+    width: 5,
+    height: 5,
+    borderRadius: 3,
   },
   labelSubTag: {
     fontFamily: Fonts.sansBold,
-    fontSize: 6.5,
-    color: '#7A3E18',
-    letterSpacing: 0.35,
+    fontSize: 6,
+    color: '#6B3A14',
+    letterSpacing: 0.1,
     textTransform: 'uppercase',
-    maxWidth: 64,
+    maxWidth: 86,
   },
-  glassBottomRim: {
+  shoulderGlint: {
+    position: 'absolute',
+    top: 0,
+    left: 12,
+    right: 12,
+    height: 14,
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
+  },
+  specLeft: {
+    position: 'absolute',
+    top: 12,
+    left: 7,
+    width: 11,
+    height: 112,
+    borderRadius: 8,
+  },
+  specLeftThin: {
+    position: 'absolute',
+    top: 20,
+    left: 21,
+    width: 2.5,
+    height: 70,
+    borderRadius: 2,
+    backgroundColor: 'rgba(255, 252, 240, 0.34)',
+  },
+  specRight: {
+    position: 'absolute',
+    top: 16,
+    right: 3,
+    width: 9,
+    height: 104,
+    borderRadius: 6,
+  },
+  glassBase: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    height: 15,
+    height: 22,
+  },
+  baseEdgeLine: {
+    position: 'absolute',
+    left: 8,
+    right: 8,
+    bottom: 5,
+    height: 1,
+    backgroundColor: 'rgba(255, 240, 200, 0.5)',
+  },
+  outOfStockVeil: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(20, 10, 8, 0.28)',
   },
   outOfStockRibbon: {
     position: 'absolute',

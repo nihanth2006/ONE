@@ -1,5 +1,5 @@
 import React, { useCallback, useState, useMemo } from 'react';
-import { Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, BurgundyCanvas, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -11,6 +11,7 @@ import { FilterChips } from '@/components/common/FilterChips';
 import { useAppStore } from '@/store/useAppStore';
 import { newMfgBackend } from '@/services/newMfgBackendService';
 import { supabase } from '@/lib/supabase';
+import { buildManufacturerHistory, filterHistory, HISTORY_CATEGORIES, type HistoryCategory } from '@/services/newManufacturerHistory';
 import { formatINR, formatWeight } from '@/utils/format';
 import { newAnalytics } from '@/services/newAnalyticsService';
 import { newRowsToCsv, newSummaryToCsv, newReportRange } from '@/services/newReportExport';
@@ -24,22 +25,12 @@ const PRESETS: { key: string; label: string; range: () => [string, string] }[] =
   { key: 'ytd', label: 'This year', range: () => [`${new Date().getFullYear()}-01-01`, iso(new Date())] },
 ];
 
-const CATEGORIES = [
-  { key: 'ALL', label: 'All History' },
-  { key: 'REQUESTS', label: 'Supplier Requests' },
-  { key: 'RECEIVING', label: 'Material Receiving' },
-  { key: 'RAW', label: 'Raw Material Stock' },
-  { key: 'PRODUCTION', label: 'Production' },
-  { key: 'PRESERVATION', label: 'Preservation' },
-  { key: 'QC', label: 'Quality Check' },
-  { key: 'FINISHED', label: 'Finished Goods' },
-];
 
 /** Centralized Manufacturer History & Business Reports */
 export default function NewManufacturerReportsScreen() {
   const showToast = useAppStore((s) => s.showToast);
   const [activeTab, setActiveTab] = useState<'HISTORY' | 'REPORTS'>('HISTORY');
-  const [categoryFilter, setCategoryFilter] = useState('ALL');
+  const [categoryFilter, setCategoryFilter] = useState<'ALL' | HistoryCategory>('ALL');
 
   // History state
   const [requirements, setRequirements] = useState<any[]>([]);
@@ -49,6 +40,13 @@ export default function NewManufacturerReportsScreen() {
   const [preservation, setPreservation] = useState<any[]>([]);
   const [qc, setQc] = useState<any[]>([]);
   const [finishedStock, setFinishedStock] = useState<any[]>([]);
+  const [paymentRequests, setPaymentRequests] = useState<any[]>([]);
+  const [payments, setPayments] = useState<any[]>([]);
+  const [receipts, setReceipts] = useState<any[]>([]);
+  const [recipes, setRecipes] = useState<any[]>([]);
+  const [packing, setPacking] = useState<any[]>([]);
+  const [publications, setPublications] = useState<any[]>([]);
+  const [historyError, setHistoryError] = useState<string | null>(null);
   const [selectedRecord, setSelectedRecord] = useState<{ category: string; item: any } | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(true);
 
@@ -66,7 +64,7 @@ export default function NewManufacturerReportsScreen() {
     }
     setLoadingHistory(true);
     try {
-      const [reqRes, poRes, ledRes, batRes, presRes, qcRes, finRes] = await Promise.all([
+      const [reqRes, poRes, ledRes, batRes, presRes, qcRes, finRes, payReqRes, payRes, rcptRes, recRes, packRes, pubRes] = await Promise.all([
         supabase.from('new_manufacturer_requirements').select('*').order('created_at', { ascending: false }),
         supabase.from('new_purchase_orders').select('*').order('created_at', { ascending: false }),
         supabase.from('new_raw_material_ledger').select('*').order('created_at', { ascending: false }).limit(100),
@@ -74,7 +72,15 @@ export default function NewManufacturerReportsScreen() {
         supabase.from('new_batch_preservation').select('*, new_production_batches(batch_code, product_name)').order('created_at', { ascending: false }),
         supabase.from('new_quality_inspections').select('*, new_production_batches(batch_code, product_name)').order('created_at', { ascending: false }),
         supabase.from('new_finished_batch_stock').select('*').order('created_at', { ascending: false }),
+        supabase.from('new_supplier_payment_requests').select('*').order('created_at', { ascending: false }),
+        supabase.from('new_supplier_payment_history').select('*').order('created_at', { ascending: false }),
+        supabase.from('new_material_receipts').select('*').order('received_at', { ascending: false }),
+        supabase.from('new_recipes').select('*').order('created_at', { ascending: false }),
+        supabase.from('new_batch_packing_history').select('*, new_production_batches(batch_code, product_name)').order('created_at', { ascending: false }),
+        supabase.from('new_batch_publications').select('*, new_production_batches(batch_code, product_name)').order('published_at', { ascending: false }),
       ]);
+      const failed = [reqRes, poRes, ledRes, batRes, presRes, qcRes, finRes, payReqRes, payRes, rcptRes, recRes, packRes, pubRes].find((r) => r.error);
+      setHistoryError(failed?.error ? `Some history could not be loaded: ${failed.error.message}` : null);
       setRequirements(reqRes.data ?? []);
       setPurchaseOrders(poRes.data ?? []);
       setRawLedger(ledRes.data ?? []);
@@ -82,6 +88,12 @@ export default function NewManufacturerReportsScreen() {
       setPreservation(presRes.data ?? []);
       setQc(qcRes.data ?? []);
       setFinishedStock(finRes.data ?? []);
+      setPaymentRequests(payReqRes.data ?? []);
+      setPayments(payRes.data ?? []);
+      setReceipts(rcptRes.data ?? []);
+      setRecipes(recRes.data ?? []);
+      setPacking(packRes.data ?? []);
+      setPublications(pubRes.data ?? []);
     } catch (e: any) {
       showToast(e?.message ?? 'Could not load history records.');
     } finally {
@@ -108,100 +120,12 @@ export default function NewManufacturerReportsScreen() {
     }, [loadHistoryData, loadReportsData, preset])
   );
 
-  const unifiedHistory = useMemo(() => {
-    const items: Array<{ id: string; category: string; title: string; subtitle: string; date: string; status: string; raw: any }> = [];
+  const unifiedHistory = useMemo(
+    () => buildManufacturerHistory({ requirements, purchaseOrders, paymentRequests, payments, receipts, rawLedger, recipes, batches, preservation, qc, finishedStock, packing, publications }),
+    [requirements, purchaseOrders, paymentRequests, payments, receipts, rawLedger, recipes, batches, preservation, qc, finishedStock, packing, publications]
+  );
 
-    for (const r of requirements) {
-      items.push({
-        id: `req-${r.id}`,
-        category: 'REQUESTS',
-        title: r.ingredient_name,
-        subtitle: `Supplier: ${r.supplier_business_name || 'Partner'} · ${r.required_quantity_kg} kg`,
-        date: r.created_at || iso(new Date()),
-        status: r.status,
-        raw: r,
-      });
-    }
-
-    for (const p of purchaseOrders) {
-      items.push({
-        id: `po-${p.id}`,
-        category: 'RECEIVING',
-        title: p.material_name,
-        subtitle: `PO #${p.po_number || p.id.slice(0, 8)} · Ordered: ${p.quantity} kg · Received: ${p.received_quantity || 0} kg`,
-        date: p.created_at || iso(new Date()),
-        status: p.status,
-        raw: p,
-      });
-    }
-
-    for (const l of rawLedger) {
-      items.push({
-        id: `led-${l.id}`,
-        category: 'RAW',
-        title: `Ledger: ${l.material_key}`,
-        subtitle: `Type: ${l.entry_type} · Qty: ${l.quantity} kg · Balance after: ${l.on_hand_after} kg`,
-        date: l.created_at || iso(new Date()),
-        status: l.entry_type,
-        raw: l,
-      });
-    }
-
-    for (const b of batches) {
-      items.push({
-        id: `bat-${b.id}`,
-        category: 'PRODUCTION',
-        title: b.product_name,
-        subtitle: `Batch: ${b.batch_code} · Planned: ${b.planned_output_kg} kg · Produced: ${b.produced_kg ?? 'Pending'} kg`,
-        date: b.created_at || b.production_date,
-        status: b.status,
-        raw: b,
-      });
-    }
-
-    for (const pr of preservation) {
-      items.push({
-        id: `pres-${pr.batch_id}`,
-        category: 'PRESERVATION',
-        title: pr.new_production_batches?.product_name || pr.product_id,
-        subtitle: `Batch: ${pr.new_production_batches?.batch_code || pr.batch_id} · Status: ${pr.status}`,
-        date: pr.created_at || pr.preservation_start_date,
-        status: pr.status,
-        raw: pr,
-      });
-    }
-
-    for (const q of qc) {
-      items.push({
-        id: `qc-${q.id}`,
-        category: 'QC',
-        title: q.new_production_batches?.product_name || 'Quality Inspection',
-        subtitle: `Batch: ${q.new_production_batches?.batch_code || q.batch_id} · Result: ${q.result} · pH ${q.ph_value ?? '—'}`,
-        date: q.created_at || iso(new Date()),
-        status: q.result,
-        raw: q,
-      });
-    }
-
-    for (const f of finishedStock) {
-      items.push({
-        id: `fin-${f.id}`,
-        category: 'FINISHED',
-        title: `${f.batch_code} · Size: ${f.size_label}`,
-        subtitle: `Jars: ${f.jars_remaining}/${f.jars_total} remaining · Expires: ${f.expiry_date}`,
-        date: f.created_at || f.manufactured_on,
-        status: f.status,
-        raw: f,
-      });
-    }
-
-    return items.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [requirements, purchaseOrders, rawLedger, batches, preservation, qc, finishedStock]);
-
-  const filteredHistory = useMemo(() => {
-    if (categoryFilter === 'ALL') return unifiedHistory;
-    return unifiedHistory.filter((i) => i.category === categoryFilter);
-  }, [unifiedHistory, categoryFilter]);
+  const filteredHistory = useMemo(() => filterHistory(unifiedHistory, categoryFilter), [unifiedHistory, categoryFilter]);
 
   const totalJarsFinished = useMemo(
     () => finishedStock.reduce((acc, r) => acc + Number(r.jars_total || 0), 0),
@@ -283,7 +207,7 @@ export default function NewManufacturerReportsScreen() {
 
             {/* Category Filter Chips */}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
-              {CATEGORIES.map((cat) => (
+              {HISTORY_CATEGORIES.map((cat) => (
                 <Pressable
                   key={cat.key}
                   onPress={() => setCategoryFilter(cat.key)}
@@ -298,6 +222,7 @@ export default function NewManufacturerReportsScreen() {
 
             <Text style={styles.sectionHeader}>Historical Activities ({filteredHistory.length}) · Read-only audit trail</Text>
 
+            {historyError ? <Text style={styles.muted}>{historyError}</Text> : null}
             {loadingHistory ? (
               <Text style={styles.muted}>Loading history records from Supabase…</Text>
             ) : filteredHistory.length === 0 ? (
@@ -455,7 +380,7 @@ const styles = StyleSheet.create({
     color: Burgundy.creamMuted,
   },
   tabTextActive: {
-    color: Burgundy.deepGreen || '#0A2F1D',
+    color: "#FFFFFF",
   },
   metricsGrid: {
     flexDirection: 'row',
@@ -501,7 +426,7 @@ const styles = StyleSheet.create({
     color: Burgundy.creamMuted,
   },
   filterChipTextActive: {
-    color: Burgundy.deepGreen || '#0A2F1D',
+    color: '#FFFFFF',
   },
   sectionHeader: {
     fontFamily: Fonts.sansBold,
@@ -538,33 +463,33 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   muted: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted, flexShrink: 1 },
   val: { fontFamily: Fonts.sansSemiBold, fontSize: 12, color: Burgundy.cream },
-  backdrop: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.6)', justifyContent: 'flex-end', alignItems: 'center' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(8, 123, 46, 0.6)', justifyContent: 'flex-end', alignItems: 'center' },
   sheet: {
     width: '100%',
     maxWidth: 480,
     maxHeight: '85%',
-    backgroundColor: '#1E293B',
+    backgroundColor: '#087B2E',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,
     gap: 14,
     borderWidth: 1,
-    borderColor: 'rgba(212, 175, 55, 0.4)',
+    borderColor: 'rgba(8, 123, 46, 0.4)',
     position: 'relative',
     overflow: 'hidden',
     ...Shadows.floating,
   },
   jsonBox: {
-    backgroundColor: '#0F172A',
+    backgroundColor: '#087B2E',
     borderRadius: Radii.md,
     padding: 12,
     maxHeight: 320,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: '#075B25',
   },
   jsonText: {
     fontFamily: Fonts.sans,
     fontSize: 11.5,
-    color: '#34D399',
+    color: '#075B25',
   },
 });

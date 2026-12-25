@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
   sumLabel: { fontFamily: Fonts.sans, fontSize: 11, color: Burgundy.creamMuted },
   sumVal: { fontFamily: Fonts.sansBold, fontSize: 14, color: Burgundy.cream },
   sumValGold: { fontFamily: Fonts.serif, fontSize: 16, color: Burgundy.goldLight },
-  addressBox: { borderTopWidth: 1, borderTopColor: 'rgba(255, 224, 190, 0.15)', paddingTop: 10, gap: 2 },
+  addressBox: { borderTopWidth: 1, borderTopColor: 'rgba(191, 227, 178, 0.15)', paddingTop: 10, gap: 2 },
   addressText: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamSoft },
   reqRef: { fontFamily: Fonts.sansMedium, fontSize: 11, color: Burgundy.goldLight, marginTop: 4 },
   sectionHeader: { fontFamily: Fonts.serif, fontSize: 20, color: Burgundy.cream, marginBottom: 12, marginTop: 4 },
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 224, 190, 0.15)',
+    borderTopColor: 'rgba(191, 227, 178, 0.15)',
     paddingTop: 10,
     marginTop: 4,
   },

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -40,7 +40,7 @@ export function RoleCarouselCard({
         isActive && Platform.OS === 'web'
           ? ({
               boxShadow:
-                '0 0 22px rgba(74, 222, 128, 0.56), 0 0 8px rgba(187, 247, 208, 0.55), 0 18px 32px rgba(0, 0, 0, 0.52)',
+                '0 0 22px rgba(8, 123, 46, 0.56), 0 0 8px rgba(221, 245, 208, 0.55), 0 18px 32px rgba(0, 0, 0, 0.52)',
             } as any)
           : undefined,
         !isActive && Platform.OS === 'web'
@@ -51,7 +51,7 @@ export function RoleCarouselCard({
       ]}
     >
       <LinearGradient
-        colors={['#FFF9EE', '#FBECCF', '#F4DCBA']}
+        colors={['#F1FBEA', '#DDF5D0', '#DDF5D0']}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
         style={styles.cardClip}
@@ -73,20 +73,20 @@ export function RoleCarouselCard({
               end={{ x: 1, y: 1 }}
               style={styles.photoFallback}
             >
-              <Ionicons name={slide.iconName} size={46} color="rgba(255, 243, 223, 0.72)" />
+              <Ionicons name={slide.iconName} size={46} color="rgba(221, 245, 208, 0.72)" />
             </LinearGradient>
           )}
 
           {/* Subtle golden top sheen */}
           <LinearGradient
-            colors={['rgba(38, 13, 9, 0.16)', 'rgba(38, 13, 9, 0)']}
+            colors={['rgba(8, 123, 46, 0.16)', 'rgba(38, 13, 9, 0)']}
             style={styles.photoTopShade}
             pointerEvents="none"
           />
 
           {/* Soft cream blend transition into parchment body */}
           <LinearGradient
-            colors={['rgba(255, 249, 238, 0)', 'rgba(255, 249, 238, 0.88)', '#FFF9EE']}
+            colors={['rgba(255, 249, 238, 0)', 'rgba(248, 249, 250, 0.88)', '#F1FBEA']}
             locations={[0, 0.72, 1]}
             style={styles.photoBottomBlend}
             pointerEvents="none"
@@ -263,8 +263,8 @@ const styles = StyleSheet.create({
   },
   activeOuterFrame: {
     borderWidth: 2,
-    borderColor: '#4ADE80',
-    shadowColor: '#4ADE80',
+    borderColor: '#087B2E',
+    shadowColor: '#087B2E',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 16,
@@ -272,8 +272,8 @@ const styles = StyleSheet.create({
   },
   sideOuterFrame: {
     borderWidth: 1.2,
-    borderColor: 'rgba(134, 239, 172, 0.5)',
-    shadowColor: '#111827',
+    borderColor: 'rgba(191, 227, 178, 0.5)',
+    shadowColor: '#173B22',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.14,
     shadowRadius: 12,
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
   photoWrap: {
     width: '100%',
     position: 'relative',
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F1FBEA',
   },
   photo: {
     width: '100%',
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2.5,
     borderColor: '#FFFFFF',
-    shadowColor: '#0F172A',
+    shadowColor: '#087B2E',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.16,
     shadowRadius: 6,
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.serif,
     fontSize: 19,
     lineHeight: 21,
-    color: '#1F2937',
+    color: '#173B22',
     letterSpacing: -0.2,
   },
   roleTitleCompact: {
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 11.2,
     lineHeight: 15,
-    color: '#4B5563',
+    color: '#4F6A57',
     marginBottom: 6,
   },
   descriptionCompact: {
@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansMedium,
     fontSize: 11.2,
     lineHeight: 14.8,
-    color: '#1F2937',
+    color: '#173B22',
   },
   featureTextCompact: {
     fontSize: 10.2,
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    shadowColor: '#0F172A',
+    shadowColor: '#087B2E',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.16,
     shadowRadius: 6,

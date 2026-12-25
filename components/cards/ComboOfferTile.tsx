@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { Image } from 'expo-image';
 import { BrandPalette, Fonts, Shadows, WebGlassStyle } from '@/constants/theme';
 import { getProductImageSource, IMAGES } from '@/data/mock/images';
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     backgroundColor: BrandPalette.purpleSoft,
     borderWidth: 1,
     borderColor: BrandPalette.purpleBorder,
-    color: BrandPalette.purpleDark,
+    color: BrandPalette.emeraldDeep,
     fontFamily: Fonts.sansBold,
     fontSize: 9,
   },
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     textDecorationLine: 'line-through',
   },
-  price: { color: BrandPalette.purpleDark, fontFamily: Fonts.sansBold, fontSize: 16 },
+  price: { color: BrandPalette.emeraldDeep, fontFamily: Fonts.sansBold, fontSize: 16 },
   addButton: {
     paddingHorizontal: 14,
     paddingVertical: 8,

@@ -6,7 +6,7 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -20,10 +20,6 @@ import { Button } from '@/components/common/Button';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { EmptyState } from '@/components/common/EmptyState';
 import { SectionTitle } from '@/components/common/SectionTitle';
-import {
-  NewWorkflowStepFooter,
-  NewWorkflowStepTopBanner,
-} from '@/components/manufacturer/newWorkflowStepChrome';
 import { newSupplierHubService } from '@/services/newSupplierHubService';
 import {
   computeStockLeft,
@@ -137,9 +133,8 @@ export default function NewManufacturerSupplierHubScreen() {
 
   return (
     <BurgundyCanvas style={styles.root}>
-      <TopBar title="1. Supplier Request" showBack />
+      <TopBar title="1. Procurement & Supplier Requests" showBack />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <NewWorkflowStepTopBanner stepNumber={1} />
         <View style={[styles.heroCard, WebGlassStyle.elevated(24)]}>
           <FrostedBackdrop intensity={30} variant="elevated" highlightOpacity={0.26} />
           <Text style={styles.heroKicker}>VERIFIED SUPPLIER & FPO RAW MATERIALS</Text>
@@ -428,7 +423,6 @@ export default function NewManufacturerSupplierHubScreen() {
             })}
           </View>
         )}
-        <NewWorkflowStepFooter stepNumber={1} continueLabel="Next: Material Receiving" />
       </ScrollView>
     </BurgundyCanvas>
   );
@@ -478,7 +472,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: Burgundy.redText,
-    backgroundColor: 'rgba(140, 20, 20, 0.35)',
+    backgroundColor: 'rgba(8, 123, 46, 0.35)',
   },
   errorText: { flex: 1, fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.cream },
   filterCard: {
@@ -570,7 +564,7 @@ const styles = StyleSheet.create({
   },
   stockLeftNoticeSoldOut: {
     borderColor: Burgundy.redText,
-    backgroundColor: 'rgba(140, 20, 20, 0.28)',
+    backgroundColor: 'rgba(8, 123, 46, 0.28)',
   },
   stockLeftNoticeText: {
     flex: 1,

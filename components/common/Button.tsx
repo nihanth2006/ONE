@@ -6,7 +6,7 @@ import {
   StyleSheet,
   Text,
   ViewStyle,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   BrandPalette,
@@ -56,6 +56,7 @@ export function Button({
   const isChilli = variant === 'chilli';
 
   const hasDarkLabel = isSecondary || isGhost || isTurmeric;
+  const hasOrangeLabel = isSecondary;
   const isSolidColor = isPrimary || isChilli;
 
   return (
@@ -63,7 +64,10 @@ export function Button({
       onPress={onPress}
       disabled={disabled || loading}
       testID={testID}
-      style={({ pressed }) => [
+      style={(state) => {
+        const pressed = state.pressed;
+        const hovered = Boolean((state as any).hovered);
+        return [
         styles.base,
         compact && styles.compact,
         isPrimary && styles.primary,
@@ -76,9 +80,11 @@ export function Button({
         (isSecondary || isGhost || isTurmeric) && UltraGlass.buttonSecondary(),
         fullWidth && styles.fullWidth,
         (disabled || loading) && styles.disabled,
+        hovered && !(disabled || loading) && styles.hovered,
         pressed && styles.pressed,
         style,
-      ]}
+      ];
+      }}
     >
       {isPrimary && (
         <LinearGradient
@@ -93,27 +99,18 @@ export function Button({
       {isChilli && (
         <LinearGradient
           pointerEvents="none"
-          colors={[BrandPalette.purple, BrandPalette.purpleDark]}
+          colors={GLASS_GRADIENTS.primaryButton}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
         />
       )}
 
-      {isDanger && (
-        <LinearGradient
-          pointerEvents="none"
-          colors={['#DC2626', '#B91C1C']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-      )}
 
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={hasDarkLabel ? BrandPalette.darkText : '#FFFFFF'}
+          color={hasOrangeLabel ? '#075B25' : hasDarkLabel ? BrandPalette.darkText : '#FFFFFF'}
         />
       ) : (
         <>
@@ -124,7 +121,7 @@ export function Button({
               style={[
                 styles.label,
                 compact && styles.labelCompact,
-                hasDarkLabel ? styles.labelDark : styles.labelLight,
+                hasOrangeLabel ? styles.labelOrange : hasDarkLabel ? styles.labelDark : styles.labelLight,
               ]}
             >
               {title}
@@ -145,7 +142,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     paddingHorizontal: 18,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -166,23 +163,23 @@ const styles = StyleSheet.create({
   },
   secondary: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#D1D5DB',
+    borderColor: '#087B2E',
   },
   ghost: {
-    backgroundColor: '#F9FAFB',
-    borderColor: '#E5E7EB',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#D5EBCB',
   },
   danger: {
-    backgroundColor: BrandPalette.danger,
-    borderColor: '#B91C1C',
+    backgroundColor: '#173B22',
+    borderColor: '#173B22',
   },
   turmeric: {
-    backgroundColor: BrandPalette.amberBg,
-    borderColor: BrandPalette.amberBorder,
+    backgroundColor: '#F1FBEA',
+    borderColor: '#BFE3B2',
   },
   chilli: {
-    backgroundColor: BrandPalette.purple,
-    borderColor: BrandPalette.purpleDark,
+    backgroundColor: '#087B2E',
+    borderColor: '#075B25',
   },
   fullWidth: {
     width: '100%',
@@ -190,13 +187,16 @@ const styles = StyleSheet.create({
   disabled: {
     opacity: 0.52,
   },
+  hovered: {
+    transform: [{ translateY: -1 }],
+  },
   pressed: {
-    opacity: 0.9,
+    opacity: 0.92,
     transform: [{ scale: 0.98 }],
   },
   label: {
     fontFamily: Fonts.sansBold,
-    fontSize: 13,
+    fontSize: 14,
     color: '#FFFFFF',
   },
   labelCompact: {
@@ -207,5 +207,8 @@ const styles = StyleSheet.create({
   },
   labelDark: {
     color: BrandPalette.darkText,
+  },
+  labelOrange: {
+    color: '#075B25',
   },
 });

@@ -39,14 +39,10 @@ test('every function the frontend invokes exists in supabase/functions or is a d
   }
 });
 
-test('every function authenticates the caller or verifies a signature (webhook)', () => {
+test('every function authenticates the caller (no webhooks)', () => {
   for (const fn of functions) {
     const src = read(join(fnDir, fn, 'index.ts'));
-    if (fn === 'new-razorpay-webhook') {
-      assert.match(src, /x-razorpay-signature/i, `${fn} must verify the Razorpay signature`);
-      assert.match(src, /RAZORPAY_WEBHOOK_SECRET/);
-      continue;
-    }
+    assert.doesNotMatch(fn, /webhook/i, `${fn}: webhooks are not allowed`);
     assert.ok(/requireUser\(|authenticateRequestUser\(|requireSuperAdmin\(|auth\.getUser\(/.test(src), `${fn} must verify the caller JWT`);
   }
 });
@@ -80,8 +76,6 @@ test('payments become PAID only through verified provider evidence', () => {
   assert.match(b2b, /verifyCheckoutSignature/);
   assert.match(b2b, /payment\.status !== 'captured'/);
   assert.match(b2b, /Number\(payment\?\.amount\) !== Number\(row\.amount_paise\)/);
-  const hook = read(join(fnDir, 'new-razorpay-webhook', 'index.ts'));
-  assert.match(hook, /captured/);
   for (const fn of functions) {
     const src = read(join(fnDir, fn, 'index.ts'));
     assert.doesNotMatch(src, /payment_status:\s*['"]PAID['"]/, `${fn} must not write PAID directly`);

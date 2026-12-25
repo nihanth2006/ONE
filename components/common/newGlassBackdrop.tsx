@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from '@/theme/newThemedReactNative';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ZoneGradients } from '@/constants/newTheme';
 

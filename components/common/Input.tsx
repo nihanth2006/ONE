@@ -7,7 +7,7 @@ import {
   TextInputProps,
   View,
   ViewStyle,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import {
   BrandPalette,
   Fonts,
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   fieldBox: {
     minHeight: 46,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: '#D5EBCB',
     borderRadius: Radii.md,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 13,
@@ -99,17 +99,22 @@ const styles = StyleSheet.create({
     gap: 8,
     overflow: 'hidden',
     position: 'relative',
+    ...(typeof document !== 'undefined'
+      ? ({ transition: 'border-color 160ms ease, box-shadow 180ms ease' } as any)
+      : null),
   },
   multilineBox: {
     alignItems: 'flex-start',
     paddingVertical: 10,
   },
   fieldFocused: {
-    borderColor: BrandPalette.emerald,
+    borderColor: '#087B2E',
     backgroundColor: '#FFFFFF',
+    ...(typeof document !== 'undefined' ? ({ boxShadow: '0 0 0 3px rgba(8, 123, 46, 0.20)' } as any) : null),
   },
   fieldError: {
-    borderColor: BrandPalette.danger,
+    borderColor: '#173B22',
+    borderWidth: 1.5,
   },
   input: {
     flex: 1,

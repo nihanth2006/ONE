@@ -1,5 +1,5 @@
 // PicklePro · Razorpay (Test Mode) server-side helpers. Secrets come ONLY from Edge Function secrets:
-//   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET
+//   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET (no webhooks: payments are confirmed by signed checkout verification + provider polling)
 // The key secret is never returned to clients; only the public key id is.
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { HttpError } from './newEdgeCommon.ts';
@@ -42,11 +42,6 @@ export async function verifyCheckoutSignature(orderId: string, paymentId: string
   return timingSafeEqual(await hmacHex(keySecret, `${orderId}|${paymentId}`), signature.toLowerCase());
 }
 
-/** Webhook signature: HMAC_SHA256(raw_body, webhook_secret). */
-export async function verifyWebhookSignature(rawBody: string, signature: string, webhookSecret: string) {
-  if (!signature || !webhookSecret) return false;
-  return timingSafeEqual(await hmacHex(webhookSecret, rawBody), signature.toLowerCase());
-}
 
 export async function razorpayFetch<T = any>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const { keyId, keySecret } = requireRazorpay();
@@ -72,8 +67,8 @@ export async function razorpayFetch<T = any>(path: string, init: { method?: stri
  * Processes a refund row that the database created (new_request_refund). Idempotent:
  *  - claims the row atomically (new_claim_refund), so two workers never refund twice;
  *  - before creating, looks for an existing provider refund carrying notes.refund_id = our id;
- *  - records PROCESSED only with the provider's refund id (status 'processed'); otherwise leaves it PROCESSING
- *    for the webhook (refund.processed) to finalise. Never claims success without provider confirmation.
+ *  - records PROCESSED only with the provider's refund id (status 'processed'); otherwise leaves it PROCESSING;
+ *    a later retry (new_claim_refund re-claims a PROCESSING refund after 10 minutes) re-reads the provider refund and finalises it. Never claims success without provider confirmation.
  */
 export async function processRefund(admin: SupabaseClient, refundId: string): Promise<{ status: string; razorpayRefundId?: string; error?: string }> {
   if (!razorpayConfig()) return { status: 'PENDING', error: 'RAZORPAY_NOT_CONFIGURED' };
@@ -119,7 +114,7 @@ export async function processRefund(admin: SupabaseClient, refundId: string): Pr
 
 /** Processes every refund still PENDING for an order (e.g. right after a cancel/reject/return approval). */
 export async function processPendingRefundsForOrder(admin: SupabaseClient, orderId: string) {
-  const { data } = await admin.from('new_refunds').select('id').eq('order_id', orderId).eq('status', 'PENDING');
+  const { data } = await admin.from('new_refunds').select('id').eq('order_id', orderId).in('status', ['PENDING', 'PROCESSING']);
   const results = [];
   for (const row of data ?? []) {
     results.push({ id: row.id, ...(await processRefund(admin, row.id)) });

@@ -2,8 +2,7 @@ name: Deploy Supabase Edge Functions (PicklePro)
 
 # Deploys ONLY Edge Functions that exist in supabase/functions. Manual trigger only: nothing deploys automatically.
 # Domain functions are the default. Payment/Razorpay functions are excluded unless include_payment_functions = true
-# (payment work is deferred). JWT verification is preserved exactly as on the live project: ON for every function except
-# new-razorpay-webhook (Razorpay cannot send a Supabase JWT; it authenticates by HMAC signature).
+# (payment work is deferred). JWT verification is ON for every function.
 
 on:
   workflow_dispatch:
@@ -44,7 +43,7 @@ jobs:
           PAYMENT=(create-payment-order verify-payment check-payment-status new-b2b-payments)
           for fn in "${DOMAIN[@]}"; do [ -f "supabase/functions/$fn/index.ts" ] || { echo "Missing function: $fn"; exit 1; }; done
           if [ "$INCLUDE_PAYMENT" = "true" ]; then
-            for fn in "${PAYMENT[@]}" new-razorpay-webhook; do [ -f "supabase/functions/$fn/index.ts" ] || { echo "Missing function: $fn"; exit 1; }; done
+            for fn in "${PAYMENT[@]}"; do [ -f "supabase/functions/$fn/index.ts" ] || { echo "Missing function: $fn"; exit 1; }; done
           fi
 
       - name: Deploy domain Edge Functions (JWT verification ON)
@@ -60,8 +59,6 @@ jobs:
           for fn in create-payment-order verify-payment check-payment-status new-b2b-payments; do
             supabase functions deploy "$fn" --project-ref "$SUPABASE_PROJECT_REF" --yes
           done
-          # The webhook is signature-authenticated and must NOT require a Supabase JWT (matches live verify_jwt=false).
-          supabase functions deploy new-razorpay-webhook --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
 
       - name: List deployed Edge Functions
         run: supabase functions list --project-ref "$SUPABASE_PROJECT_REF"

@@ -1,3 +1,4 @@
+import { pickPurchasableSize } from '@/services/newSizeStockRules';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Platform,
@@ -6,7 +7,7 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -26,17 +27,17 @@ import { TopBar } from '@/components/common/TopBar';
 import { SearchBar } from '@/components/common/SearchBar';
 
 const EXPLORE_PALETTE = {
-  emerald: '#0E6626',
-  emeraldDark: '#0A4B1C',
+  emerald: '#087B2E',
+  emeraldDark: '#087B2E',
   blue: BrandPalette.blue,
   darkText: BrandPalette.darkText,
   textMuted: BrandPalette.textMuted,
-  lightMint: '#ECFDF5',
-  mintBorder: '#D4AF37',
+  lightMint: '#F1FBEA',
+  mintBorder: '#087B2E',
   cream: '#FFFFFF',
   white: '#FFFFFF',
-  headerGradient: ['#0E6626', '#0E6626'] as const,
-  goldBorder: '#D4AF37',
+  headerGradient: ['#FFFFFF', '#F1FBEA'] as const,
+  goldBorder: '#087B2E',
 } as const;
 import { HangingRopeCarousel } from '@/components/explore/HangingRopeCarousel';
 import {
@@ -55,7 +56,6 @@ import { newOutOfStockService } from '@/services/newOutOfStockService';
 import { CustomerProduct } from '@/types';
 
 const PROGRESS_DOT_COUNT = 7;
-const EXPLORE_CAROUSEL_BG_URI = '/assets/aistudio/RED_IMAGE_a67616ac.jpg';
 
 export default function CustomerExploreScreen() {
   const params = useLocalSearchParams<{ category?: string; query?: string }>();
@@ -71,6 +71,7 @@ export default function CustomerExploreScreen() {
   const syncLiveProductAvailability = useAppStore((s) => s.syncLiveProductAvailability);
   const addStockAlertProductId = useAppStore((s) => s.addStockAlertProductId);
   const showToast = useAppStore((s) => s.showToast);
+  const addToCart = useAppStore((s) => s.addToCart);
 
   // Align live Supabase customer_products to the exact 56 canonical pickle varieties
   // while preserving real database IDs, prices, weight variants, descriptions, and FEFO stock.
@@ -257,9 +258,25 @@ export default function CustomerExploreScreen() {
     activeProduct &&
       (activeProduct.isAvailable === false || activeProduct.manualOutOfStock === true)
   );
+  // Sell the default size when it has jars; otherwise the smallest size that does (e.g. only 1 kg jars were pushed).
+  const activeSale = activeProduct ? pickPurchasableSize(activeProduct) : null;
+  const canPurchaseActive = Boolean(activeProduct && !isActiveOutOfStock && activeSale);
   const isActiveSubscribed = Boolean(
     activeProduct && stockAlertProductIds.includes(activeProduct.id)
   );
+
+  // Same cart action and size/price the product screen uses for the default size.
+  const handleAddActiveToCart = useCallback(() => {
+    if (!activeProduct || !canPurchaseActive || !activeSale) return;
+    addToCart(activeProduct, activeSale.label, activeSale.cartPrice, 1);
+    showToast(`${getDisplayName(activeProduct)} added to cart`);
+  }, [activeProduct, activeSale, canPurchaseActive, addToCart, showToast, getDisplayName]);
+
+  const handleBuyActiveNow = useCallback(() => {
+    if (!activeProduct || !canPurchaseActive || isNavigatingOut || !activeSale) return;
+    addToCart(activeProduct, activeSale.label, activeSale.cartPrice, 1);
+    router.push('/customer/checkout');
+  }, [activeProduct, activeSale, canPurchaseActive, isNavigatingOut, addToCart, router]);
 
   const handleNotifyActiveProduct = useCallback(async () => {
     if (!activeProduct) return;
@@ -394,12 +411,13 @@ export default function CustomerExploreScreen() {
         ) : (
           <>
             <View style={styles.carouselStageZone} testID="explore-carousel-stage">
-              <Image
-                source={{ uri: EXPLORE_CAROUSEL_BG_URI }}
+              {/* Stage backdrop: white-to-soft-orange glass (the legacy red curtain image is no longer used). */}
+              <LinearGradient
+                colors={['#F1FBEA', '#FFFFFF']}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
                 style={styles.carouselStageBgImage}
-                contentFit="cover"
                 pointerEvents="none"
-                accessibilityIgnoresInvertColors
               />
               <HangingRopeCarousel
                 products={orderedProducts}
@@ -433,7 +451,7 @@ export default function CustomerExploreScreen() {
                   </View>
 
                   <View style={styles.ratingRow}>
-                    <Ionicons name="star" size={13} color="#D97706" />
+                    <Ionicons name="star" size={13} color="#075B25" />
                     <Text style={styles.ratingText}>
                       {activeProduct.rating.toFixed(1)} (
                       {t('customer.product.reviewsCount', '{{count}} reviews', {
@@ -465,8 +483,43 @@ export default function CustomerExploreScreen() {
                   </Text>
                   <View style={styles.metaDot} />
                   <Text style={styles.metaPrice}>
-                    {formatINR(activeProduct.price)} · {activeProduct.weightLabel}
+                    {formatINR(activeSale?.price ?? activeProduct.price)} · {activeSale?.label ?? activeProduct.weightLabel}
                   </Text>
+                </View>
+
+                <View style={styles.purchaseRow}>
+                  <Pressable
+                    onPress={handleAddActiveToCart}
+                    disabled={!canPurchaseActive}
+                    testID="explore-add-to-cart-btn"
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: !canPurchaseActive }}
+                    accessibilityLabel={`${t('customer.product.addToCart', 'Add to Cart')} ${activeDisplayName}`}
+                    style={({ pressed }) => [
+                      styles.addCartBtn,
+                      !canPurchaseActive && styles.purchaseBtnDisabled,
+                      pressed && styles.btnPressed,
+                    ]}
+                  >
+                    <Ionicons name="cart-outline" size={16} color={EXPLORE_PALETTE.emerald} />
+                    <Text style={styles.addCartText}>{t('customer.product.addToCart', 'Add to Cart')}</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={handleBuyActiveNow}
+                    disabled={!canPurchaseActive}
+                    testID="explore-buy-now-btn"
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: !canPurchaseActive }}
+                    accessibilityLabel={`${t('customer.product.buyNow', 'Buy Now')} ${activeDisplayName}`}
+                    style={({ pressed }) => [
+                      styles.buyNowBtn,
+                      !canPurchaseActive && styles.purchaseBtnDisabled,
+                      pressed && styles.btnPressed,
+                    ]}
+                  >
+                    <Ionicons name="flash" size={15} color="#FFFFFF" />
+                    <Text style={styles.buyNowText}>{t('customer.product.buyNow', 'Buy Now')}</Text>
+                  </Pressable>
                 </View>
 
                 <View style={styles.ctaRow}>
@@ -576,16 +629,12 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   emeraldTopZone: {
-    backgroundColor: '#0E6626',
+    backgroundColor: '#FFFFFF',
     paddingBottom: 18,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
-    borderBottomWidth: 1.5,
-    borderBottomColor: '#D4AF37',
-    borderLeftWidth: 1,
-    borderLeftColor: '#D4AF37',
-    borderRightWidth: 1,
-    borderRightColor: '#D4AF37',
+    borderBottomWidth: 1,
+    borderBottomColor: '#BFE3B2',
   },
   headerBlock: {
     paddingHorizontal: 22,
@@ -597,7 +646,7 @@ const styles = StyleSheet.create({
     fontSize: 25,
     lineHeight: 30,
     textAlign: 'center',
-    color: '#FFFFFF',
+    color: '#173B22',
     letterSpacing: 0.2,
   },
   searchWrap: {
@@ -613,29 +662,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.35)',
+    borderColor: '#D5EBCB',
   },
   matchChipActive: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#FFFFFF',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#087B2E',
   },
   matchChipText: {
     fontFamily: Fonts.sansMedium,
     fontSize: 11,
-    color: '#FFFFFF',
+    color: '#173B22',
     maxWidth: 140,
   },
   matchChipTextActive: {
     fontFamily: Fonts.sansBold,
-    color: EXPLORE_PALETTE.emeraldDark,
+    color: '#075B25',
   },
   swipeSubtitle: {
     fontFamily: Fonts.sans,
     fontSize: 12,
     lineHeight: 17,
-    color: 'rgba(255, 255, 255, 0.88)',
+    color: '#4F6A57',
     textAlign: 'center',
     paddingHorizontal: 28,
     marginTop: 2,
@@ -644,9 +693,9 @@ const styles = StyleSheet.create({
     marginHorizontal: 14,
     marginTop: 12,
     borderRadius: 24,
-    backgroundColor: '#450A0A',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(185, 28, 28, 0.55)',
+    borderColor: '#BFE3B2',
     paddingVertical: 8,
     overflow: 'hidden',
     position: 'relative',
@@ -667,7 +716,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: 'rgba(255, 255, 255, 0.92)',
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.92)',
+    borderColor: 'rgba(234, 234, 234, 0.92)',
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 18,
@@ -685,14 +734,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 4,
     borderRadius: Radii.pill,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#BFE3B2',
   },
   positionText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: EXPLORE_PALETTE.emeraldDark,
+    color: '#075B25',
     letterSpacing: 0.3,
   },
   ratingRow: {
@@ -724,13 +773,13 @@ const styles = StyleSheet.create({
   metaText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: EXPLORE_PALETTE.emerald,
+    color: '#075B25',
   },
   metaDot: {
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#D5EBCB',
   },
   metaPrice: {
     fontFamily: Fonts.sansBold,
@@ -745,15 +794,58 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 4,
     borderRadius: Radii.pill,
-    backgroundColor: '#DC2626',
+    backgroundColor: '#087B2E',
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: '#BFE3B2',
   },
   outOfStockPillText: {
     fontFamily: Fonts.sansBold,
     fontSize: 10.5,
     letterSpacing: 0.7,
     color: '#FFFFFF',
+  },
+  purchaseRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 10,
+    width: '100%',
+  },
+  addCartBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: Radii.pill,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#087B2E',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  addCartText: {
+    fontFamily: Fonts.sansBold,
+    fontSize: 13,
+    color: '#087B2E',
+  },
+  buyNowBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: Radii.pill,
+    backgroundColor: '#087B2E',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    ...Shadows.card,
+  },
+  buyNowText: {
+    fontFamily: Fonts.sansBold,
+    fontSize: 13,
+    color: '#FFFFFF',
+  },
+  purchaseBtnDisabled: {
+    opacity: 0.45,
   },
   ctaRow: {
     flexDirection: 'row',
@@ -766,9 +858,9 @@ const styles = StyleSheet.create({
   notifyMeBtn: {
     height: 44,
     borderRadius: Radii.pill,
-    backgroundColor: '#DC2626',
+    backgroundColor: '#087B2E',
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: '#BFE3B2',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -776,8 +868,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
   },
   notifyMeBtnSubscribed: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#A7F3D0',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#BFE3B2',
   },
   notifyMeText: {
     fontFamily: Fonts.sansBold,
@@ -786,7 +878,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   notifyMeTextSubscribed: {
-    color: EXPLORE_PALETTE.emeraldDark,
+    color: '#075B25',
   },
   viewDetailsBtn: {
     minWidth: 196,
@@ -810,9 +902,9 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#BFE3B2',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -844,7 +936,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#D5EBCB',
   },
   progressDotActive: {
     width: 18,
@@ -856,7 +948,7 @@ const styles = StyleSheet.create({
     marginTop: 22,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     backgroundColor: 'rgba(255, 255, 255, 0.94)',
     paddingVertical: 30,
     paddingHorizontal: 22,
@@ -868,9 +960,9 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#BFE3B2',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,

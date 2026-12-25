@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -196,9 +196,9 @@ const styles = StyleSheet.create({
     ...Shadows.card,
   },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  catText: { fontFamily: Fonts.sansBold, fontSize: 10, color: BrandPalette.blue, letterSpacing: 0.8 },
+  catText: { fontFamily: Fonts.sansBold, fontSize: 10, color: BrandPalette.emeraldDeep, letterSpacing: 0.8 },
   ingName: { fontFamily: Fonts.serif, fontSize: 22, color: BrandPalette.textDark },
-  qtyText: { fontFamily: Fonts.sansBold, fontSize: 15, color: BrandPalette.emeraldDark },
+  qtyText: { fontFamily: Fonts.sansBold, fontSize: 15, color: BrandPalette.emeraldDeep },
   divider: { height: 1, backgroundColor: BrandPalette.border, marginVertical: 6 },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 2 },
   metaLabel: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary },
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     ...Shadows.card,
   },
-  supplierTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.blue },
+  supplierTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.emeraldDeep },
   msgText: { fontFamily: Fonts.sans, fontSize: 13, color: BrandPalette.textDark, fontStyle: 'italic' },
-  offerText: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.emeraldDark },
+  offerText: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.emeraldDeep },
 });

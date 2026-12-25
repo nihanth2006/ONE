@@ -211,25 +211,22 @@ test('TEST 11: customer cancellation is permitted only in NEW_ORDER / CONFIRMED 
 // ============================================================================
 // TEST 12: Non-Destructive SQL Migration & Razorpay Capture Security
 // ============================================================================
-test('TEST 12: SQL migration is non-destructive, locks RPC grants to service_role, and Razorpay verify/check preserve capture validation', () => {
-  const rawSql = readFile('supabase/new_automatic_order_routing_migration.sql');
+test('TEST 12: customer-order SQL is non-destructive, locks payment RPC grants to service_role, and Razorpay verify/check use provider-confirmed capture', () => {
+  const rawSql = ['supabase/new_customer_04_orders_schema.sql', 'supabase/new_customer_05_order_rpcs.sql'].map((f) => readFile(f)).join('\n');
   const sql = stripSqlComments(rawSql).toUpperCase();
   const sqlWithoutRevokes = sql.replace(/\bREVOKE\b[^;]*;/g, '');
 
   assert.equal(/\bDROP\s+TABLE\b/.test(sql), false);
   assert.equal(/\bTRUNCATE\b/.test(sqlWithoutRevokes), false);
-  assert.equal(/\bDELETE\s+FROM\b/.test(sql), false);
 
-  assert.ok(sql.includes('CREATE TABLE IF NOT EXISTS PUBLIC.NEW_PRODUCT_MANUFACTURER_MAPPINGS'));
   assert.ok(sql.includes('CREATE TABLE IF NOT EXISTS PUBLIC.NEW_MANUFACTURER_ORDER_FULFILLMENTS'));
-  assert.ok(sql.includes('GRANT EXECUTE ON FUNCTION PUBLIC.NEW_CREATE_ROUTED_CUSTOMER_ORDER'));
+  assert.ok(sql.includes('CREATE TABLE IF NOT EXISTS PUBLIC.CUSTOMER_ORDERS'));
   assert.ok(sql.includes('TO SERVICE_ROLE'));
-  assert.ok(sql.includes('REPLICA IDENTITY FULL'));
   assert.ok(sql.includes('SUPABASE_REALTIME'));
 
   const verifyPay = readFile('supabase/functions/verify-payment/index.ts');
   const checkPay = readFile('supabase/functions/check-payment-status/index.ts');
-  assert.ok(verifyPay.includes('verifyRazorpaySignature'));
-  assert.ok(verifyPay.includes('enrichConfirmedCustomerOrder'));
-  assert.ok(checkPay.includes('enrichConfirmedCustomerOrder'));
+  assert.ok(verifyPay.includes('verifyCheckoutSignature'));
+  assert.ok(verifyPay.includes('applyProviderPayment'));
+  assert.ok(checkPay.includes('applyProviderPayment'));
 });

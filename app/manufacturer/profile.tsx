@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -156,7 +156,7 @@ export default function ManufacturerProfileScreen() {
           accessibilityLabel="Sign Out"
           testID="manufacturer-profile-sign-out-btn"
         >
-          <Ionicons name="log-out-outline" size={17} color="#DC2626" />
+          <Ionicons name="log-out-outline" size={17} color="#075B25" />
           <Text style={styles.signOutText}>
             {t('manufacturer.profile.signOut', 'Sign Out')}
           </Text>
@@ -187,9 +187,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginTop: 14,
     borderRadius: 24,
-    backgroundColor: 'rgba(255, 253, 247, 0.92)',
+    backgroundColor: 'rgba(248, 249, 250, 0.92)',
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.92)',
+    borderColor: 'rgba(234, 234, 234, 0.92)',
     overflow: 'hidden',
     position: 'relative',
   },
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: BrandPalette.emerald,
     borderWidth: 1.5,
-    borderColor: '#A7F3D0',
+    borderColor: '#BFE3B2',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
@@ -211,9 +211,9 @@ const styles = StyleSheet.create({
     position: 'relative',
     overflow: 'hidden',
     marginTop: 12,
-    backgroundColor: 'rgba(255, 253, 247, 0.92)',
+    backgroundColor: 'rgba(248, 249, 250, 0.92)',
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.92)',
+    borderColor: 'rgba(234, 234, 234, 0.92)',
     borderRadius: 22,
     padding: 15,
     gap: 8,
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 6,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#D5EBCB',
   },
   rowLast: { borderBottomWidth: 0, paddingBottom: 0 },
   lbl: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textMuted },
@@ -241,8 +241,8 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: 'rgba(220, 38, 38, 0.35)',
-    backgroundColor: '#FEF2F2',
+    borderColor: 'rgba(8, 123, 46, 0.35)',
+    backgroundColor: '#F1FBEA',
     ...WebGlassStyle.capsule(Radii.pill),
   },
   signOutPressed: {
@@ -251,6 +251,6 @@ const styles = StyleSheet.create({
   signOutText: {
     fontFamily: Fonts.sansBold,
     fontSize: 13.5,
-    color: '#DC2626',
+    color: '#075B25',
   },
 });

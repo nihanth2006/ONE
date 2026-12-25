@@ -759,6 +759,8 @@ export interface JarTransformLayout {
   swingDeg: number;
   isCenter: boolean;
   depthFactor: number;
+  /** Eased 0..1 focus amount that was applied (1 = fully focused). */
+  focus: number;
 }
 
 /**
@@ -772,6 +774,8 @@ export function computeJarLayout(params: {
   ambientSwingDeg: number;
   velocitySwingDeg: number;
   isFocusedZoom: boolean;
+  /** Optional eased 0..1 focus amount (smooth 3D focus animation). Defaults to 1 / 0 from isFocusedZoom. */
+  focusAmount?: number;
 }): JarTransformLayout {
   const {
     delta,
@@ -782,6 +786,7 @@ export function computeJarLayout(params: {
     velocitySwingDeg,
     isFocusedZoom,
   } = params;
+  const focus = Math.max(0, Math.min(1, params.focusAmount ?? (isFocusedZoom ? 1 : 0)));
 
   const absDelta = Math.abs(delta);
   const halfWidth = stageWidth / 2;
@@ -798,10 +803,12 @@ export function computeJarLayout(params: {
   // Smooth depth falloff: 1.0 at center -> ~0.77 at +/-1 -> ~0.58 at +/-2 -> ~0.43 at +/-3
   const baseScale = Math.max(0.42, 1 - absDelta * 0.21 + absDelta * absDelta * 0.016);
   const isCenter = absDelta < 0.42;
-  const zoomMultiplier = isCenter && isFocusedZoom ? 1.13 : 1;
+  // Focus: the selected jar comes forward (scales up); every other jar recedes into the background.
+  const zoomMultiplier = isCenter ? 1 + 0.13 * focus : 1 - 0.07 * focus;
   const scale = baseScale * zoomMultiplier;
 
-  const opacity = Math.max(0.18, Math.min(1, 1.04 - absDelta * 0.24));
+  const baseOpacity = Math.max(0.18, Math.min(1, 1.04 - absDelta * 0.24));
+  const opacity = isCenter ? baseOpacity : baseOpacity * (1 - 0.3 * focus);
   const rotateYDeg = Math.max(-44, Math.min(44, -delta * 15));
 
   // Natural gravity pendulum tilt + outward rope curve lean
@@ -820,5 +827,6 @@ export function computeJarLayout(params: {
     swingDeg,
     isCenter,
     depthFactor,
+    focus,
   };
 }

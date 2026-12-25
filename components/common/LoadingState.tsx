@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from '@/theme/newThemedReactNative';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,

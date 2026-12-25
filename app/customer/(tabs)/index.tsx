@@ -1,7 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -9,7 +7,9 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
+import { NewLocationChip, NewLocationSheet, useDeliveryLocationLabel } from '@/components/brand/newLocationSelector';
+import { useNewLocationStore } from '@/store/newLocationStore';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -29,7 +29,6 @@ import {
 } from '@/components/common/newCustomerThemeCanvas';
 import { TopBar } from '@/components/common/TopBar';
 import { NewUserProfileAvatar } from '@/components/common/newUserProfileAvatar';
-import { Button } from '@/components/common/Button';
 import { SectionTitle } from '@/components/common/SectionTitle';
 import { ProductTile } from '@/components/cards/ProductTile';
 import { ComboOfferTile } from '@/components/cards/ComboOfferTile';
@@ -51,50 +50,50 @@ const CATEGORIES: {
     icon: 'grid-outline',
     label: 'All Pickles',
     filterKey: 'All',
-    accentBg: '#ECFDF5',
-    accentColor: '#059669',
+    accentBg: '#F1FBEA',
+    accentColor: '#087B2E',
   },
   {
     icon: 'leaf-outline',
     label: 'Mango',
     filterKey: 'Mango',
-    accentBg: '#FEF3C7',
-    accentColor: '#D97706',
+    accentBg: '#DDF5D0',
+    accentColor: '#087B2E',
   },
   {
     icon: 'flame-outline',
     label: 'Chilli',
     filterKey: 'Chilli',
-    accentBg: '#FEE2E2',
-    accentColor: '#DC2626',
+    accentBg: '#F1FBEA',
+    accentColor: '#087B2E',
   },
   {
     icon: 'sunny-outline',
     label: 'Lemon',
     filterKey: 'Lemon',
-    accentBg: '#FEF9C3',
-    accentColor: '#CA8A04',
+    accentBg: '#DDF5D0',
+    accentColor: '#087B2E',
   },
   {
     icon: 'sparkles-outline',
     label: 'Gongura',
     filterKey: 'Gongura',
-    accentBg: '#ECFDF5',
-    accentColor: '#059669',
+    accentBg: '#F1FBEA',
+    accentColor: '#087B2E',
   },
   {
     icon: 'restaurant-outline',
     label: 'Non-Veg',
     filterKey: 'Non-Veg',
-    accentBg: '#FFEDD5',
-    accentColor: '#EA580C',
+    accentBg: '#DDF5D0',
+    accentColor: '#087B2E',
   },
   {
     icon: 'star-outline',
     label: 'Special',
     filterKey: 'Special',
-    accentBg: '#F5F3FF',
-    accentColor: '#7C3AED',
+    accentBg: '#F1FBEA',
+    accentColor: '#087B2E',
   },
 ];
 
@@ -110,23 +109,37 @@ export default function CustomerHomeScreen() {
   );
   const featuredProducts = useMemo(() => products.slice(0, 6), [products]);
   const customerUser = useAppStore((s) => s.customerUser);
-  const selectedAddress = useAppStore((s) => s.selectedAddress);
-  const setAddress = useAppStore((s) => s.setAddress);
-  const showToast = useAppStore((s) => s.showToast);
+  const initLocation = useNewLocationStore((s) => s.init);
+  const markPromptSeen = useNewLocationStore((s) => s.markPromptSeen);
+  const deliveryLoc = useDeliveryLocationLabel();
 
   useRootBackProtection('Customer');
 
   const [homeQuery, setHomeQuery] = useState('');
-  const [addrModal, setAddrModal] = useState(false);
-  const [addrDraft, setAddrDraft] = useState(selectedAddress);
+  const [locationSheet, setLocationSheet] = useState(false);
+
+  // After login: check location permission (no prompt). If it was never asked, show the premium permission screen once
+  // per launch; if already granted, silently refresh a real GPS fix.
+  useEffect(() => {
+    if (!customerUser?.id) return;
+    let alive = true;
+    (async () => {
+      const status = await initLocation();
+      if (!alive) return;
+      const st = useNewLocationStore.getState();
+      if ((status === 'undetermined' || status === 'unknown') && !st.permissionPromptSeen) {
+        markPromptSeen();
+        router.push('/customer/newLocationPermission' as any);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customerUser?.id]);
 
   const t = TRANSLATIONS[language];
   const firstName = customerUser?.fullName.trim().split(/\s+/)[0] || 'there';
-
-  const openAddrModal = () => {
-    setAddrDraft(selectedAddress);
-    setAddrModal(true);
-  };
 
   const handleHomeSearchSubmit = () => {
     const trimmed = homeQuery.trim();
@@ -167,29 +180,19 @@ export default function CustomerHomeScreen() {
               />
             </Pressable>
             <View style={styles.greetingCopy}>
-              <Text style={styles.welcomeKicker} numberOfLines={1}>
-                MA INTI PACHALLU · FRESH
+              <Text style={styles.welcomeKicker} numberOfLines={2} testID="home-location-line">
+                {deliveryLoc.full ? deliveryLoc.full : 'MA INTI PACHALLU · FRESH'}
               </Text>
               <Text style={styles.greeting} numberOfLines={2}>
                 {t.greeting}, {firstName}
               </Text>
             </View>
-            <Pressable
-              onPress={openAddrModal}
-              style={({ pressed }) => [styles.locPill, pressed && styles.pressed]}
-              accessibilityLabel="Change delivery address"
-            >
-              <Ionicons name="location" size={13} color="#FFFFFF" />
-              <Text style={styles.locText} numberOfLines={1}>
-                {selectedAddress.split(',')[1]?.trim() || selectedAddress}
-              </Text>
-              <Ionicons name="chevron-down" size={12} color="#FFFFFF" />
-            </Pressable>
+            <NewLocationChip onPress={() => setLocationSheet(true)} />
           </View>
 
           {/* White Pill Search Bar inside Forest Green Header */}
           <View style={styles.searchBarShell}>
-            <Ionicons name="search-outline" size={18} color="#0E6626" />
+            <Ionicons name="search-outline" size={18} color="#173B22" />
             <TextInput
               value={homeQuery}
               onChangeText={setHomeQuery}
@@ -279,9 +282,9 @@ export default function CustomerHomeScreen() {
             <LinearGradient
               pointerEvents="none"
               colors={[
-                'rgba(17, 24, 39, 0.78)',
-                'rgba(6, 78, 59, 0.58)',
-                'rgba(6, 78, 59, 0.16)',
+                'rgba(7, 91, 37, 0.78)',
+                'rgba(8, 123, 46, 0.58)',
+                'rgba(8, 123, 46, 0.16)',
               ]}
               locations={[0, 0.56, 1]}
               start={{ x: 0, y: 0.5 }}
@@ -399,57 +402,7 @@ export default function CustomerHomeScreen() {
         </View>
       </ScrollView>
 
-      <Modal
-        visible={addrModal}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setAddrModal(false)}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={{ flex: 1 }}
-        >
-          <Pressable style={styles.modalBackdrop} onPress={() => setAddrModal(false)}>
-            <Pressable
-              style={[styles.modalSheet, WebGlassStyle.elevated()]}
-              onPress={(e) => e.stopPropagation()}
-            >
-              <Text style={styles.modalTitle}>
-                {tI18n('customer.home.deliveryAddress', 'Delivery address')}
-              </Text>
-              <TextInput
-                value={addrDraft}
-                onChangeText={setAddrDraft}
-                placeholder={tI18n(
-                  'customer.home.addressPlaceholder',
-                  'Enter full street address and PIN code'
-                )}
-                placeholderTextColor={BrandPalette.textMuted}
-                multiline
-                style={styles.modalInput}
-              />
-              <Button
-                title={tI18n('customer.home.saveAddress', 'Save address')}
-                fullWidth
-                onPress={() => {
-                  const trimmed = addrDraft.trim();
-                  if (trimmed.length < 6) {
-                    showToast(
-                      tI18n(
-                        'customer.home.invalidAddress',
-                        'Please enter a valid delivery address'
-                      )
-                    );
-                    return;
-                  }
-                  setAddress(trimmed);
-                  setAddrModal(false);
-                }}
-              />
-            </Pressable>
-          </Pressable>
-        </KeyboardAvoidingView>
-      </Modal>
+      <NewLocationSheet visible={locationSheet} onClose={() => setLocationSheet(false)} />
     </NewCustomerThemeCanvas>
   );
 }
@@ -459,20 +412,20 @@ const styles = StyleSheet.create({
     paddingBottom: 112,
     gap: 14,
   },
-  /* ZONE 1: FOREST GREEN #0E6626 CUSTOMER GREETING HEADER ATTACHED TO TOPBAR */
+  /* ZONE 1: FOREST GREEN #087B2E CUSTOMER GREETING HEADER ATTACHED TO TOPBAR */
   emeraldZone: {
-    backgroundColor: '#0E6626',
+    backgroundColor: '#087B2E',
     paddingHorizontal: 16,
     paddingTop: 10,
     paddingBottom: 18,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
     borderBottomWidth: 1.5,
-    borderBottomColor: '#D4AF37',
+    borderBottomColor: '#087B2E',
     borderLeftWidth: 1,
-    borderLeftColor: '#D4AF37',
+    borderLeftColor: '#087B2E',
     borderRightWidth: 1,
-    borderRightColor: '#D4AF37',
+    borderRightColor: '#087B2E',
     gap: 12,
     ...Shadows.card,
   },
@@ -491,13 +444,13 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9,
     letterSpacing: 0.9,
-    color: '#D4AF37',
+    color: '#075B25',
   },
   greeting: {
     fontFamily: Fonts.serif,
     fontSize: 18,
     lineHeight: 22,
-    color: '#FFFFFF',
+    color: '#173B22',
   },
   locPill: {
     flexDirection: 'row',
@@ -506,9 +459,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: '#0A4B1C',
+    backgroundColor: '#087B2E',
     borderWidth: 1,
-    borderColor: '#D4AF37',
+    borderColor: '#087B2E',
     maxWidth: 124,
     flexShrink: 0,
   },
@@ -528,7 +481,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderWidth: 1.5,
-    borderColor: '#D4AF37',
+    borderColor: '#087B2E',
     ...Shadows.soft,
   },
   searchInput: {
@@ -542,9 +495,9 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#0E6626',
+    backgroundColor: '#087B2E',
     borderWidth: 1,
-    borderColor: '#D4AF37',
+    borderColor: '#087B2E',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -553,7 +506,7 @@ const styles = StyleSheet.create({
   blueZone: {
     marginHorizontal: 14,
     borderRadius: 22,
-    backgroundColor: 'rgba(255, 253, 247, 0.90)',
+    backgroundColor: 'rgba(248, 249, 250, 0.90)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.95)',
     paddingHorizontal: 14,
@@ -570,7 +523,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9.5,
     letterSpacing: 0.9,
-    color: CustomerThemePalette.leafGreen,
+    color: BrandPalette.emeraldDeep,
   },
   zoneTitleLight: {
     fontFamily: Fonts.serif,
@@ -584,14 +537,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 5,
     borderRadius: Radii.pill,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#BFE3B2',
   },
   zoneLinkText: {
     fontFamily: Fonts.sansBold,
     fontSize: 11,
-    color: BrandPalette.emeraldDark,
+    color: BrandPalette.emeraldDeep,
   },
   catRow: {
     gap: 9,
@@ -604,7 +557,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.85)',
+    borderColor: 'rgba(234, 234, 234, 0.85)',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
@@ -627,7 +580,7 @@ const styles = StyleSheet.create({
     minHeight: 196,
     borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: '#111827',
+    backgroundColor: '#173B22',
     position: 'relative',
   },
   promoBg: {
@@ -652,13 +605,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: Radii.pill,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
   },
   promoTagText: {
     fontFamily: Fonts.sansBold,
     fontSize: 9,
     letterSpacing: 0.6,
-    color: BrandPalette.emeraldDark,
+    color: BrandPalette.emeraldDeep,
   },
   promoTitle: {
     fontFamily: Fonts.serif,
@@ -670,7 +623,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 11.5,
     lineHeight: 16,
-    color: 'rgba(255, 255, 255, 0.90)',
+    color: '#FFFFFF',
   },
   promoCtaRow: {
     flexDirection: 'row',
@@ -697,7 +650,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#FFFDF7',
+    backgroundColor: '#F1FBEA',
     borderRadius: Radii.pill,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -712,7 +665,7 @@ const styles = StyleSheet.create({
   featuredCrimsonZone: {
     marginHorizontal: 14,
     borderRadius: 22,
-    backgroundColor: 'rgba(255, 253, 247, 0.90)',
+    backgroundColor: 'rgba(248, 249, 250, 0.90)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.95)',
     paddingHorizontal: 14,
@@ -724,7 +677,7 @@ const styles = StyleSheet.create({
   purpleZone: {
     marginHorizontal: 14,
     borderRadius: 22,
-    backgroundColor: 'rgba(255, 253, 247, 0.90)',
+    backgroundColor: 'rgba(248, 249, 250, 0.90)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.95)',
     paddingHorizontal: 14,
@@ -752,7 +705,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: BrandPalette.warmCream,
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.85)',
+    borderColor: 'rgba(234, 234, 234, 0.85)',
     position: 'relative',
   },
   storyBannerImage: { width: '100%', height: '100%' },
@@ -763,7 +716,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    backgroundColor: 'rgba(17, 24, 39, 0.84)',
+    backgroundColor: 'rgba(7, 91, 37, 0.84)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -772,7 +725,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 9,
     letterSpacing: 1,
-    color: '#6EE7B7',
+    color: '#F1FBEA',
   },
   storyCaption: {
     fontFamily: Fonts.serif,
@@ -782,7 +735,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.88 },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.54)',
+    backgroundColor: 'rgba(7, 91, 37, 0.54)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -795,7 +748,7 @@ const styles = StyleSheet.create({
     padding: 22,
     gap: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     overflow: 'hidden',
     position: 'relative',
   },

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import Svg, { Line, Rect, Text as SvgText } from 'react-native-svg';
 import { BrandPalette, Fonts, Radii } from '@/constants/theme';
 import type {
@@ -36,7 +36,7 @@ export function NewHorizontalBarChart({
   subtitle,
   data,
   primaryColor = BrandPalette.forest,
-  secondaryColor = '#66C7A3',
+  secondaryColor = '#087B2E',
   primaryLabel = 'Primary',
   secondaryLabel = 'Secondary',
   showSecondary = false,
@@ -193,12 +193,12 @@ interface StockMovementChartProps {
 
 export function NewStockMovementChart({ movement }: StockMovementChartProps) {
   const items = [
-    { label: 'Opening', value: movement.openingStockKg, color: '#64748B' },
-    { label: 'Received', value: movement.receivedKg, color: BrandPalette.emerald },
-    { label: 'Reserved', value: movement.reservedKg, color: '#D97706' },
-    { label: 'Consumed', value: movement.consumedKg, color: '#EF4444' },
-    { label: 'Returns', value: movement.returnsKg, color: BrandPalette.blue },
-    { label: 'Adjustments', value: movement.adjustmentsKg, color: BrandPalette.purple },
+    { label: 'Opening', value: movement.openingStockKg, color: '#075B25' },
+    { label: 'Received', value: movement.receivedKg, color: BrandPalette.emeraldDeep },
+    { label: 'Reserved', value: movement.reservedKg, color: '#075B25' },
+    { label: 'Consumed', value: movement.consumedKg, color: '#075B25' },
+    { label: 'Returns', value: movement.returnsKg, color: BrandPalette.emeraldDeep },
+    { label: 'Adjustments', value: movement.adjustmentsKg, color: BrandPalette.emeraldDeep },
     { label: 'Closing', value: movement.closingStockKg, color: BrandPalette.darkText },
   ];
   const maxAbs = Math.max(1, ...items.map((i) => Math.abs(i.value)));
@@ -239,13 +239,13 @@ type TrendSeriesKey =
   | 'rejectedAndWastedKg';
 
 const TREND_SERIES: Array<{ key: TrendSeriesKey; label: string; color: string }> = [
-  { key: 'procurementKg', label: 'Procurement', color: '#60A5FA' },
-  { key: 'receivingKg', label: 'Receiving', color: '#34D399' },
-  { key: 'consumptionKg', label: 'Raw Consumed', color: '#F59E0B' },
-  { key: 'productionOutputKg', label: 'Pickle Output', color: '#F2B53A' },
-  { key: 'finishedReleaseKg', label: 'QA Released', color: '#C084FC' },
-  { key: 'salesKg', label: 'Sales', color: '#4ADE80' },
-  { key: 'rejectedAndWastedKg', label: 'Rejected/Waste', color: '#F87171' },
+  { key: 'procurementKg', label: 'Procurement', color: '#F1FBEA' },
+  { key: 'receivingKg', label: 'Receiving', color: '#075B25' },
+  { key: 'consumptionKg', label: 'Raw Consumed', color: '#075B25' },
+  { key: 'productionOutputKg', label: 'Pickle Output', color: '#075B25' },
+  { key: 'finishedReleaseKg', label: 'QA Released', color: '#F1FBEA' },
+  { key: 'salesKg', label: 'Sales', color: '#075B25' },
+  { key: 'rejectedAndWastedKg', label: 'Rejected/Waste', color: '#F1FBEA' },
 ];
 
 export function NewHistoricalTrendsChart({ data }: { data: HistoricalTrendPoint[] }) {

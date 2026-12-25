@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { Platform } from 'react-native';
+import { Platform } from '@/theme/newThemedReactNative';
+import { emitNetworkFailure, isNetworkFetchError } from '@/services/newNetworkFailureBus';
 
 const supabaseUrl = (
   process.env.EXPO_PUBLIC_SUPABASE_URL ||
@@ -81,6 +82,14 @@ const ssrSafeStorage = {
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured()
   ? createClient(supabaseUrl, supabaseAnonKey, {
+      global: {
+        // Same fetch as before; a network failure additionally asks the connectivity monitor to verify.
+        fetch: (input, init) =>
+          fetch(input, init).catch((error: unknown) => {
+            if (isNetworkFetchError(error)) emitNetworkFailure();
+            throw error;
+          }),
+      },
       auth: {
         storage: ssrSafeStorage,
         autoRefreshToken: true,

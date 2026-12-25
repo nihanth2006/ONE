@@ -8,7 +8,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -1853,7 +1853,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     backgroundColor: Burgundy.redBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 180, 172, 0.40)',
+    borderColor: 'rgba(191, 227, 178, 0.40)',
     marginVertical: 8,
   },
   rejectionTitle: { fontFamily: Fonts.sansBold, fontSize: 12, color: Burgundy.redText },
@@ -1866,7 +1866,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     backgroundColor: Burgundy.redBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 180, 172, 0.40)',
+    borderColor: 'rgba(191, 227, 178, 0.40)',
     marginBottom: 12,
   },
   errorBannerText: { flex: 1, fontFamily: Fonts.sansSemiBold, fontSize: 12, color: Burgundy.redText },

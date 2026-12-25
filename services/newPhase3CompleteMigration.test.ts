@@ -30,20 +30,15 @@ test('Phase 3 & Phase 6: Express server.ts is decommissioned, all 9 Razorpay fun
     'create-payment-order',
     'verify-payment',
     'check-payment-status',
-    'get-b2b-payment-data',
-    'create-b2b-payment-request',
-    'get-b2b-checkout-config',
-    'verify-b2b-payment',
-    'cancel-b2b-payment-request',
-    'mark-b2b-payment-failed',
+    'new-b2b-payments',
   ];
   for (const fn of razorpayFns) {
     assert.equal(existsSync(join(ROOT, `supabase/functions/${fn}/index.ts`)), true, `Missing ${fn}`);
   }
-  for (const shared of ['razorpay.ts', 'customerOrders.ts', 'b2bPayments.ts', 'newSupabaseAuth.ts']) {
+  for (const shared of ['newRazorpay.ts', 'newEdgeCommon.ts', 'newOrderLoad.ts']) {
     assert.equal(existsSync(join(ROOT, `supabase/functions/_shared/${shared}`)), true, `Missing _shared/${shared}`);
   }
-  assert.equal(existsSync(join(ROOT, 'supabase/functions/razorpay-webhook')), false, 'Webhook must not exist');
+  assert.equal(existsSync(join(ROOT, 'supabase/functions/new-razorpay-webhook')), false, 'Webhook must not exist');
 });
 
 test('Phase 3 Global: Zero active Express /api/* calls and zero secret keys in frontend source', () => {

@@ -1,3 +1,4 @@
+import { sizeStockFor } from './newSizeStockRules';
 export type ProductAvailabilityReason =
   | 'AVAILABLE'
   | 'MANUAL_OUT_OF_STOCK'
@@ -205,7 +206,7 @@ export function validateCartAvailability(
       continue;
     }
 
-    const sizeStock = product.sizeStockMap?.[item.sizeLabel];
+    const sizeStock = sizeStockFor(product.sizeStockMap, item.sizeLabel);
     if (sizeStock !== undefined && sizeStock < item.quantity) {
       unavailableItems.push({
         productId: item.productId,

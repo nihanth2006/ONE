@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { usePathname } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BrandPalette, Fonts } from '@/constants/theme';
@@ -79,9 +79,9 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   rowGlassBanner: {
-    backgroundColor: 'rgba(255, 253, 247, 0.90)',
+    backgroundColor: 'rgba(248, 249, 250, 0.90)',
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.95)',
+    borderColor: 'rgba(234, 234, 234, 0.95)',
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   actionText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12.5,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
   actionTextOnColor: {
     color: '#FFFFFF',

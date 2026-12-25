@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,7 +15,7 @@ interface ManufacturerTabConfig {
 
 const MANUFACTURER_TABS_ORDER = [
   'index',
-  'newWorkflow',
+  'newManufacturerSections',
   'newInventory',
   'newBusinessChat',
   'more',
@@ -27,7 +27,7 @@ const TAB_CONFIG: Record<string, ManufacturerTabConfig> = {
     icon: 'home-outline',
     activeIcon: 'home',
   },
-  newWorkflow: {
+  newManufacturerSections: {
     label: 'Workflow',
     icon: 'git-network-outline',
     activeIcon: 'git-network',
@@ -52,7 +52,7 @@ const TAB_CONFIG: Record<string, ManufacturerTabConfig> = {
 /**
  * Exclusive 5-section bottom navigation bar for the Manufacturer role:
  * Home · Workflow · Inventory · Chat · More.
- * Styled in Forest Green (#0E6626 / #064D20) with Antique Gold (#D4AF37) accents.
+ * White glass bar with an orange active indicator.
  */
 export function NewManufacturerTabBar({
   state,
@@ -138,9 +138,7 @@ export function NewManufacturerTabBar({
                     }
                     size={19}
                     color={
-                      isFocused
-                        ? ManufacturerDesignTokens.deepGreen
-                        : ManufacturerDesignTokens.ivoryBg
+                      isFocused ? '#075B25' : '#4F6A57'
                     }
                   />
                   {route.name === 'newBusinessChat' && unreadChats > 0 && (
@@ -174,11 +172,11 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 8,
     paddingHorizontal: 4,
-    backgroundColor: '#D4AF37',
+    backgroundColor: '#087B2E',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  unreadBadgeText: { fontSize: 9, fontFamily: Fonts.sansBold, color: '#064D20' },
+  unreadBadgeText: { fontSize: 9, fontFamily: Fonts.sansBold, color: '#FFFFFF' },
   floatingContainer: {
     position: 'absolute',
     left: 12,
@@ -195,9 +193,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     borderRadius: 30,
-    borderWidth: 2,
-    borderColor: ManufacturerDesignTokens.gold,
-    backgroundColor: ManufacturerDesignTokens.forestGreen,
+    borderWidth: 1,
+    borderColor: '#D5EBCB',
+    backgroundColor: 'rgba(255, 255, 255, 0.90)',
     paddingVertical: 6,
     paddingHorizontal: 6,
     justifyContent: 'space-between',
@@ -207,13 +205,14 @@ const styles = StyleSheet.create({
     position: 'relative',
     ...Platform.select({
       web: {
-        boxShadow:
-          '0 10px 28px rgba(6, 77, 32, 0.36), 0 0 12px rgba(212, 175, 55, 0.28), inset 0 1px 1px rgba(255, 224, 130, 0.38)',
+        backdropFilter: 'blur(18px)',
+        WebkitBackdropFilter: 'blur(18px)',
+        boxShadow: '0 10px 30px rgba(7, 91, 37, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
       } as any,
       default: {
-        shadowColor: '#064D20',
+        shadowColor: '#173B22',
         shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.36,
+        shadowOpacity: 0.12,
         shadowRadius: 16,
         elevation: 10,
       },
@@ -231,20 +230,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tabBtnActive: {
-    backgroundColor: ManufacturerDesignTokens.warmCreamBg,
-    borderWidth: 1.2,
-    borderColor: ManufacturerDesignTokens.gold,
+    backgroundColor: '#F1FBEA',
+    borderWidth: 1,
+    borderColor: '#BFE3B2',
     ...Platform.select({
-      web: {
-        boxShadow: '0 2px 8px rgba(6, 77, 32, 0.20)',
-      } as any,
-      default: {
-        shadowColor: '#064D20',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 6,
-        elevation: 4,
-      },
+      web: { boxShadow: '0 4px 12px rgba(8, 123, 46, 0.18)' } as any,
+      default: { shadowColor: '#087B2E', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 3 },
     }),
   },
   tabPressed: {
@@ -257,11 +248,11 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: Fonts.sansMedium,
     fontSize: 10,
-    color: ManufacturerDesignTokens.ivoryBg,
+    color: '#4F6A57',
     marginTop: 2,
   },
   labelActive: {
-    color: ManufacturerDesignTokens.deepGreen,
+    color: '#075B25',
     fontFamily: Fonts.sansBold,
   },
   activeGoldBar: {
@@ -269,6 +260,6 @@ const styles = StyleSheet.create({
     width: 18,
     height: 2.5,
     borderRadius: 2,
-    backgroundColor: ManufacturerDesignTokens.gold,
+    backgroundColor: '#087B2E',
   },
 });

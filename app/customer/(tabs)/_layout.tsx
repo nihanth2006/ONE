@@ -1,7 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { BottomTabBar } from '@/components/navigation/BottomTabBar';
 
 export default function CustomerTabsLayout() {
   const { t } = useTranslation();
@@ -9,17 +8,7 @@ export default function CustomerTabsLayout() {
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
-      tabBar={(props) => (
-        <BottomTabBar
-          {...props}
-          iconMap={{
-            index: { icon: 'home-outline', activeIcon: 'home' },
-            explore: { icon: 'search-outline', activeIcon: 'search' },
-            taste: { icon: 'star-outline', activeIcon: 'star' },
-            profile: { icon: 'person-outline', activeIcon: 'person' },
-          }}
-        />
-      )}
+      tabBar={() => null}
     >
       <Tabs.Screen name="index" options={{ title: t('customer.navigation.home', 'Home') }} />
       <Tabs.Screen name="explore" options={{ title: t('customer.navigation.explore', 'Explore') }} />

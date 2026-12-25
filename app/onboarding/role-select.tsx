@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -28,11 +28,11 @@ function roleIconAccent(roleId: RolePortalMeta['id']) {
     case 'customer':
       return { bg: BrandPalette.emeraldSoft, color: BrandPalette.emeraldDeep };
     case 'supplier':
-      return { bg: BrandPalette.blueSoft, color: BrandPalette.blueDark };
+      return { bg: BrandPalette.blueSoft, color: BrandPalette.emeraldDeep };
     case 'manufacturer':
       return { bg: BrandPalette.warmCream, color: BrandPalette.amberText };
     case 'verification_admin':
-      return { bg: BrandPalette.purpleSoft, color: BrandPalette.purpleDark };
+      return { bg: BrandPalette.purpleSoft, color: BrandPalette.emeraldDeep };
     default:
       return { bg: BrandPalette.emeraldSoft, color: BrandPalette.emeraldDeep };
   }
@@ -66,7 +66,7 @@ export default function RoleSelectScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* TOP ZONE — EMERALD GREEN (#10B981) */}
+        {/* TOP ZONE — EMERALD GREEN (#087B2E) */}
         <View
           style={[
             styles.emeraldTopZone,
@@ -88,7 +88,7 @@ export default function RoleSelectScreen() {
               accessibilityLabel="Back to Sign In"
               style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
             >
-              <Ionicons name="arrow-back" size={18} color={BrandPalette.white} />
+              <Ionicons name="arrow-back" size={18} color="#173B22" />
             </Pressable>
             <BrandMark light />
             <View style={styles.topSpacer} />
@@ -103,7 +103,7 @@ export default function RoleSelectScreen() {
           </View>
         </View>
 
-        {/* MIDDLE ZONE — BLUE (#2563EB) ROLE CARDS SECTION */}
+        {/* MIDDLE ZONE — BLUE (#087B2E) ROLE CARDS SECTION */}
         <View style={styles.blueMiddleZone}>
           <View style={styles.list}>
             {ROLE_FLOW_ITEMS.map((item) => {
@@ -186,7 +186,7 @@ export default function RoleSelectScreen() {
           </View>
         </View>
 
-        {/* BOTTOM ZONE — PURPLE (#7C3AED) FOOTER */}
+        {/* BOTTOM ZONE — PURPLE (#087B2E) FOOTER */}
         <View style={styles.purpleBottomZone}>
           <Pressable
             onPress={() => router.replace('/auth/login')}
@@ -215,9 +215,9 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   emeraldTopZone: {
-    backgroundColor: '#0E6626',
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
     borderBottomWidth: 1.5,
-    borderBottomColor: '#D4AF37',
+    borderBottomColor: '#D5EBCB',
     paddingHorizontal: 20,
     paddingBottom: 20,
     borderBottomLeftRadius: 28,
@@ -236,8 +236,8 @@ const styles = StyleSheet.create({
     height: 38,
     borderRadius: 19,
     borderWidth: 1,
-    borderColor: '#D4AF37',
-    backgroundColor: '#0A4B1C',
+    borderColor: '#BFE3B2',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -249,25 +249,25 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 10,
     letterSpacing: 1.2,
-    color: '#D4AF37',
+    color: '#075B25',
   },
   title: {
     fontFamily: Fonts.serif,
     fontSize: 27,
     lineHeight: 32,
-    color: BrandPalette.white,
+    color: '#173B22',
   },
   subtitle: {
     fontFamily: Fonts.sans,
     fontSize: 12.5,
     lineHeight: 18,
-    color: 'rgba(255, 255, 255, 0.92)',
+    color: '#4F6A57',
   },
   blueMiddleZone: {
     marginHorizontal: 14,
     padding: 12,
     borderRadius: 24,
-    backgroundColor: BrandPalette.blue,
+    backgroundColor: 'rgba(241, 251, 234, 0.85)',
   },
   list: {
     gap: 12,
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.sansMedium,
     fontSize: 11,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   secondaryActionText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12.5,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
   },
   purpleBottomZone: {
     marginHorizontal: 14,

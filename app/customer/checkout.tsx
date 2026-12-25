@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -32,6 +32,7 @@ export default function CustomerCheckoutScreen() {
   const customerUser = useAppStore((s) => s.customerUser);
   const setDefaultAddress = useAppStore((s) => s.setDefaultAddress);
   const syncLiveProductAvailability = useAppStore((s) => s.syncLiveProductAvailability);
+  const syncLiveCatalog = useAppStore((s) => s.syncLiveCatalog);
   const showToast = useAppStore((s) => s.showToast);
 
   const [editingAddr, setEditingAddr] = useState(false);
@@ -45,6 +46,7 @@ export default function CustomerCheckoutScreen() {
 
   useEffect(() => {
     if (cart.length === 0) return;
+    newOutOfStockService.fetchLiveSizesAndStock(Array.from(new Set(cart.map((c) => c.productId)))).then((rows) => syncLiveCatalog(rows));
     newOutOfStockService.validateCartLive(cart, products, (pid) => {
       const offer = getComboOffer(pid);
       return offer ? offer.items.map((i) => i.productId) : null;
@@ -59,7 +61,7 @@ export default function CustomerCheckoutScreen() {
         );
       }
     });
-  }, [cart.length, syncLiveProductAvailability]);
+  }, [cart.length, syncLiveProductAvailability, syncLiveCatalog]);
 
   const stockCheck = useMemo(
     () =>
@@ -149,7 +151,7 @@ export default function CustomerCheckoutScreen() {
           {!stockCheck.valid && (
             <View style={styles.stockBlockerCard} testID="checkout-out-of-stock-blocker">
               <View style={styles.stockBlockerRow}>
-                <Ionicons name="alert-circle" size={20} color="#DC2626" />
+                <Ionicons name="alert-circle" size={20} color="#075B25" />
                 <Text style={styles.stockBlockerTitle}>Checkout Blocked · Out of Stock</Text>
               </View>
               <Text style={styles.stockBlockerBody}>{stockCheck.summaryMessage}</Text>
@@ -332,7 +334,7 @@ const styles = StyleSheet.create({
   },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardTitle: { fontFamily: Fonts.serif, fontSize: 18, color: BrandPalette.textDark },
-  editLink: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.blue },
+  editLink: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.emeraldDeep },
   buyerName: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.textDark },
   addrText: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary, lineHeight: 18 },
   editBox: { gap: 8 },
@@ -342,7 +344,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     gap: 2,
     marginBottom: 4,
   },
@@ -351,8 +353,8 @@ const styles = StyleSheet.create({
     backgroundColor: BrandPalette.blueSoft,
   },
   addrChoiceTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  addrChoiceLabel: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.blueDark },
-  addrChoiceSelected: { fontFamily: Fonts.sansBold, fontSize: 10, color: BrandPalette.emeraldDark },
+  addrChoiceLabel: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.emeraldDeep },
+  addrChoiceSelected: { fontFamily: Fonts.sansBold, fontSize: 10, color: BrandPalette.emeraldDeep },
   addrChoiceText: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textDark },
   addrInput: {
     minHeight: 62,
@@ -374,29 +376,29 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
   },
   slotActive: {
     borderColor: BrandPalette.blue,
     backgroundColor: BrandPalette.blueSoft,
   },
   slotText: { fontFamily: Fonts.sansMedium, fontSize: 12, color: BrandPalette.textDark },
-  slotTextActive: { fontFamily: Fonts.sansBold, color: BrandPalette.blueDark },
+  slotTextActive: { fontFamily: Fonts.sansBold, color: BrandPalette.emeraldDeep },
   itemLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   itemText: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary, flex: 1 },
   itemPrice: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.textDark },
-  discountVal: { color: BrandPalette.emeraldDark },
+  discountVal: { color: BrandPalette.emeraldDeep },
   divider: { height: 1, backgroundColor: BrandPalette.borderLight, marginVertical: 4 },
   totalLabel: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.textDark },
-  totalVal: { fontFamily: Fonts.serif, fontSize: 20, color: BrandPalette.blue },
+  totalVal: { fontFamily: Fonts.serif, fontSize: 20, color: BrandPalette.emeraldDeep },
   footer: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: BrandPalette.purple,
+    backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.22)',
+    borderTopColor: '#BFE3B2',
     paddingHorizontal: 18,
     paddingTop: 12,
     alignItems: 'center',
@@ -407,9 +409,9 @@ const styles = StyleSheet.create({
     maxWidth: 460,
   },
   stockBlockerCard: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1.5,
-    borderColor: '#FCA5A5',
+    borderColor: '#BFE3B2',
     borderRadius: Radii.xl,
     padding: 15,
     gap: 8,
@@ -422,12 +424,12 @@ const styles = StyleSheet.create({
   stockBlockerTitle: {
     fontFamily: Fonts.sansBold,
     fontSize: 13.5,
-    color: '#991B1B',
+    color: '#075B25',
   },
   stockBlockerBody: {
     fontFamily: Fonts.sans,
     fontSize: 12,
     lineHeight: 18,
-    color: '#7F1D1D',
+    color: '#075B25',
   },
 });

@@ -1,5 +1,5 @@
 // Browser/native delivery of generated reports. Web downloads a file; native shares CSV text (XLSX needs a web browser).
-import { Platform, Share } from 'react-native';
+import { Platform, Share } from '@/theme/newThemedReactNative';
 
 export async function newDeliverReport(
   filename: string,

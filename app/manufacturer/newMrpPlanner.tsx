@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
 import { useFocusEffect } from 'expo-router';
 import { Burgundy, BurgundyCanvas, Fonts, Radii, WebGlassStyle } from '@/constants/theme';
 import { TopBar } from '@/components/common/TopBar';
@@ -68,7 +68,7 @@ export default function NewMrpPlannerScreen() {
               <View key={m.materialKey} style={styles.mat}>
                 <Text style={styles.name}>{m.materialName}</Text>
                 <Text style={styles.muted}>Required {m.required} {m.unit} · usable stock {m.usableStock} · inbound on order {m.inboundOnOrder}</Text>
-                <Text style={[styles.muted, { color: Number(m.shortfall) > 0 ? '#F59E0B' : Burgundy.goldLight }]}>
+                <Text style={[styles.muted, { color: Number(m.shortfall) > 0 ? '#087B2E' : Burgundy.goldLight }]}>
                   {Number(m.shortfall) > 0 ? `Short by ${m.shortfall} ${m.unit}${Number(m.shortfallAfterInbound) > 0 ? ` (still ${m.shortfallAfterInbound} ${m.unit} after inbound POs)` : ' (covered if inbound POs arrive)'}` : 'Sufficient'}
                 </Text>
               </View>
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: Fonts.serif, fontSize: 17, color: Burgundy.cream },
   name: { fontFamily: Fonts.sansSemiBold, fontSize: 13, color: Burgundy.cream },
   muted: { fontFamily: Fonts.sans, fontSize: 12, color: Burgundy.creamMuted },
-  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#F59E0B' },
+  warn: { fontFamily: Fonts.sans, fontSize: 12, color: '#075B25' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   mat: { gap: 2, paddingVertical: 4 },
   input: { width: 90, minHeight: 40, borderWidth: 1, borderColor: Burgundy.glassBorder, borderRadius: Radii.md, backgroundColor: Burgundy.glassInput, paddingHorizontal: 10, fontFamily: Fonts.sans, fontSize: 13, color: Burgundy.cream },

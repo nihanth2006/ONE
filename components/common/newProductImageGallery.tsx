@@ -10,7 +10,7 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -18,6 +18,7 @@ import { BrandPalette, Fonts, Radii, Shadows } from '@/constants/theme';
 import { CustomerProduct, ProductImageRecord } from '@/types';
 import { getProductImageSource, IMAGES } from '@/data/mock/images';
 import { HangingPickleJar } from '@/components/explore/HangingPickleJar';
+import NewBrandJarPhoto, { hasBrandJarPhoto } from '@/components/brand/newBrandJarPhoto';
 import { supabase } from '@/lib/supabase';
 import {
   buildProductGallerySlides,
@@ -294,7 +295,9 @@ export function NewProductImageGallery({
               style={[styles.slidePane, { width: containerWidth }]}
               testID={`gallery-slide-${idx}`}
             >
-              {slide.isStudioJar ? (
+              {slide.isStudioJar && hasBrandJarPhoto(product) ? (
+                <NewBrandJarPhoto product={product} style={StyleSheet.absoluteFill} testID="gallery-brand-jar" />
+              ) : slide.isStudioJar ? (
                 <View style={styles.studioHeroWrap}>
                   <Image
                     source={getProductImageSource(IMAGES.spices)}
@@ -304,9 +307,9 @@ export function NewProductImageGallery({
                   <LinearGradient
                     pointerEvents="none"
                     colors={[
-                      'rgba(22, 75, 59, 0.90)',
-                      'rgba(30, 94, 75, 0.84)',
-                      'rgba(16, 57, 45, 0.90)',
+                      'rgba(8, 123, 46, 0.90)',
+                      'rgba(8, 123, 46, 0.84)',
+                      'rgba(8, 123, 46, 0.90)',
                     ]}
                     style={StyleSheet.absoluteFill}
                   />
@@ -341,7 +344,7 @@ export function NewProductImageGallery({
       {/* Subtle Bottom Scrim for Readability */}
       <LinearGradient
         pointerEvents="none"
-        colors={['rgba(15, 23, 42, 0.08)', 'rgba(15, 23, 42, 0)', 'rgba(15, 23, 42, 0.36)']}
+        colors={['rgba(8, 123, 46, 0.08)', 'rgba(15, 23, 42, 0)', 'rgba(8, 123, 46, 0.36)']}
         locations={[0, 0.55, 1]}
         style={StyleSheet.absoluteFill}
       />
@@ -398,7 +401,7 @@ export function NewProductImageGallery({
         <Ionicons
           name={isWishlisted ? 'heart' : 'heart-outline'}
           size={20}
-          color={isWishlisted ? '#EF4444' : BrandPalette.darkText}
+          color={isWishlisted ? '#087B2E' : BrandPalette.darkText}
         />
       </Pressable>
 
@@ -435,7 +438,7 @@ const styles = StyleSheet.create({
   galleryBox: {
     height: 294,
     position: 'relative',
-    backgroundColor: 'rgba(255, 252, 246, 0.34)',
+    backgroundColor: 'rgba(248, 249, 250, 0.34)',
     overflow: 'hidden',
   },
   slidesTrack: {
@@ -466,7 +469,7 @@ const styles = StyleSheet.create({
   },
   photoWrap: {
     flex: 1,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#087B2E',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -528,7 +531,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 2px 8px rgba(22, 75, 59, 0.40)',
+          boxShadow: '0 2px 8px rgba(8, 123, 46, 0.40)',
         } as any)
       : {}),
   },

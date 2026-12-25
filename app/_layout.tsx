@@ -1,5 +1,8 @@
 import React, { useEffect } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { useThemedColor } from '@/theme/newUseThemedColor';
+import NewPreLoginBulbOverlay from '@/components/brand/newPreLoginBulbOverlay';
+import NewThemeTransitionVeil from '@/components/brand/newThemeTransitionVeil';
+import { Platform, StyleSheet, View } from '@/theme/newThemedReactNative';
 import { SplashScreen, Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -17,6 +20,7 @@ import {
 } from '@expo-google-fonts/dm-serif-display';
 import { BrandPalette, Colors, injectNewGlassStyles } from '@/constants/theme';
 import { ToastBanner } from '@/components/common/ToastBanner';
+import NewOfflineOverlay from '@/components/common/newOfflineOverlay';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { loadSavedLanguage } from '@/lib/i18n';
 import '@/lib/i18n';
@@ -31,6 +35,7 @@ export default function RootLayout() {
   const customerUser = useAppStore((s) => s.customerUser);
   const role = useAppStore((s) => s.role);
   const setLanguage = useAppStore((s) => s.setLanguage);
+  const stackBg = useThemedColor(Colors.cream);
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -160,8 +165,9 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <StatusBar style="light" />
         <View style={styles.frame}>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.cream } }}>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: stackBg } }}>
             <Stack.Screen name="index" />
+            <Stack.Screen name="newBrandIntro" options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="onboarding/splash" />
             <Stack.Screen name="onboarding/index" />
             <Stack.Screen name="onboarding/language" />
@@ -177,8 +183,11 @@ export default function RootLayout() {
             <Stack.Screen name="shared/chat" />
             <Stack.Screen name="shared/chat-attachment" />
           </Stack>
+          <NewPreLoginBulbOverlay />
           <ToastBanner />
+          <NewOfflineOverlay />
         </View>
+        <NewThemeTransitionVeil />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
@@ -187,7 +196,7 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#D5EBCB',
     position: 'relative',
   },
   loadingBg: {
@@ -203,10 +212,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderLeftWidth: Platform.OS === 'web' ? 1 : 0,
     borderRightWidth: Platform.OS === 'web' ? 1 : 0,
-    borderColor: '#D1D5DB',
+    borderColor: '#D5EBCB',
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 0 32px rgba(17, 24, 39, 0.10)',
+          boxShadow: '0 0 32px rgba(7, 91, 37, 0.10)',
         } as any)
       : {}),
   },

@@ -5,7 +5,7 @@ import {
   Pressable,
   StyleSheet,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -79,7 +79,13 @@ export function HangingRopeCarousel({
     position: activeIndex,
     timeSec: 0,
     velocitySwingDeg: 0,
+    focus: isFocusedZoom ? 1 : 0,
   }));
+  const focusRef = useRef<number>(isFocusedZoom ? 1 : 0);
+  const focusTargetRef = useRef<number>(isFocusedZoom ? 1 : 0);
+  useEffect(() => {
+    focusTargetRef.current = isFocusedZoom ? 1 : 0;
+  }, [isFocusedZoom]);
 
   useEffect(() => {
     isPausedRef.current = isPaused;
@@ -149,7 +155,12 @@ export function HangingRopeCarousel({
         onActiveIndexChange(newIdx);
       }
 
+      // Ease the 3D focus amount (selected jar comes forward, the rest recede) instead of snapping.
+      focusRef.current += (focusTargetRef.current - focusRef.current) * Math.min(1, dt * 7);
+      if (Math.abs(focusTargetRef.current - focusRef.current) < 0.002) focusRef.current = focusTargetRef.current;
+
       setRenderFrame({
+        focus: focusRef.current,
         position: positionRef.current,
         timeSec: timeRef.current,
         velocitySwingDeg: swingVelRef.current,
@@ -311,7 +322,7 @@ export function HangingRopeCarousel({
                 ]}
               >
                 <LinearGradient
-                  colors={['#43230C', '#A97338', '#E2B676', '#8B5724', '#381B09']}
+                  colors={['#087B2E', '#087B2E', '#BFE3B2', '#087B2E', '#087B2E']}
                   locations={[0, 0.24, 0.46, 0.78, 1]}
                   start={{ x: 0.5, y: 0 }}
                   end={{ x: 0.5, y: 1 }}
@@ -338,8 +349,8 @@ export function HangingRopeCarousel({
           <View pointerEvents="none" style={styles.centerStageGlowWrap}>
             <LinearGradient
               colors={[
-                'rgba(246, 186, 62, 0.28)',
-                'rgba(218, 44, 28, 0.14)',
+                'rgba(8, 123, 46, 0.28)',
+                'rgba(8, 123, 46, 0.14)',
                 'rgba(0, 0, 0, 0)',
               ]}
               style={styles.centerStageGlow}
@@ -363,6 +374,7 @@ export function HangingRopeCarousel({
               ambientSwingDeg,
               velocitySwingDeg: renderFrame.velocitySwingDeg * (0.75 + layoutScaleWeight(slot.absDelta)),
               isFocusedZoom,
+              focusAmount: renderFrame.focus,
             });
 
             const halfH = JAR_BASE_HEIGHT / 2;
@@ -376,7 +388,7 @@ export function HangingRopeCarousel({
                     left: layout.centerX - JAR_BASE_WIDTH / 2,
                     top: layout.hookTopY - 10,
                     zIndex: slot.zIndex + (layout.isCenter && isFocusedZoom ? 30 : 0),
-                    opacity: isFocusedZoom && !layout.isCenter ? layout.opacity * 0.78 : layout.opacity,
+                    opacity: layout.opacity,
                     // Pivot rotation from top hook anchor point so jar swings naturally by gravity!
                     transform: [
                       { perspective: 900 },
@@ -384,6 +396,7 @@ export function HangingRopeCarousel({
                       { rotateZ: `${layout.swingDeg.toFixed(2)}deg` },
                       { translateY: halfH },
                       { rotateY: `${layout.rotateYDeg.toFixed(1)}deg` },
+                      { translateY: layout.isCenter ? -8 * layout.focus : 0 },
                       { scale: layout.scale },
                     ],
                   },
@@ -478,10 +491,10 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     overflow: 'hidden',
     borderTopWidth: 0.7,
-    borderTopColor: 'rgba(255, 232, 184, 0.45)',
+    borderTopColor: 'rgba(191, 227, 178, 0.45)',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(24, 9, 3, 0.72)',
-    shadowColor: '#0E0201',
+    borderBottomColor: 'rgba(100, 116, 139, 0.72)',
+    shadowColor: '#173B22',
     shadowOffset: { width: 0, height: 5 },
     shadowOpacity: 0.58,
     shadowRadius: 5,
@@ -492,10 +505,10 @@ const styles = StyleSheet.create({
     top: -3,
     width: 3.5,
     height: 18,
-    backgroundColor: 'rgba(54, 26, 8, 0.52)',
+    backgroundColor: 'rgba(8, 123, 46, 0.52)',
     transform: [{ rotate: '28deg' }],
     borderRightWidth: 1,
-    borderRightColor: 'rgba(255, 224, 166, 0.34)',
+    borderRightColor: 'rgba(191, 227, 178, 0.34)',
   },
   centerStageGlowWrap: {
     position: 'absolute',

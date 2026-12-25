@@ -7,7 +7,7 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -206,7 +206,7 @@ export default function CustomerProfileScreen() {
           <Text style={styles.sub}>
             {customerUser?.email
               ? `${customerUser.email} • ${accountRoleLabel}`
-              : `${accountRoleLabel} • Banjara Hills, Hyderabad`}
+              : accountRoleLabel}
           </Text>
         </View>
 
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#D1FAE5',
+    borderColor: '#BFE3B2',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
   menu: {
     backgroundColor: 'rgba(255, 255, 255, 0.90)',
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.92)',
+    borderColor: 'rgba(234, 234, 234, 0.92)',
     borderRadius: 24,
     overflow: 'hidden',
     position: 'relative',
@@ -407,17 +407,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(229, 231, 235, 0.9)',
+    borderBottomColor: 'rgba(234, 234, 234, 0.9)',
   },
   menuRowLast: { borderBottomWidth: 0 },
-  pressed: { backgroundColor: 'rgba(236, 253, 245, 0.7)' },
+  pressed: { backgroundColor: 'rgba(248, 249, 250, 0.7)' },
   menuIcon: {
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#D1FAE5',
+    borderColor: '#BFE3B2',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -426,7 +426,7 @@ const styles = StyleSheet.create({
   menuSub: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textMuted },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.56)',
+    backgroundColor: 'rgba(7, 91, 37, 0.56)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     overflow: 'hidden',
   },
   modalTitle: {
@@ -477,9 +477,9 @@ const styles = StyleSheet.create({
     width: '100%',
     minHeight: 42,
     borderRadius: Radii.pill,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#BFE3B2',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
   secondaryModalBtnText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12.5,
-    color: BrandPalette.emeraldDark,
+    color: BrandPalette.emeraldDeep,
   },
   cancelModalBtn: {
     paddingVertical: 8,
@@ -511,8 +511,8 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: 'rgba(220, 38, 38, 0.35)',
-    backgroundColor: '#FEF2F2',
+    borderColor: 'rgba(8, 123, 46, 0.35)',
+    backgroundColor: '#F1FBEA',
     ...WebGlassStyle.capsule(Radii.pill),
   },
   signOutText: {

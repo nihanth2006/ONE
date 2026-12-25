@@ -10,7 +10,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -298,7 +298,7 @@ export default function ManufacturerCustomerOrdersScreen() {
             testID="admin-unmapped-orders-banner"
             style={styles.adminAlertBanner}
           >
-            <Ionicons name="git-branch-outline" size={20} color="#92400E" />
+            <Ionicons name="git-branch-outline" size={20} color="#075B25" />
             <View style={{ flex: 1 }}>
               <Text style={styles.adminAlertTitle}>
                 {pendingResolutionCount} Unmapped {pendingResolutionCount === 1 ? 'Order Needs' : 'Orders Need'} Manufacturer Assignment
@@ -307,7 +307,7 @@ export default function ManufacturerCustomerOrdersScreen() {
                 Tap to review unmapped products & assign a verified Approved Manufacturer.
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#92400E" />
+            <Ionicons name="chevron-forward" size={18} color="#075B25" />
           </Pressable>
         )}
 
@@ -427,7 +427,7 @@ export default function ManufacturerCustomerOrdersScreen() {
                   numberOfLines={1}
                   style={[
                     styles.sortControlKicker,
-                    Boolean(selectedPickle) && { color: 'rgba(255,255,255,0.85)' },
+                    Boolean(selectedPickle) && { color: '#FFFFFF' },
                   ]}
                 >
                   SORT BY PICKLE
@@ -469,7 +469,7 @@ export default function ManufacturerCustomerOrdersScreen() {
                   numberOfLines={1}
                   style={[
                     styles.sortControlKicker,
-                    Boolean(customerFilter.trim()) && { color: 'rgba(255,255,255,0.85)' },
+                    Boolean(customerFilter.trim()) && { color: '#FFFFFF' },
                   ]}
                 >
                   SORT BY CUSTOMER
@@ -892,7 +892,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     backgroundColor: BrandPalette.blueSoft,
   },
-  kpiVal: { fontFamily: Fonts.serif, fontSize: 19, color: BrandPalette.blue },
+  kpiVal: { fontFamily: Fonts.serif, fontSize: 19, color: BrandPalette.emeraldDeep },
   kpiLabel: { fontFamily: Fonts.sans, fontSize: 10, color: BrandPalette.textSecondary, marginTop: 2, textAlign: 'center' },
   filterPanel: {
     backgroundColor: BrandPalette.white,
@@ -919,7 +919,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: BrandPalette.borderBlue,
   },
-  clearAllText: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.blueDark },
+  clearAllText: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.emeraldDeep },
   twoSortRow: { flexDirection: 'row', gap: 8 },
   sortControlBtn: {
     flex: 1,
@@ -927,7 +927,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
     borderRadius: 14,
@@ -942,7 +942,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 8.5,
     letterSpacing: 0.4,
-    color: BrandPalette.blue,
+    color: BrandPalette.emeraldDeep,
   },
   sortControlVal: {
     fontFamily: Fonts.sansBold,
@@ -954,7 +954,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
     borderRadius: 12,
@@ -973,7 +973,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: Radii.pill,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
   },
@@ -1037,23 +1037,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: Radii.sm,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: '#BFE3B2',
   },
-  routingBadgeText: { fontFamily: Fonts.sansBold, fontSize: 9, color: '#3730A3' },
+  routingBadgeText: { fontFamily: Fonts.sansBold, fontSize: 9, color: '#075B25' },
   adminAlertBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1.5,
-    borderColor: '#FCD34D',
+    borderColor: '#BFE3B2',
     borderRadius: 16,
     padding: 13,
   },
-  adminAlertTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: '#92400E' },
-  adminAlertSub: { fontFamily: Fonts.sans, fontSize: 11.5, color: '#78350F', marginTop: 1 },
+  adminAlertTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: '#075B25' },
+  adminAlertSub: { fontFamily: Fonts.sans, fontSize: 11.5, color: '#173B22', marginTop: 1 },
   orderDate: { fontFamily: Fonts.sans, fontSize: 11.5, color: BrandPalette.textMuted, marginTop: 2 },
   customerBlock: { gap: 3 },
   customerLine: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
@@ -1077,7 +1077,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 8,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#D5EBCB',
   },
   itemLine: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: BrandPalette.textDark },
   batchTagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
@@ -1088,25 +1088,25 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   batchTagAssigned: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#A7F3D0',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#BFE3B2',
   },
   batchTagPending: {
-    backgroundColor: '#FFFBEB',
-    borderColor: '#FDE68A',
+    backgroundColor: '#F1FBEA',
+    borderColor: '#BFE3B2',
   },
   batchTagText: { fontFamily: Fonts.sansBold, fontSize: 10 },
-  batchTagTextAssigned: { color: '#065F46' },
-  batchTagTextPending: { color: '#92400E' },
+  batchTagTextAssigned: { color: '#173B22' },
+  batchTagTextPending: { color: '#075B25' },
   trackingMiniBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(15, 23, 42, 0.08)',
+    borderTopColor: 'rgba(7, 91, 37, 0.08)',
   },
-  trackingMiniText: { fontFamily: Fonts.sansMedium, fontSize: 11, color: BrandPalette.blueDark, flex: 1 },
+  trackingMiniText: { fontFamily: Fonts.sansMedium, fontSize: 11, color: BrandPalette.emeraldDeep, flex: 1 },
   orderFootRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1115,13 +1115,13 @@ const styles = StyleSheet.create({
     borderTopColor: BrandPalette.borderLight,
     paddingTop: 10,
   },
-  totalVal: { fontFamily: Fonts.serif, fontSize: 18, color: BrandPalette.blue },
+  totalVal: { fontFamily: Fonts.serif, fontSize: 18, color: BrandPalette.emeraldDeep },
   payMeta: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textMuted },
   openCta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  openCtaText: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: BrandPalette.purple },
+  openCtaText: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: BrandPalette.emeraldDeep },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.56)',
+    backgroundColor: 'rgba(8, 123, 46, 0.56)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -1146,7 +1146,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: '#D5EBCB',
     alignSelf: 'center',
     marginBottom: 4,
   },
@@ -1159,7 +1159,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F1FBEA',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1167,7 +1167,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
@@ -1190,5 +1190,5 @@ const styles = StyleSheet.create({
   },
   optionName: { fontFamily: Fonts.sansBold, fontSize: 13.5, color: BrandPalette.textDark },
   optionSub: { fontFamily: Fonts.sans, fontSize: 11.5, color: BrandPalette.textMuted },
-  optionCount: { fontFamily: Fonts.sansMedium, fontSize: 12, color: BrandPalette.blue },
+  optionCount: { fontFamily: Fonts.sansMedium, fontSize: 12, color: BrandPalette.emeraldDeep },
 });

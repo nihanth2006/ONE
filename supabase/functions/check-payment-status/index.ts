@@ -1,6 +1,6 @@
 // PicklePro · check-payment-status (Razorpay Test Mode). Name kept for the existing frontend (documented exception).
 // Reconciles an order with Razorpay's own record (e.g. app closed before verify, UPI delayed). Read-mostly: only
-// provider-confirmed states are written, through the same SQL functions as verify/webhook.
+// provider-confirmed states are written, through the same SQL functions as verify-payment.
 import { HttpError, fetchOrderViewAsCaller, getAdminClient, handleError, hasRole, json, preflight, readBody, requireUser } from '../_shared/newEdgeCommon.ts';
 import { applyProviderPayment, razorpayConfig, razorpayFetch } from '../_shared/newRazorpay.ts';
 

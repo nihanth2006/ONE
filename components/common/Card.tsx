@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from '@/theme/newThemedReactNative';
 import {
   BrandPalette,
   GLASS_PALETTE,
@@ -39,7 +39,11 @@ export function Card({
     return (
       <Pressable
         onPress={onPress}
-        style={({ pressed }) => [cardStyles, pressed && styles.pressed]}
+        style={(state) => [
+          cardStyles,
+          Boolean((state as any).hovered) && styles.hovered,
+          state.pressed && styles.pressed,
+        ]}
       >
         {children}
       </Pressable>
@@ -53,7 +57,7 @@ const styles = StyleSheet.create({
   base: {
     backgroundColor: GLASS_PALETTE.lightGlassBg,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     borderRadius: Radii.xl,
     padding: 15,
     overflow: 'hidden',
@@ -69,6 +73,14 @@ const styles = StyleSheet.create({
     borderColor: BrandPalette.emeraldDark,
     borderRadius: Radii.xl,
     padding: 18,
+  },
+  // Hover elevation (web): a 2px lift with a warmer, deeper shadow.
+  hovered: {
+    transform: [{ translateY: -2 }],
+    borderColor: '#BFE3B2',
+    ...(typeof document !== 'undefined'
+      ? ({ boxShadow: '0 12px 30px rgba(7, 91, 37, 0.10), 0 0 0 1px rgba(8, 123, 46, 0.12)' } as any)
+      : null),
   },
   pressed: {
     opacity: 0.94,

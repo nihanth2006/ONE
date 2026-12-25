@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { AccessibilityInfo, StyleProp, StyleSheet, View, ViewStyle } from '@/theme/newThemedReactNative';
 import { BrandPalette, Radii, Shadows, UltraGlass } from '@/constants/theme';
 import {
   DEFAULT_DROPLET_PARTICLES,
@@ -24,18 +24,18 @@ const DROPLET_COLORS: Record<
   { fill: string; border: string; glint: string }
 > = {
   crystal: {
-    fill: 'rgba(239, 246, 255, 0.72)',
-    border: 'rgba(37, 99, 235, 0.45)',
+    fill: 'rgba(248, 249, 250, 0.72)',
+    border: 'rgba(8, 123, 46, 0.45)',
     glint: 'rgba(255, 255, 255, 0.96)',
   },
   gold: {
-    fill: 'rgba(236, 253, 245, 0.72)',
-    border: 'rgba(5, 150, 105, 0.45)',
+    fill: 'rgba(248, 249, 250, 0.72)',
+    border: 'rgba(8, 123, 46, 0.45)',
     glint: 'rgba(255, 255, 255, 0.96)',
   },
   rose: {
-    fill: 'rgba(245, 243, 255, 0.72)',
-    border: 'rgba(124, 58, 237, 0.42)',
+    fill: 'rgba(248, 249, 250, 0.72)',
+    border: 'rgba(8, 123, 46, 0.42)',
     glint: 'rgba(255, 255, 255, 0.96)',
   },
 };
@@ -227,13 +227,13 @@ const styles = StyleSheet.create({
     left: -6,
     borderRadius: Radii.xl + 8,
     borderWidth: 1.5,
-    borderColor: 'rgba(37, 99, 235, 0.36)',
-    backgroundColor: 'rgba(239, 246, 255, 0.30)',
+    borderColor: 'rgba(8, 123, 46, 0.36)',
+    backgroundColor: 'rgba(248, 249, 250, 0.30)',
   },
   card: {
     backgroundColor: 'rgba(255, 255, 255, 0.94)',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     borderRadius: 24,
     padding: 18,
     overflow: 'hidden',
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     left: '50%',
     top: '50%',
     borderWidth: 1.1,
-    shadowColor: '#2563EB',
+    shadowColor: '#087B2E',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.2,
     shadowRadius: 8,

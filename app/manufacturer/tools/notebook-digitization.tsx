@@ -8,7 +8,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useRouter, useSegments } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, Shadows, StatusTone, WebGlassStyle } from '@/constants/theme';
@@ -1417,7 +1417,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: Burgundy.redBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 180, 172, 0.35)',
+    borderColor: 'rgba(191, 227, 178, 0.35)',
     borderRadius: Radii.md,
     padding: 10,
   },
@@ -1629,7 +1629,7 @@ const styles = StyleSheet.create({
     gap: 4,
     backgroundColor: Burgundy.redBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 180, 172, 0.45)',
+    borderColor: 'rgba(191, 227, 178, 0.45)',
     borderRadius: Radii.pill,
     paddingHorizontal: 8,
     paddingVertical: 3,

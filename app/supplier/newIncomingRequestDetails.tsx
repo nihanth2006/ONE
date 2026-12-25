@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from '@/theme/newThemedReactNative';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -214,17 +214,17 @@ const styles = StyleSheet.create({
     ...Shadows.card,
   },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  catText: { fontFamily: Fonts.sansBold, fontSize: 10, color: BrandPalette.blue, letterSpacing: 0.8 },
+  catText: { fontFamily: Fonts.sansBold, fontSize: 10, color: BrandPalette.emeraldDeep, letterSpacing: 0.8 },
   ingName: { fontFamily: Fonts.serif, fontSize: 22, color: BrandPalette.textDark },
-  qtyText: { fontFamily: Fonts.sansBold, fontSize: 15, color: BrandPalette.emeraldDark },
+  qtyText: { fontFamily: Fonts.sansBold, fontSize: 15, color: BrandPalette.emeraldDeep },
   divider: { height: 1, backgroundColor: BrandPalette.border, marginVertical: 6 },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 2 },
   metaLabel: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textSecondary },
   metaVal: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.textDark, textAlign: 'right', flex: 1, marginLeft: 12 },
   field: { gap: 4 },
-  label: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.blue, letterSpacing: 0.6 },
+  label: { fontFamily: Fonts.sansBold, fontSize: 11, color: BrandPalette.emeraldDeep, letterSpacing: 0.6 },
   input: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.border,
     borderRadius: Radii.md,

@@ -83,7 +83,7 @@ describe('New Batch Production Start Rules (Authorization, Validation, Errors)',
       message: 'This product is not assigned to your manufacturing unit.',
     });
     assert.equal(assignmentErr.category, 'assignment');
-    assert.match(assignmentErr.userMessage, /new_start_production_direct_verify\.sql/i);
+    assert.doesNotMatch(assignmentErr.userMessage, /not assigned|administrator/i);
     assert.match(assignmentErr.technicalDetail, /42501/);
 
     const authErr = translateProductionStartError({
@@ -97,8 +97,9 @@ describe('New Batch Production Start Rules (Authorization, Validation, Errors)',
       code: 'P0001',
       message: 'Insufficient Chilli Powder: need 2, usable 0.5.',
     });
-    assert.equal(stockErr.category, 'stock');
-    assert.match(stockErr.userMessage, /Not enough raw material/i);
+    // recorded stock never produces a "not enough raw material" message any more
+    assert.notEqual(stockErr.category, 'stock');
+    assert.doesNotMatch(stockErr.userMessage, /Not enough raw material|insufficient|short/i);
 
     const networkErr = translateProductionStartError({
       code: '',
@@ -112,8 +113,28 @@ describe('New Batch Production Start Rules (Authorization, Validation, Errors)',
       message: 'null value in column "recipe_id" of relation "new_batch_preservation" violates not-null constraint',
     });
     assert.equal(presNullErr.category, 'validation');
-    assert.match(presNullErr.userMessage, /new_start_production_direct_verify\.sql/i);
+    assert.match(presNullErr.userMessage, /complete it and try again/i);
     assert.match(presNullErr.technicalDetail, /23502/);
+  });
+
+  it('blocks start until the server check passes and surfaces its errors', () => {
+    const base = {
+      hasProduct: true, productName: 'Avakaya', quantityInput: '100', hasPrepSteps: true,
+      ingredientCount: 2, readyIngredientCount: 2, shortageIngredientCount: 0,
+    };
+    const pending = evaluateBatchReadiness({ ...base, serverCheck: { checked: false, ok: false, errors: [] } });
+    assert.equal(pending.canStart, false);
+    const noRecipe = evaluateBatchReadiness({
+      ...base,
+      serverCheck: { checked: true, ok: false, errors: ['No recipe exists for this pickle yet. Choose a recipe from the library or create your own recipe first.'] },
+    });
+    assert.equal(noRecipe.canStart, false);
+    assert.match(noRecipe.blockingReasons[0], /no recipe exists/i);
+    assert.doesNotMatch(noRecipe.blockingReasons[0], /verified|assigned|administrator/i);
+    const ok = evaluateBatchReadiness({ ...base, serverCheck: { checked: true, ok: true, errors: [] } });
+    assert.equal(ok.canStart, true);
+    assert.equal(translateProductionStartError({ code: 'P0001', message: 'No recipe exists for this pickle yet.' }).category, 'recipe');
+    assert.equal(translateProductionStartError({ code: 'P0001', message: 'An identical batch was just started.' }).category, 'duplicate');
   });
 
   it('computes exact 7-step completion percentages for all 8 states (0..7)', () => {

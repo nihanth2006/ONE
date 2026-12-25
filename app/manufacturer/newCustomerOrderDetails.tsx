@@ -8,7 +8,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -330,7 +330,7 @@ export default function ManufacturerCustomerOrderDetailsScreen() {
               <Ionicons
                 name={actionBanner.type === 'error' ? 'alert-circle' : 'checkmark-circle'}
                 size={18}
-                color={actionBanner.type === 'error' ? '#DC2626' : BrandPalette.emeraldDark}
+                color={actionBanner.type === 'error' ? '#087B2E' : BrandPalette.emeraldDark}
               />
               <Text style={styles.bannerText}>{actionBanner.text}</Text>
             </View>
@@ -714,7 +714,7 @@ export default function ManufacturerCustomerOrderDetailsScreen() {
             {order.discount > 0 && (
               <View style={styles.kvRow}>
                 <Text style={styles.kvLabel}>Discount</Text>
-                <Text style={[styles.kvVal, { color: BrandPalette.emeraldDark }]}>
+                <Text style={[styles.kvVal, { color: BrandPalette.emeraldDeep }]}>
                   - ₹{order.discount.toLocaleString('en-IN')}
                 </Text>
               </View>
@@ -850,7 +850,7 @@ const styles = StyleSheet.create({
     ...Shadows.card,
   },
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 },
-  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: BrandPalette.blue },
+  kicker: { fontFamily: Fonts.sansBold, fontSize: 10, letterSpacing: 1, color: BrandPalette.emeraldDeep },
   title: { fontFamily: Fonts.serif, fontSize: 21, color: BrandPalette.textDark, marginTop: 2 },
   sub: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textMuted, marginTop: 2 },
   invoiceBtn: {
@@ -875,16 +875,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   bannerOk: { backgroundColor: BrandPalette.emeraldSoft, borderColor: BrandPalette.borderEmerald },
-  bannerErr: { backgroundColor: '#FEF2F2', borderColor: '#FCA5A5' },
+  bannerErr: { backgroundColor: '#F1FBEA', borderColor: '#BFE3B2' },
   bannerText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: 12.5, color: BrandPalette.textDark },
   sectionTitle: { fontFamily: Fonts.serif, fontSize: 17, color: BrandPalette.textDark },
   btnStack: { gap: 10 },
   formStack: { gap: 8 },
-  formLabel: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: BrandPalette.blueDark, marginTop: 2 },
+  formLabel: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: BrandPalette.emeraldDeep, marginTop: 2 },
   input: {
     height: 42,
     borderRadius: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
     paddingHorizontal: 12,
@@ -893,7 +893,7 @@ const styles = StyleSheet.create({
     color: BrandPalette.textDark,
   },
   batchAssignPanel: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderRadius: 14,
     borderWidth: 1,
     borderColor: BrandPalette.borderBlue,
@@ -901,7 +901,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   batchAssignHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  batchAssignTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.blueDark },
+  batchAssignTitle: { fontFamily: Fonts.sansBold, fontSize: 13, color: BrandPalette.emeraldDeep },
   batchEmptyHint: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textMuted, lineHeight: 17 },
   batchItemPickerBox: {
     backgroundColor: BrandPalette.white,
@@ -912,13 +912,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   batchItemPickerTitle: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: BrandPalette.textDark },
-  batchItemCurrent: { fontFamily: Fonts.sansMedium, fontSize: 11.5, color: BrandPalette.blue },
+  batchItemCurrent: { fontFamily: Fonts.sansMedium, fontSize: 11.5, color: BrandPalette.emeraldDeep },
   batchChipScroll: { gap: 6 },
   batchSelectChip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
   },
@@ -958,19 +958,19 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 42,
     borderRadius: Radii.pill,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: '#BFE3B2',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 12,
   },
-  dangerBtnText: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: '#B91C1C' },
+  dangerBtnText: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: '#075B25' },
   secondaryActionBtn: {
     flex: 1,
     minHeight: 42,
     borderRadius: Radii.pill,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
     alignItems: 'center',
@@ -983,7 +983,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 10,
     borderRadius: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
     alignItems: 'center',
@@ -1006,11 +1006,11 @@ const styles = StyleSheet.create({
     borderColor: BrandPalette.borderBlue,
     gap: 3,
   },
-  dispatchText: { fontFamily: Fonts.sansMedium, fontSize: 12, color: BrandPalette.blueDark },
+  dispatchText: { fontFamily: Fonts.sansMedium, fontSize: 12, color: BrandPalette.emeraldDeep },
   weightBadge: {
     fontFamily: Fonts.sansBold,
     fontSize: 12,
-    color: BrandPalette.blueDark,
+    color: BrandPalette.emeraldDeep,
     backgroundColor: BrandPalette.blueSoft,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -1024,35 +1024,35 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: BrandPalette.borderLight,
   },
-  itemThumb: { width: 46, height: 46, borderRadius: 9, backgroundColor: '#E5E7EB' },
+  itemThumb: { width: 46, height: 46, borderRadius: 9, backgroundColor: '#D5EBCB' },
   itemTitle: { fontFamily: Fonts.sansBold, fontSize: 13.5, color: BrandPalette.textDark },
   itemSub: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textMuted, marginTop: 2 },
   itemBatchText: { fontFamily: Fonts.sansBold, fontSize: 11, marginTop: 3 },
-  itemBatchAssigned: { color: '#065F46' },
-  itemBatchPending: { color: '#92400E' },
-  itemTotal: { fontFamily: Fonts.sansBold, fontSize: 14, color: BrandPalette.blue },
+  itemBatchAssigned: { color: '#173B22' },
+  itemBatchPending: { color: '#075B25' },
+  itemTotal: { fontFamily: Fonts.sansBold, fontSize: 14, color: BrandPalette.emeraldDeep },
   divider: { height: 1, backgroundColor: BrandPalette.borderLight, marginVertical: 4 },
   grandLabel: { fontFamily: Fonts.serif, fontSize: 17, color: BrandPalette.textDark },
-  grandVal: { fontFamily: Fonts.serif, fontSize: 19, color: BrandPalette.purple },
+  grandVal: { fontFamily: Fonts.serif, fontSize: 19, color: BrandPalette.emeraldDeep },
   tlRow: { flexDirection: 'row', gap: 12 },
   tlLeft: { alignItems: 'center', width: 18 },
   tlDot: {
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#D5EBCB',
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: '#D5EBCB',
     marginTop: 4,
   },
   tlDotDone: { backgroundColor: BrandPalette.emerald, borderColor: BrandPalette.emeraldDark },
   tlDotCurrent: { backgroundColor: BrandPalette.blue, borderColor: BrandPalette.blueDark, width: 14, height: 14, borderRadius: 7 },
-  tlLine: { width: 2, flex: 1, minHeight: 24, backgroundColor: '#E5E7EB', marginVertical: 2 },
+  tlLine: { width: 2, flex: 1, minHeight: 24, backgroundColor: '#D5EBCB', marginVertical: 2 },
   tlLineDone: { backgroundColor: BrandPalette.emerald },
   tlBody: { flex: 1, paddingBottom: 14 },
   tlLabel: { fontFamily: Fonts.sansBold, fontSize: 13.5, color: BrandPalette.textMuted },
   tlTs: { fontFamily: Fonts.sans, fontSize: 11.5, color: BrandPalette.textMuted, marginTop: 1 },
-  tlNote: { fontFamily: Fonts.sansMedium, fontSize: 11.5, color: BrandPalette.blue, marginTop: 3 },
+  tlNote: { fontFamily: Fonts.sansMedium, fontSize: 11.5, color: BrandPalette.emeraldDeep, marginTop: 3 },
   histRow: {
     paddingVertical: 8,
     borderBottomWidth: 1,

@@ -11,7 +11,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -616,7 +616,7 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 16, paddingBottom: 34, paddingTop: 14 },
   innerColumn: { width: '100%', maxWidth: 960, alignSelf: 'center', gap: 12 },
   listStack: { gap: 12 },
-  inspectLink: { fontFamily: Fonts.sansBold, fontSize: 12, color: ADMIN_APPROVAL_COLORS.primaryGreen },
+  inspectLink: { fontFamily: Fonts.sansBold, fontSize: 12, color: '#075B25' },
   loadingBox: { paddingVertical: 36, alignItems: 'center', gap: 10 },
   loadingLabel: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: ADMIN_APPROVAL_COLORS.muted },
   emptyCard: {
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: 'rgba(255, 255, 255, 0.94)',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     borderRadius: 24,
     paddingVertical: 28,
     paddingHorizontal: 22,
@@ -656,7 +656,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#F1FBEA',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -664,7 +664,7 @@ const styles = StyleSheet.create({
   lockSub: { fontFamily: Fonts.sans, fontSize: 12.5, lineHeight: 19, color: BrandPalette.textSecondary, textAlign: 'center' },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.56)',
+    backgroundColor: 'rgba(7, 91, 37, 0.56)',
     justifyContent: 'center',
     padding: 16,
   },
@@ -675,7 +675,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#D5EBCB',
     borderRadius: 24,
     padding: 18,
     gap: 12,

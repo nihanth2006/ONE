@@ -1,5 +1,8 @@
 import React, { useEffect } from 'react';
+import { useThemedColor } from '@/theme/newUseThemedColor';
+import { View } from '@/theme/newThemedReactNative';
 import { Stack, usePathname, useRouter } from 'expo-router';
+import NewRoleNavigationOverlay from '@/components/navigation/newRoleNavigationOverlay';
 import { Colors } from '@/constants/theme';
 import { ManufacturerThemePalette } from '@/components/common/newManufacturerThemeCanvas';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -35,17 +38,28 @@ export default function ManufacturerLayout() {
     }
   }, [isLoggedInSupabaseMfg, isApproved, pathname, router]);
 
+  const stackBg = useThemedColor(isAdmin ? Colors.cream : ManufacturerThemePalette.creamBase);
+
   return (
+    <View style={{ flex: 1 }}>
     <Stack
       screenOptions={{
         headerShown: false,
         contentStyle: {
-          backgroundColor: isAdmin ? Colors.cream : ManufacturerThemePalette.creamBase,
+          backgroundColor: stackBg,
         },
       }}
     >
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="newSupplierHub" />
+      <Stack.Screen name="newCustomerHomeManagement" />
+      <Stack.Screen name="newPricePublish" />
+      <Stack.Screen name="newShopOutletStock" />
+      <Stack.Screen name="newShopRequests" />
+      <Stack.Screen name="newPacketCalculator" />
+      <Stack.Screen name="newOutletSalesHistory" />
+      <Stack.Screen name="newSupplierPayments" />
+      <Stack.Screen name="newProcurementRecords" />
       <Stack.Screen name="newSupplierIngredientDetails" />
       <Stack.Screen name="newMyIngredientRequests" />
       <Stack.Screen name="newManufacturerChatInbox" />
@@ -55,7 +69,7 @@ export default function ManufacturerLayout() {
       <Stack.Screen name="newCreateOpenRequest" />
       <Stack.Screen name="newBatchDetails" />
       <Stack.Screen name="newVerifiedBatches" />
-      <Stack.Screen name="newBatchRecipeVerification" />
+      <Stack.Screen name="newStartProduction" />
       <Stack.Screen name="newRecipeManagement" />
       <Stack.Screen name="newRecipeForm" />
       <Stack.Screen name="newRecipeDetails" />
@@ -72,6 +86,8 @@ export default function ManufacturerLayout() {
       <Stack.Screen name="newRawMaterialInventory" />
       <Stack.Screen name="newProductionManagement" />
       <Stack.Screen name="newPreservationManagement" />
+      <Stack.Screen name="newJarPackaging" />
+      <Stack.Screen name="newMakeAvailable" />
       <Stack.Screen name="newQualityFinishedStock" />
       <Stack.Screen name="newCustomerExploreStock" />
       <Stack.Screen name="newOutStockManagement" />
@@ -97,5 +113,7 @@ export default function ManufacturerLayout() {
       <Stack.Screen name="demand-forecasting" />
       <Stack.Screen name="taste-complaint-classification" />
     </Stack>
+    <NewRoleNavigationOverlay role="manufacturer" />
+    </View>
   );
 }

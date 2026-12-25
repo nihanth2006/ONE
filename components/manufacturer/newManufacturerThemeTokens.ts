@@ -1,93 +1,16 @@
-import type { WorkflowStepStatus } from '@/services/newManufacturerWorkflowService';
-
 export const ManufacturerDesignTokens = {
-  forestGreen: '#0E6626',
-  deepGreen: '#064D20',
-  forestDarkAccent: '#0A4B1C',
-  ivoryBg: '#FFFDF7',
-  warmCreamBg: '#FFF8EB',
-  cardCreamSurface: '#FFFBF0',
+  forestGreen: '#087B2E',
+  deepGreen: '#173B22',
+  forestDarkAccent: '#087B2E',
+  ivoryBg: '#F1FBEA',
+  warmCreamBg: '#F1FBEA',
+  cardCreamSurface: '#F1FBEA',
   cardWhiteSurface: '#FFFFFF',
-  gold: '#D4AF37',
-  goldBright: '#F4CE5C',
-  goldSoftBg: 'rgba(212, 175, 55, 0.14)',
-  goldBorderSubtle: 'rgba(212, 175, 55, 0.55)',
-  darkGreenText: '#064D20',
-  bodyText: '#2D4735',
-  mutedText: '#56705D',
+  gold: '#087B2E',
+  goldBright: '#E8F7DE',
+  goldSoftBg: 'rgba(8, 123, 46, 0.14)',
+  goldBorderSubtle: 'rgba(8, 123, 46, 0.55)',
+  darkGreenText: '#173B22',
+  bodyText: '#173B22',
+  mutedText: '#4F6A57',
 } as const;
-
-export function getWorkflowStatusStyle(status: WorkflowStepStatus): {
-  bg: string;
-  border: string;
-  text: string;
-  barColor: string;
-  icon:
-    | 'checkmark-circle'
-    | 'play-circle'
-    | 'time'
-    | 'hourglass'
-    | 'alert-circle'
-    | 'lock-closed'
-    | 'ellipse-outline';
-} {
-  switch (status) {
-    case 'Completed':
-      return {
-        bg: '#DCFCE7',
-        border: '#16A34A',
-        text: '#064D20',
-        barColor: '#0E6626',
-        icon: 'checkmark-circle',
-      };
-    case 'Ready to Start':
-      return {
-        bg: '#ECFDF5',
-        border: '#10B981',
-        text: '#065F46',
-        barColor: '#10B981',
-        icon: 'play-circle',
-      };
-    case 'In Progress':
-      return {
-        bg: '#FEF3C7',
-        border: '#D4AF37',
-        text: '#78350F',
-        barColor: '#D97706',
-        icon: 'time',
-      };
-    case 'Waiting for Approval':
-      return {
-        bg: '#E0F2FE',
-        border: '#0284C7',
-        text: '#075985',
-        barColor: '#0284C7',
-        icon: 'hourglass',
-      };
-    case 'Action Required':
-      return {
-        bg: '#FFEDD5',
-        border: '#EA580C',
-        text: '#9A3412',
-        barColor: '#EA580C',
-        icon: 'alert-circle',
-      };
-    case 'Blocked':
-      return {
-        bg: '#FEE2E2',
-        border: '#DC2626',
-        text: '#991B1B',
-        barColor: '#DC2626',
-        icon: 'lock-closed',
-      };
-    case 'Not Started':
-    default:
-      return {
-        bg: '#F3F4F6',
-        border: '#9CA3AF',
-        text: '#374151',
-        barColor: '#9CA3AF',
-        icon: 'ellipse-outline',
-      };
-  }
-}

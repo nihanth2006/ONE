@@ -9,7 +9,7 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BrandPalette, Burgundy, Fonts, Radii, Shadows, WebGlassStyle } from '@/constants/theme';
@@ -236,7 +236,7 @@ export default function AdminOrderRoutingResolutionScreen() {
                         [row.fulfillmentId]: val,
                       }))
                     }
-                    trackColor={{ false: '#CBD5E1', true: BrandPalette.emerald }}
+                    trackColor={{ false: '#D5EBCB', true: BrandPalette.emerald }}
                   />
                 </View>
 
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   itemRow: { gap: 2 },
   itemName: { fontFamily: Fonts.sansBold, fontSize: 12.5, color: BrandPalette.textDark },
   itemId: { fontFamily: Fonts.sans, fontSize: 11, color: BrandPalette.textMuted },
-  sectionLabel: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.blueDark },
+  sectionLabel: { fontFamily: Fonts.sansBold, fontSize: 12, color: BrandPalette.emeraldDeep },
   emptyHint: { fontFamily: Fonts.sans, fontSize: 12, color: BrandPalette.textMuted },
   mfgGrid: { gap: 6 },
   mfgChip: {
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
   },
   mfgChipActive: {
     backgroundColor: BrandPalette.blue,
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: BrandPalette.borderLight,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F1FBEA',
     paddingHorizontal: 12,
     fontFamily: Fonts.sans,
     fontSize: 12.5,

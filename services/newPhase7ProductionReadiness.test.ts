@@ -71,7 +71,9 @@ test('Phase 7 Mobile Release Config: app.json and eas.json include Android/iOS I
   assert.ok(expo.android.versionCode >= 1);
   assert.ok(Array.isArray(expo.android.intentFilters) && expo.android.intentFilters.length >= 1);
   assert.equal(expo.android.intentFilters[0].data[0].scheme, 'picklepro');
-  assert.equal(expo.splash.image, './assets/new_ma_inti_pachallu_logo.png');
+  const splash = expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-splash-screen');
+  assert.ok(splash, 'expo-splash-screen plugin must be configured');
+  assert.equal(splash[1].image, './assets/new_ma_inti_pachallu_logo.png');
   assert.equal(fs.existsSync(path.join(ROOT, 'assets/new_ma_inti_pachallu_logo.png')), true);
 
   const easJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'eas.json'), 'utf8'));

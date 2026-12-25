@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from '@/theme/newThemedReactNative';
 import {
   BrandPalette,
   Fonts,
@@ -62,7 +62,7 @@ export function ConfirmDialog({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.56)',
+    backgroundColor: 'rgba(7, 91, 37, 0.56)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,

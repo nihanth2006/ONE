@@ -16,12 +16,7 @@ test('Stage 3.1 & Phase 6: Express server.ts is decommissioned and all 9 Razorpa
     'create-payment-order',
     'verify-payment',
     'check-payment-status',
-    'get-b2b-payment-data',
-    'create-b2b-payment-request',
-    'get-b2b-checkout-config',
-    'verify-b2b-payment',
-    'cancel-b2b-payment-request',
-    'mark-b2b-payment-failed',
+    'new-b2b-payments',
   ];
   for (const fn of existingRazorpayFns) {
     assert.equal(
@@ -32,7 +27,7 @@ test('Stage 3.1 & Phase 6: Express server.ts is decommissioned and all 9 Razorpa
   }
 
   assert.equal(
-    fs.existsSync(path.join(ROOT, 'supabase/functions/razorpay-webhook')),
+    fs.existsSync(path.join(ROOT, 'supabase/functions/new-razorpay-webhook')),
     false,
     'No Razorpay webhook Edge Function may be introduced without approval'
   );

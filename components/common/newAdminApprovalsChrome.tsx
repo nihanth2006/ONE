@@ -8,26 +8,26 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from '@/theme/newThemedReactNative';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Fonts, Radii, StatusTone } from '@/constants/theme';
 import { NewUserProfileAvatar } from '@/components/common/newUserProfileAvatar';
 
 export const ADMIN_APPROVAL_COLORS = {
-  primaryGreen: '#006B35',
-  darkGreen: '#075B2B',
-  warmCream: '#FFF3DF',
+  primaryGreen: '#087B2E',
+  darkGreen: '#173B22',
+  warmCream: '#DDF5D0',
   white: '#FFFFFF',
-  cardBorder: '#E6DFD1',
-  subtleDivider: '#EFE9DC',
-  goldBorder: 'rgba(212, 175, 55, 0.55)',
-  ink: '#111827',
-  muted: '#4B5563',
-  softMuted: '#6B7280',
-  dangerBg: '#FEF2F2',
-  dangerBorder: '#FECACA',
-  dangerText: '#991B1B',
+  cardBorder: '#D5EBCB',
+  subtleDivider: '#D5EBCB',
+  goldBorder: 'rgba(8, 123, 46, 0.55)',
+  ink: '#173B22',
+  muted: '#4F6A57',
+  softMuted: '#4F6A57',
+  dangerBg: '#F1FBEA',
+  dangerBorder: '#BFE3B2',
+  dangerText: '#075B25',
 } as const;
 
 export type AdminApprovalSection = 'manufacturers' | 'suppliers';
@@ -35,17 +35,17 @@ export type AdminApprovalSection = 'manufacturers' | 'suppliers';
 function getBadgePalette(tone: StatusTone): { bg: string; border: string; text: string } {
   switch (tone) {
     case 'green':
-      return { bg: '#DCFCE7', border: '#86EFAC', text: '#006B35' };
+      return { bg: '#DDF5D0', border: '#BFE3B2', text: '#087B2E' };
     case 'amber':
-      return { bg: '#FEF3C7', border: '#FCD34D', text: '#92400E' };
+      return { bg: '#DDF5D0', border: '#BFE3B2', text: '#087B2E' };
     case 'blue':
-      return { bg: '#DBEAFE', border: '#93C5FD', text: '#1E40AF' };
+      return { bg: '#DDF5D0', border: '#BFE3B2', text: '#087B2E' };
     case 'red':
-      return { bg: '#FEE2E2', border: '#FCA5A5', text: '#991B1B' };
+      return { bg: '#F1FBEA', border: '#BFE3B2', text: '#087B2E' };
     case 'purple':
-      return { bg: '#F3E8FF', border: '#D8B4FE', text: '#6B21A8' };
+      return { bg: '#F1FBEA', border: '#BFE3B2', text: '#087B2E' };
     default:
-      return { bg: '#F3F4F6', border: '#D1D5DB', text: '#374151' };
+      return { bg: '#F1FBEA', border: '#D5EBCB', text: '#087B2E' };
   }
 }
 
@@ -100,7 +100,7 @@ export function NewAdminApprovalsHeaderCard({
 
   return (
     <LinearGradient
-      colors={[ADMIN_APPROVAL_COLORS.primaryGreen, ADMIN_APPROVAL_COLORS.darkGreen]}
+      colors={[ADMIN_APPROVAL_COLORS.primaryGreen, '#075B25']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.headerCard}
@@ -427,7 +427,7 @@ export function NewAdminApplicationCard({
 
 const cardShadow = Platform.select({
   ios: {
-    shadowColor: '#075B2B',
+    shadowColor: '#087B2E',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.08,
     shadowRadius: 10,
@@ -436,7 +436,7 @@ const cardShadow = Platform.select({
     elevation: 2,
   },
   default: {
-    shadowColor: '#075B2B',
+    shadowColor: '#087B2E',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.08,
     shadowRadius: 10,
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 12.5,
     lineHeight: 17,
-    color: 'rgba(255, 255, 255, 0.90)',
+    color: '#FFFFFF',
   },
   segmentTrack: {
     flexDirection: 'row',
@@ -540,11 +540,11 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sansBold,
     fontSize: 11.5,
     letterSpacing: 0.5,
-    color: 'rgba(255, 255, 255, 0.92)',
+    color: '#FFFFFF',
     flexShrink: 1,
   },
   segmentLabelActive: {
-    color: ADMIN_APPROVAL_COLORS.primaryGreen,
+    color: '#075B25',
   },
   controlsRow: {
     flexDirection: 'row',
@@ -627,7 +627,7 @@ const styles = StyleSheet.create({
     borderColor: ADMIN_APPROVAL_COLORS.primaryGreen,
   },
   filterChipPressed: {
-    backgroundColor: '#F3EFE6',
+    backgroundColor: '#D5EBCB',
   },
   filterChipText: {
     fontFamily: Fonts.sansMedium,
@@ -774,7 +774,7 @@ const styles = StyleSheet.create({
   viewDetailsText: {
     fontFamily: Fonts.sansBold,
     fontSize: 12.5,
-    color: ADMIN_APPROVAL_COLORS.primaryGreen,
+    color: '#075B25',
   },
   pressed: {
     opacity: 0.78,
