@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { Animated, Easing, Platform, StyleSheet } from "@/theme/newThemedReactNative";
 import { useNewThemeStore } from "@/store/newThemeStore";
 import { DarkTheme, LightTheme } from "@/constants/newThemePalette";
+import { NewNoTheme } from "@/theme/newNoTheme";
 
 /**
  * Full-screen, touch-transparent veil that makes the theme change feel like a light being switched.
@@ -29,12 +30,15 @@ export default function NewThemeTransitionVeil() {
     }).start();
   }, [switchId, mode, opacity]);
 
+  // The veil paints the exact page token of the theme just left, so it must not be re-mapped by the theme layer.
   return (
-    <Animated.View
-      pointerEvents="none"
-      testID="theme-transition-veil"
-      style={[styles.veil, { opacity, backgroundColor: fromColor.current }]}
-    />
+    <NewNoTheme>
+      <Animated.View
+        pointerEvents="none"
+        testID="theme-transition-veil"
+        style={[styles.veil, { opacity, backgroundColor: fromColor.current }]}
+      />
+    </NewNoTheme>
   );
 }
 

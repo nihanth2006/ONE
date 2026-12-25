@@ -7,25 +7,59 @@
  */
 import React from 'react';
 import * as RN from 'react-native';
-import { useDarkMapping } from '@/theme/newNoTheme';
-import { mapColorForDark, mapStyleForDark, mapStylePropForDark } from '@/services/newThemeColorMapping';
+import { InsideTextProvider, OnAccentProvider, useInsideText, useOnAccent, useThemeMapping } from '@/theme/newNoTheme';
+import { DarkTheme, LightTheme } from '@/constants/newThemePalette';
+import {
+  isAccentSurface,
+  mapColor,
+  mapStyleProp,
+  onAccentColor,
+  paintsOpaqueBackground,
+  type ColorRole,
+} from '@/services/newThemeColorMapping';
 
 export * from 'react-native';
 
 type AnyProps = Record<string, any>;
 
-function themed(Base: any, styleProps: string[], colorProps: string[] = [], name = 'Themed') {
+/**
+ * Wraps a React Native component so its colours follow the active theme (light OR dark).
+ *  - style props are translated from the app's legacy brand colours to the theme tokens,
+ *  - colour props (placeholder, spinner, tint ...) likewise,
+ *  - a container that paints its own opaque background tells its descendants whether it is a bright-accent
+ *    surface (dark-mode buttons), so white labels / icons on it flip to the dark on-accent colour.
+ * The provider is rendered whenever the SOURCE style has an opaque background (independent of the mode) so that
+ * switching light <-> dark never changes the element tree: no remount, form state and navigation are kept.
+ */
+function themed(
+  Base: any,
+  styleProps: string[],
+  colorProps: string[] = [],
+  name = 'Themed',
+  opts: { container?: boolean; colorRole?: ColorRole } = {}
+) {
+  const colorRole: ColorRole = opts.colorRole ?? 'text';
   const C = React.forwardRef<any, AnyProps>((props, ref) => {
-    const dark = useDarkMapping();
-    if (!dark) return <Base ref={ref} {...props} />;
+    const mode = useThemeMapping();
+    const parentOnAccent = useOnAccent();
+    if (!mode) return <Base ref={ref} {...props} />;
     const next: AnyProps = { ...props };
-    for (const k of styleProps) if (props[k] != null) next[k] = mapStylePropForDark(props[k]);
+    for (const k of styleProps) if (props[k] != null) next[k] = mapStyleProp(props[k], mode, parentOnAccent);
     for (const k of colorProps) {
       const v = props[k];
-      if (typeof v === 'string') next[k] = mapColorForDark(v, 'text');
-      else if (Array.isArray(v)) next[k] = v.map((c) => (typeof c === 'string' ? mapColorForDark(c, 'text') : c));
+      const role: ColorRole = k === 'placeholderTextColor' || k === 'titleColor' ? 'text' : colorRole;
+      const one = (c: string) => {
+        const m = mapColor(c, role, mode);
+        return parentOnAccent && role !== 'text' ? onAccentColor(m, mode) : m;
+      };
+      if (typeof v === 'string') next[k] = one(v);
+      else if (Array.isArray(v)) next[k] = v.map((c) => (typeof c === 'string' ? one(c) : c));
     }
-    return <Base ref={ref} {...next} />;
+    const node = <Base ref={ref} {...next} />;
+    if (opts.container && paintsOpaqueBackground(props.style)) {
+      return <OnAccentProvider value={isAccentSurface(props.style, mode)}>{node}</OnAccentProvider>;
+    }
+    return node;
   });
   C.displayName = `${name}(${Base.displayName || Base.name || 'Component'})`;
   return C as any;
@@ -33,20 +67,35 @@ function themed(Base: any, styleProps: string[], colorProps: string[] = [], name
 
 const LIST_STYLES = ['style', 'contentContainerStyle', 'columnWrapperStyle', 'ListHeaderComponentStyle', 'ListFooterComponentStyle'];
 
-export const View: typeof RN.View = themed(RN.View, ['style']);
-export const Text: typeof RN.Text = themed(RN.Text, ['style']);
+export const View: typeof RN.View = themed(RN.View, ['style'], [], 'Themed', { container: true });
+const BaseThemedText: any = themed(RN.Text, ['style']);
+/**
+ * Text that does not set a colour would render in the platform default (pure black) in both modes. A top-level Text
+ * gets the theme's primary text colour as its default; a nested Text keeps inheriting from its parent Text.
+ */
+export const Text: typeof RN.Text = React.forwardRef<any, AnyProps>((props, ref) => {
+  const mode = useThemeMapping();
+  const inside = useInsideText();
+  if (!mode) return <BaseThemedText ref={ref} {...props} />;
+  const base = inside ? props.style : [{ color: mode === 'dark' ? DarkTheme.text : LightTheme.text }, props.style];
+  return (
+    <InsideTextProvider>
+      <BaseThemedText ref={ref} {...props} style={base} />
+    </InsideTextProvider>
+  );
+}) as any;
 export const TextInput: typeof RN.TextInput = themed(RN.TextInput, ['style'], ['placeholderTextColor']);
-export const Pressable: typeof RN.Pressable = themed(RN.Pressable, ['style']);
-export const TouchableOpacity: typeof RN.TouchableOpacity = themed(RN.TouchableOpacity, ['style']);
-export const TouchableHighlight: typeof RN.TouchableHighlight = themed(RN.TouchableHighlight, ['style']);
+export const Pressable: typeof RN.Pressable = themed(RN.Pressable, ['style'], [], 'Themed', { container: true });
+export const TouchableOpacity: typeof RN.TouchableOpacity = themed(RN.TouchableOpacity, ['style'], [], 'Themed', { container: true });
+export const TouchableHighlight: typeof RN.TouchableHighlight = themed(RN.TouchableHighlight, ['style'], [], 'Themed', { container: true });
 export const ScrollView: typeof RN.ScrollView = themed(RN.ScrollView, ['style', 'contentContainerStyle']);
 export const FlatList: typeof RN.FlatList = themed(RN.FlatList, LIST_STYLES);
 export const SectionList: typeof RN.SectionList = themed(RN.SectionList, LIST_STYLES);
-export const Image: typeof RN.Image = themed(RN.Image, ['style'], ['tintColor']);
+export const Image: typeof RN.Image = themed(RN.Image, ['style'], ['tintColor'], 'Themed', { colorRole: 'icon' });
 export const ImageBackground: typeof RN.ImageBackground = themed(RN.ImageBackground, ['style', 'imageStyle']);
 export const KeyboardAvoidingView: typeof RN.KeyboardAvoidingView = themed(RN.KeyboardAvoidingView, ['style', 'contentContainerStyle']);
-export const ActivityIndicator: typeof RN.ActivityIndicator = themed(RN.ActivityIndicator, ['style'], ['color']);
-export const RefreshControl: typeof RN.RefreshControl = themed(RN.RefreshControl, [], ['tintColor', 'titleColor', 'colors']);
+export const ActivityIndicator: typeof RN.ActivityIndicator = themed(RN.ActivityIndicator, ['style'], ['color'], 'Themed', { colorRole: 'icon' });
+export const RefreshControl: typeof RN.RefreshControl = themed(RN.RefreshControl, [], ['tintColor', 'titleColor', 'colors'], 'Themed', { colorRole: 'icon' });
 
 const A = RN.Animated as any;
 export const Animated: typeof RN.Animated = {

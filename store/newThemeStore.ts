@@ -56,7 +56,7 @@ function syncWebDocument(mode: ThemeMode) {
     meta.name = 'theme-color';
     document.head.appendChild(meta);
   }
-  meta.content = mode === 'dark' ? '#03150B' : '#075B25';
+  meta.content = mode === 'dark' ? DarkTheme.page : LightTheme.accentDeep;
   document.documentElement.setAttribute('data-theme', mode);
 }
 

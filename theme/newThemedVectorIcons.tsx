@@ -1,17 +1,19 @@
-/** Themed '@expo/vector-icons': icons without an explicit colour default to black, which must turn light in dark mode. */
+/** Themed '@expo/vector-icons': icons without an explicit colour default to black (the theme's text colour; light in dark mode). */
 import React from 'react';
 import * as V from '@expo/vector-icons';
-import { useDarkMapping } from '@/theme/newNoTheme';
-import { mapColorForDark, mapStyleForDark } from '@/services/newThemeColorMapping';
+import { useOnAccent, useThemeMapping } from '@/theme/newNoTheme';
+import { mapColor, mapStyle, onAccentColor } from '@/services/newThemeColorMapping';
 
 export * from '@expo/vector-icons';
 
 function themeIcon(Icon: any) {
   const T = React.forwardRef<any, Record<string, any>>((props, ref) => {
-    const dark = useDarkMapping();
-    if (!dark) return <Icon ref={ref} {...props} />;
-    const color = mapColorForDark(typeof props.color === 'string' ? props.color : '#000000', 'text');
-    return <Icon ref={ref} {...props} color={color} style={mapStyleForDark(props.style)} />;
+    const mode = useThemeMapping();
+    const onAccent = useOnAccent();
+    if (!mode) return <Icon ref={ref} {...props} />;
+    let color = mapColor(typeof props.color === 'string' ? props.color : '#000000', 'icon', mode);
+    if (onAccent) color = onAccentColor(color, mode);
+    return <Icon ref={ref} {...props} color={color} style={mapStyle(props.style, mode, onAccent)} />;
   });
   for (const k of Object.getOwnPropertyNames(Icon)) {
     if (['length', 'name', 'prototype', 'caller', 'arguments', '$$typeof', 'render', 'displayName'].includes(k)) continue;
